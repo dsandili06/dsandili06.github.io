@@ -5,6 +5,7 @@ import "yet-another-react-lightbox/styles.css";
 import type { CaseStudy, CaseStudyImage } from "@/types";
 import type { TocEntry } from "@/components/features/writeups/writeupToc";
 import { WriteupTocPanel } from "@/components/features/writeups/WriteupTocPanel";
+import { useActiveHeading } from "@/hooks/useActiveHeading";
 import { getLenis } from "@/lib/lenis";
 
 type CaseStudyPageProps = {
@@ -58,6 +59,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
     ],
     [study],
   );
+  const activeId = useActiveHeading(useMemo(() => toc.map((e) => e.id), [toc]));
 
   // Move focus to the title on mount, without scrolling.
   useEffect(() => {
@@ -201,7 +203,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
           </section>
         </div>
 
-        <WriteupTocPanel entries={toc} onSelect={scrollToHeading} />
+        <WriteupTocPanel entries={toc} onSelect={scrollToHeading} activeId={activeId} />
       </div>
 
       <footer className="mt-20 border-t border-border-dim pt-8">
