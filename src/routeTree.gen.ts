@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProyectosRouteRouteImport } from './routes/proyectos/route'
 import { Route as WriteupsRouteRouteImport } from './routes/writeups/route'
+import { Route as ProyectosTiPotRouteImport } from './routes/proyectos/ti-pot'
 import { Route as WriteupsIndexRouteImport } from './routes/writeups/index'
 import { Route as WriteupsSlugRouteImport } from './routes/writeups/$slug'
 
@@ -19,10 +21,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProyectosRouteRoute = ProyectosRouteRouteImport.update({
+  id: '/proyectos',
+  path: '/proyectos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WriteupsRouteRoute = WriteupsRouteRouteImport.update({
   id: '/writeups',
   path: '/writeups',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProyectosTiPotRoute = ProyectosTiPotRouteImport.update({
+  id: '/ti-pot',
+  path: '/ti-pot',
+  getParentRoute: () => ProyectosRouteRoute,
 } as any)
 const WriteupsIndexRoute = WriteupsIndexRouteImport.update({
   id: '/',
@@ -37,32 +49,52 @@ const WriteupsSlugRoute = WriteupsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/proyectos': typeof ProyectosRouteRouteWithChildren
   '/writeups': typeof WriteupsRouteRouteWithChildren
+  '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups/': typeof WriteupsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/proyectos': typeof ProyectosRouteRouteWithChildren
+  '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups': typeof WriteupsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/proyectos': typeof ProyectosRouteRouteWithChildren
   '/writeups': typeof WriteupsRouteRouteWithChildren
+  '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups/': typeof WriteupsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/writeups' | '/writeups/$slug' | '/writeups/'
+  fullPaths:
+    | '/'
+    | '/proyectos'
+    | '/writeups'
+    | '/proyectos/ti-pot'
+    | '/writeups/$slug'
+    | '/writeups/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/writeups/$slug' | '/writeups'
-  id: '__root__' | '/' | '/writeups' | '/writeups/$slug' | '/writeups/'
+  to: '/' | '/proyectos' | '/proyectos/ti-pot' | '/writeups/$slug' | '/writeups'
+  id:
+    | '__root__'
+    | '/'
+    | '/proyectos'
+    | '/writeups'
+    | '/proyectos/ti-pot'
+    | '/writeups/$slug'
+    | '/writeups/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProyectosRouteRoute: typeof ProyectosRouteRouteWithChildren
   WriteupsRouteRoute: typeof WriteupsRouteRouteWithChildren
 }
 
@@ -75,12 +107,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proyectos': {
+      id: '/proyectos'
+      path: '/proyectos'
+      fullPath: '/proyectos'
+      preLoaderRoute: typeof ProyectosRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/writeups': {
       id: '/writeups'
       path: '/writeups'
       fullPath: '/writeups'
       preLoaderRoute: typeof WriteupsRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/proyectos/ti-pot': {
+      id: '/proyectos/ti-pot'
+      path: '/ti-pot'
+      fullPath: '/proyectos/ti-pot'
+      preLoaderRoute: typeof ProyectosTiPotRouteImport
+      parentRoute: typeof ProyectosRouteRoute
     }
     '/writeups/': {
       id: '/writeups/'
@@ -99,6 +145,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ProyectosRouteRouteChildren {
+  ProyectosTiPotRoute: typeof ProyectosTiPotRoute
+}
+
+const ProyectosRouteRouteChildren: ProyectosRouteRouteChildren = {
+  ProyectosTiPotRoute: ProyectosTiPotRoute,
+}
+
+const ProyectosRouteRouteWithChildren = ProyectosRouteRoute._addFileChildren(
+  ProyectosRouteRouteChildren,
+)
+
 interface WriteupsRouteRouteChildren {
   WriteupsSlugRoute: typeof WriteupsSlugRoute
   WriteupsIndexRoute: typeof WriteupsIndexRoute
@@ -115,6 +173,7 @@ const WriteupsRouteRouteWithChildren = WriteupsRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProyectosRouteRoute: ProyectosRouteRouteWithChildren,
   WriteupsRouteRoute: WriteupsRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport

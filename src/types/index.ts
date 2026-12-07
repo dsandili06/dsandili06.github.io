@@ -13,7 +13,8 @@ export type Project = {
   id: string;
   title: string;
   description: string;
-  href: string;
+  /** External repository URL. Omitted for private projects. */
+  href?: string;
   label: string;
   tags?: string[];
   branch?: string;
@@ -26,6 +27,10 @@ export type Project = {
   highlight?: string;
   inPageHref?: string;
   inPageLabel?: string;
+  /** Internal route path of the case study page (e.g. /proyectos/ti-pot). */
+  caseHref?: string;
+  /** Renders the card as a wide, highlighted entry. */
+  featured?: boolean;
 };
 
 export type Investigation = {
@@ -122,3 +127,41 @@ export type CertificateEntry = {
 };
 
 export type StackGroup = { title: string; items: string[] };
+
+/** Screenshot shown in a project case study (public path + intrinsic size). */
+export type CaseStudyImage = {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+};
+
+export type CaseStudySection = {
+  /** Anchor id, kebab-case. */
+  id: string;
+  title: string;
+  /** Opening sentence that states what the section is about. */
+  intro?: string;
+  paragraphs?: string[];
+  /** Term + explanation pairs, rendered as a definition list. */
+  items?: { term: string; detail: string }[];
+  /** Optional heading for `bullets`. */
+  bulletsTitle?: string;
+  bullets?: string[];
+};
+
+/** Long-form page for a project whose source is not public. */
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  summary: string;
+  facts: { label: string; value: string }[];
+  hero: CaseStudyImage;
+  /** Short capability figures shown on the home project card. */
+  metrics: { label: string; value: string }[];
+  sections: CaseStudySection[];
+  gallery: CaseStudyImage[];
+  /** Short note shown under the gallery (e.g. about demo data). */
+  galleryNote: string;
+};

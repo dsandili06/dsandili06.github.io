@@ -1,4 +1,5 @@
 import { INVESTIGATIONS } from "@/data/investigations";
+import { TI_POT } from "@/data/tiPot";
 import type { Project } from "@/types";
 import blueteamScriptsImg from "@/assets/project-blueteam-scripts.jpg";
 import socLabsImg from "@/assets/project-soc-labs.jpg";
@@ -6,6 +7,24 @@ import socLabsImg from "@/assets/project-soc-labs.jpg";
 export const PROJECTS: Project[] = [
   {
     id: "01",
+    title: TI_POT.title,
+    description: TI_POT.summary,
+    label: "TI_POT.SOC",
+    image: TI_POT.hero.src,
+    caseHref: `/proyectos/${TI_POT.slug}`,
+    featured: true,
+    visibility: "private",
+    metrics: TI_POT.metrics,
+    modulesLabel: "PIPELINE",
+    scripts: [
+      { name: "Sensores", desc: "SSH, Telnet, Redis, Docker API y HTTP emulados en memoria" },
+      { name: "Detección", desc: "MITRE ATT&CK, CVEs, decodificación de payloads y riesgo 0–100" },
+      { name: "Inteligencia", desc: "Campañas, credenciales, IOCs y enriquecimiento opt-in" },
+      { name: "Exportación", desc: "STIX 2.1, MISP, ATT&CK Navigator y blocklists nftables/ipset" },
+    ],
+  },
+  {
+    id: "02",
     title: "Artifakt Labs",
     description:
       "Laboratorio centralizado de DFIR, análisis de malware e investigaciones defensivas. Documentación reproducible de incidentes en CyberDefenders, TryHackMe y LetsDefend con mapeo formal a MITRE ATT&CK.",
@@ -40,7 +59,7 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: "02",
+    id: "03",
     title: "BlueTeam-Scripts",
     description:
       "Toolkit de automatización táctica para analistas de SOC e incident responders. Colección modular de herramientas en Python y PowerShell para triage de endpoints, disección de logs y detección de persistencia adversaria.",
