@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { SpotlightCard } from "@/components/fx/SpotlightCard";
 import { Section } from "@/components/primitives/Section";
 import { PROJECTS } from "@/data/projects";
@@ -10,31 +11,41 @@ export function Proyectos() {
         {PROJECTS.map((p) => (
           <SpotlightCard
             key={p.id}
-            className="group relative flex flex-col justify-between border border-border-dim hover:border-[var(--accent)]/50 rounded-xs bg-[var(--surface)] shadow-card hover:shadow-card-hover hover:z-10 transform-gpu backface-hidden will-change-transform active:scale-[0.99] active:duration-100 transition-[border-color,box-shadow,transform] duration-300 ease-out overflow-hidden"
+            className={`group relative flex flex-col justify-between border border-border-dim hover:border-[var(--accent)]/50 rounded-xs bg-[var(--surface)] shadow-card hover:shadow-card-hover hover:z-10 transform-gpu backface-hidden will-change-transform active:scale-[0.99] active:duration-100 transition-[border-color,box-shadow,transform] duration-300 ease-out overflow-hidden${p.featured ? " md:col-span-2" : ""}`}
           >
             {/* Top ambient laser accent */}
             <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[var(--accent)]/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20" />
 
             {/* Dossier Visual Header Banner */}
             {p.image && (
-              <div className="relative h-44 sm:h-52 w-full overflow-hidden border-b border-border-dim/60 bg-black/50 transform-gpu backface-hidden">
+              <div
+                className={`relative ${p.featured ? "h-52 sm:h-64 md:h-80" : "h-44 sm:h-52"} w-full overflow-hidden border-b border-border-dim/60 bg-black/50 transform-gpu backface-hidden`}
+              >
                 <img
                   src={p.image}
-                  alt={`Visualización táctica de ${p.title}`}
-                  width={1280}
-                  height={720}
+                  alt={
+                    p.featured
+                      ? `Captura del dashboard de ${p.title}`
+                      : `Visualización táctica de ${p.title}`
+                  }
+                  width={p.featured ? 1440 : 1280}
+                  height={p.featured ? 900 : 720}
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-center opacity-80 group-hover:scale-105 group-hover:opacity-95 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none transform-gpu backface-hidden will-change-transform"
+                  className={`w-full h-full object-cover ${p.featured ? "object-top" : "object-center"} opacity-80 group-hover:scale-105 group-hover:opacity-95 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none transform-gpu backface-hidden will-change-transform`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface)] via-[var(--surface)]/30 to-transparent" />
                 <div className="absolute top-3.5 left-4 right-4 flex items-center justify-between pointer-events-none z-10">
                   <span className="font-mono text-label tracking-[0.14em] text-[var(--accent)] font-bold bg-[var(--surface)] px-2.5 py-1 border border-border-dim shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                     PRJ_{p.id}
                   </span>
-                  <span className="font-mono text-label uppercase tracking-[0.12em] px-2 py-0.5 border border-[var(--accent-green)]/50 text-[var(--accent-green)] bg-[var(--surface)] shadow-[0_2px_8px_rgba(0,0,0,0.5)] flex items-center gap-1.5">
-                    <span className="size-1.5 rounded-full bg-[var(--accent-green)] animate-pulse" />
-                    PUBLIC REPO
+                  <span
+                    className={`font-mono text-label uppercase tracking-[0.12em] px-2 py-0.5 border bg-[var(--surface)] shadow-[0_2px_8px_rgba(0,0,0,0.5)] flex items-center gap-1.5 ${p.visibility === "private" ? "border-border-dim text-[var(--muted-foreground)]" : "border-[var(--accent-green)]/50 text-[var(--accent-green)]"}`}
+                  >
+                    <span
+                      className={`size-1.5 rounded-full ${p.visibility === "private" ? "bg-[var(--muted-foreground)]" : "bg-[var(--accent-green)] animate-pulse"}`}
+                    />
+                    {p.visibility === "private" ? "CÓDIGO PRIVADO" : "PUBLIC REPO"}
                   </span>
                 </div>
               </div>
@@ -48,9 +59,13 @@ export function Proyectos() {
                     <span className="font-mono text-label tracking-[0.14em] text-[var(--accent)] font-bold">
                       PRJ_{p.id}
                     </span>
-                    <span className="font-mono text-label uppercase tracking-[0.12em] px-2 py-0.5 border border-[var(--accent-green)]/50 text-[var(--accent-green)] bg-[var(--surface-2)]/60 flex items-center gap-1.5">
-                      <span className="size-1.5 rounded-full bg-[var(--accent-green)] animate-pulse" />
-                      PUBLIC REPO
+                    <span
+                      className={`font-mono text-label uppercase tracking-[0.12em] px-2 py-0.5 border bg-[var(--surface-2)]/60 flex items-center gap-1.5 ${p.visibility === "private" ? "border-border-dim text-[var(--muted-foreground)]" : "border-[var(--accent-green)]/50 text-[var(--accent-green)]"}`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${p.visibility === "private" ? "bg-[var(--muted-foreground)]" : "bg-[var(--accent-green)] animate-pulse"}`}
+                      />
+                      {p.visibility === "private" ? "CÓDIGO PRIVADO" : "PUBLIC REPO"}
                     </span>
                   </div>
                 )}
@@ -124,22 +139,39 @@ export function Proyectos() {
                   </a>
                 ) : (
                   <span className="font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-                    AUTOMATION // TOOLKIT
+                    {p.visibility === "private" ? "HONEYPOT // SOC" : "AUTOMATION // TOOLKIT"}
                   </span>
                 )}
 
-                <a
-                  href={p.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Ver repositorio ${p.title} en GitHub`}
-                  className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] hover:text-white transition-colors duration-200 group/link min-h-[44px] py-2 cursor-pointer"
-                >
-                  <span>VER REPOSITORIO</span>
-                  <span className="group-hover/link:translate-x-1 transition-transform duration-200 ease-out transform-gpu">
-                    →
-                  </span>
-                </a>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+                  {p.caseHref && (
+                    <Link
+                      to={p.caseHref}
+                      aria-label={`Leer el caso de estudio de ${p.title}`}
+                      className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] hover:text-white transition-colors duration-200 group/link min-h-[44px] py-2 cursor-pointer"
+                    >
+                      <span>LEER CASO DE ESTUDIO</span>
+                      <span className="group-hover/link:translate-x-1 transition-transform duration-200 ease-out transform-gpu">
+                        →
+                      </span>
+                    </Link>
+                  )}
+
+                  {p.href && (
+                    <a
+                      href={p.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Ver repositorio ${p.title} en GitHub`}
+                      className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] hover:text-white transition-colors duration-200 group/link min-h-[44px] py-2 cursor-pointer"
+                    >
+                      <span>VER REPOSITORIO</span>
+                      <span className="group-hover/link:translate-x-1 transition-transform duration-200 ease-out transform-gpu">
+                        →
+                      </span>
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </SpotlightCard>

@@ -69,6 +69,13 @@ describe("listPrerenderPages", () => {
     const files = listPrerenderPages().map((p) => p.file);
     expect(files).toContain("writeups/index.html");
     for (const i of INVESTIGATIONS) expect(files).toContain(`writeups/${i.slug}/index.html`);
-    expect(files).toHaveLength(INVESTIGATIONS.length + 1);
+    expect(files).toHaveLength(INVESTIGATIONS.length + 2);
+  });
+
+  it("includes the ti-pot case study page", () => {
+    const pages = listPrerenderPages();
+    const tiPot = pages.find((p) => p.file === "proyectos/ti-pot/index.html");
+    expect(tiPot).toBeDefined();
+    expect(tiPot?.meta.canonical).toMatch(/proyectos\/ti-pot\/$/);
   });
 });

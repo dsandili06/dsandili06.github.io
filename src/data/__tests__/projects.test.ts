@@ -11,14 +11,21 @@ describe("PROJECTS data integrity", () => {
       expect(p.id).toBeTruthy();
       expect(p.title).toBeTruthy();
       expect(p.description).toBeTruthy();
-      expect(p.href).toMatch(/^https?:\/\//);
       expect(p.label).toBeTruthy();
+      if (p.href !== undefined) expect(p.href).toMatch(/^https?:\/\//);
     }
   });
 
-  it("all links should point to GitHub", () => {
-    for (const p of PROJECTS) {
+  it("public project links should point to GitHub", () => {
+    for (const p of PROJECTS.filter((project) => project.href)) {
       expect(p.href).toContain("github.com/dsandili06");
+    }
+  });
+
+  it("private projects have a case study and no repository link", () => {
+    for (const p of PROJECTS.filter((project) => project.visibility === "private")) {
+      expect(p.href).toBeUndefined();
+      expect(p.caseHref).toMatch(/^\/proyectos\/[a-z0-9-]+$/);
     }
   });
 });

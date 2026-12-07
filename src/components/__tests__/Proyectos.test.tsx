@@ -1,8 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Proyectos } from "@/components/sections/Proyectos";
 import { PROJECTS } from "@/data/projects";
 import { INVESTIGATIONS } from "@/data/investigations";
+
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+  const { createRouterMock } = await import("@/test/routerMock");
+  return createRouterMock(() => importOriginal<typeof import("@tanstack/react-router")>());
+});
 
 describe("Proyectos section - Tactical Repository Dossiers", () => {
   it("renders the section header and kicker", () => {
@@ -30,7 +35,7 @@ describe("Proyectos section - Tactical Repository Dossiers", () => {
 
   it("renders direct GitHub repository links with secure attributes", () => {
     render(<Proyectos />);
-    for (const p of PROJECTS) {
+    for (const p of PROJECTS.filter((project) => project.href)) {
       const link = screen.getByRole("link", {
         name: new RegExp(`Ver repositorio ${p.title}`, "i"),
       });
@@ -38,6 +43,26 @@ describe("Proyectos section - Tactical Repository Dossiers", () => {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noreferrer");
     }
+  });
+
+  it("marks the ti-pot card as private with a muted badge", () => {
+    render(<Proyectos />);
+    expect(screen.getByText("CÓDIGO PRIVADO")).toBeInTheDocument();
+    expect(screen.getByText("HONEYPOT // SOC")).toBeInTheDocument();
+  });
+
+  it("links the ti-pot card to its internal case study page", () => {
+    render(<Proyectos />);
+    const link = screen.getByRole("link", { name: /Leer el caso de estudio de ti-pot/i });
+    expect(link).toHaveAttribute("href", "/proyectos/ti-pot");
+  });
+
+  it("does not link the private ti-pot repository to GitHub", () => {
+    render(<Proyectos />);
+    const githubLinks = Array.from(document.querySelectorAll("a")).filter((a) =>
+      a.getAttribute("href")?.includes("github.com/dsandili06/ti-pot"),
+    );
+    expect(githubLinks).toHaveLength(0);
   });
 
   it("renders verified scripts in BlueTeam-Scripts arsenal", () => {

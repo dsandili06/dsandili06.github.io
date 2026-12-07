@@ -14,6 +14,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { INVESTIGATIONS } from "../src/data/investigations";
 import { SITE } from "../src/data/site";
+import { TI_POT_META } from "../src/data/projectMeta";
 import { WRITEUPS_INDEX_META, writeupMeta, type PageMeta } from "../src/data/writeupMeta";
 
 export type RouteMeta = {
@@ -133,6 +134,7 @@ export function listPrerenderPages(): { file: string; meta: RouteMeta }[] {
       file: `writeups/${investigation.slug}/index.html`,
       meta: toRouteMeta(writeupMeta(investigation)),
     })),
+    { file: "proyectos/ti-pot/index.html", meta: toRouteMeta(TI_POT_META) },
   ];
 }
 

@@ -14,7 +14,7 @@ export function WriteupsHeader() {
         >
           Santiago Daniel Sandili
         </Link>
-        <nav aria-label="Navegación de writeups">
+        <nav aria-label="Navegación del sitio">
           <ul className="flex items-center gap-1">
             <li>
               <Link to="/writeups" className={LINK_CLASS}>
