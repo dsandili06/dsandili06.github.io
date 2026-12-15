@@ -160,6 +160,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
                   ))}
                 </dl>
               )}
+              {section.outro && <p className={`${BODY_CLASS} mt-6`}>{section.outro}</p>}
               {section.bulletsTitle && (
                 <h3 className="mb-4 mt-10 font-display text-xl font-semibold tracking-tight text-foreground">
                   {section.bulletsTitle}
