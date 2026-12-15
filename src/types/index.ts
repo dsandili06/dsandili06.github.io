@@ -146,6 +146,8 @@ export type CaseStudySection = {
   paragraphs?: string[];
   /** Term + explanation pairs, rendered as a definition list. */
   items?: { term: string; detail: string }[];
+  /** Closing sentence shown after `items`. */
+  outro?: string;
   /** Optional heading for `bullets`. */
   bulletsTitle?: string;
   bullets?: string[];
