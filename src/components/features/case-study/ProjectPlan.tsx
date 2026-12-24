@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
+import { CaseFigure } from "@/components/features/case-study/CaseFigure";
 import { PlanTraffic } from "@/components/features/case-study/PlanTraffic";
 import {
   arrivalHops,
@@ -30,8 +31,9 @@ const STEP_CLASS = `inline-flex size-11 shrink-0 cursor-pointer items-center jus
 
 const NOTE_CLASS = "font-mono text-xs text-[var(--muted-foreground)]";
 
-/** Pixels of the explanation that must be on screen after choosing something. */
-const PEEK = 220;
+/** Pixels of the explanation to show after a choice, and the most they take of the window. */
+const PEEK = 300;
+const PEEK_PART = 0.36;
 
 function toneClass(selected: boolean, lit: boolean): string {
   if (selected) return "border-[var(--accent)] bg-[var(--accent)] text-[var(--background)]";
@@ -91,7 +93,8 @@ export function ProjectPlan({ plan }: { plan: CaseStudy["plan"] }) {
     // On small screens the explanation can be below the fold: bring it in, just enough.
     const panel = panelRef.current;
     if (!panel) return;
-    const missing = panel.getBoundingClientRect().top + PEEK - window.innerHeight;
+    const peek = Math.min(PEEK, window.innerHeight * PEEK_PART);
+    const missing = panel.getBoundingClientRect().top + peek - window.innerHeight;
     if (missing <= 0) return;
     const top = window.scrollY + missing;
     const lenis = getLenis();
@@ -271,6 +274,7 @@ function PlanDetail({ entry, steps, hideIntro }: PlanDetailProps) {
         {steps}
       </div>
       <div className={`min-w-0 ${animated}`}>
+        <CaseFigure id={entry.id} still={!steps} />
         {entry.paragraphs?.map((text) => (
           <p
             key={text}

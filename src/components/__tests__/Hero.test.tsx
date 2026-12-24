@@ -9,7 +9,7 @@ describe("Hero", () => {
     render(<Hero />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Santiago Sandili");
     expect(screen.getByText("Analista de seguridad L1, Blue Team")).toBeInTheDocument();
-    expect(screen.getByText(SITE.description)).toBeInTheDocument();
+    expect(screen.getByText(SITE.opening)).toBeInTheDocument();
   });
 
   it("introduces the person and leaves the honeypot to its own section", () => {

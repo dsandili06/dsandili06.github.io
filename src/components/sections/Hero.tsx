@@ -25,7 +25,7 @@ export function Hero() {
         Analista de seguridad L1, Blue Team
       </p>
       <p className="mt-3 max-w-[44ch] text-lg leading-relaxed text-pretty text-[var(--muted-foreground)]">
-        {SITE.description}
+        {SITE.opening}
       </p>
       <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
         <a href="#investigaciones" className={ACTION_PRIMARY_CLASS}>

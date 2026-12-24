@@ -849,6 +849,21 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
 .course-deck {
   container-type: inline-size;
 }
+/* In sight while the drawing is longer than the screen, and then in its place over the deck. */
+.course-caption {
+  position: sticky;
+  bottom: 0;
+  z-index: 101;
+  /* A little wider than the text, so no letter of the drawing shows beside it. */
+  margin-inline: -0.5rem;
+  padding: 0.5rem;
+  background: var(--background);
+}
+@media (width < 64rem) {
+  .course-caption {
+    box-shadow: 0 -1rem 1rem var(--background);
+  }
+}
 .course-stack {
   --sheet: clamp(15.5rem, 44cqw, 31rem);
   --step: calc((100cqw - var(--sheet)) / (var(--n) - 1));
@@ -1390,6 +1405,37 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
     transition:
       transform 0.35s var(--ease),
       visibility 0.35s;
+  }
+}
+
+/*
+ * Drawings that trace themselves (`CaseFigure`, `CourseBranches`). `playWhenSeen` sets the
+ * attribute and removes it at the end, so at rest every line is whole. The lines have a
+ * `pathLength` of 1, `--at` is when each piece starts and `--for` how long its line takes.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-trace] .trace-line {
+    stroke-dasharray: 1;
+    animation: trace-line var(--for, 0.4s) var(--pace, var(--ease)) var(--at, 0s) both;
+  }
+  [data-trace] .trace-mark {
+    animation: trace-mark 0.3s ease-out var(--at, 0s) backwards;
+  }
+  [data-trace="ready"] :is(.trace-line, .trace-mark) {
+    animation-play-state: paused;
+  }
+}
+@keyframes trace-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trace-mark {
+  from {
+    opacity: 0;
   }
 }
 

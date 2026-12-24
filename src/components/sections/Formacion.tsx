@@ -101,8 +101,9 @@ function Courses() {
         Cursos
       </h3>
       <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-pretty text-[var(--muted-foreground)]">
-        {COURSES.length} cursos terminados en {COURSE_GROUPS.length} instituciones. Deslizá sobre
-        los certificados para hojearlos, del primero al último.
+        {COURSES.length} cursos terminados en {COURSE_GROUPS.length} instituciones. Cada rama es una
+        certificación, con los cursos que llevaron a ella. Tocá un punto o un certificado para
+        verlo.
       </p>
       <CourseDeck />
       <button

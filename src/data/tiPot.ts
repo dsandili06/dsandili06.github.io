@@ -11,6 +11,9 @@ const TRAPS_INTRO =
   "Cinco servicios que imitan los objetivos que buscan bots y scanners. Ninguno ejecuta lo que recibe.";
 const EXPORTS_INTRO = "La salida está pensada para el equipo y para el firewall.";
 
+/** Calls to Bedrock with the decoy key, by origin. */
+export const BEDROCK_CALLS = [1104, 98] as const;
+
 export const TI_POT: CaseStudy = {
   slug: "ti-pot",
   title: "ti-pot",
@@ -57,7 +60,7 @@ export const TI_POT: CaseStudy = {
       title: "El problema",
       paragraphs: [
         "La mayoría de los honeypots se quedan en el log. Para un SOC, lo útil viene después: qué ejecutó el atacante, si es la misma campaña que ayer, qué indicadores se pueden bloquear sin riesgo y qué se le puede pasar al equipo.",
-        "ti-pot cubre ese ciclo completo: captura, clasifica, explica y exporta.",
+        "ti-pot responde esas cuatro preguntas.",
       ],
     },
     {

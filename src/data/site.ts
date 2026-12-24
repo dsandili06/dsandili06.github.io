@@ -11,7 +11,9 @@ const SUMMARY =
 export const SITE = {
   /** Full document title, also used as the page title once hydrated. */
   title: "Santiago Daniel Sandili — Security Analyst L1 / Blue Team",
-  /** Home page opening text and meta description. */
+  /** Opening text of the home page. */
+  opening: "Busco mi primera experiencia profesional en un SOC.",
+  /** Meta description. */
   description: SUMMARY,
   /** Same text for Open Graph and Twitter cards. */
   tagline: SUMMARY,

@@ -29,6 +29,16 @@ describe("ProjectPlan", () => {
     expect(tab("Proxy SOCKS")).toHaveAttribute("aria-selected", "false");
   });
 
+  it("draws the real attacks and not the pieces", () => {
+    render(<ProjectPlan plan={plan} />);
+    plan.findings.forEach(({ id }, index) => {
+      fireEvent.click(screen.getAllByRole("tab")[index]);
+      expect(within(panel()).getByRole("img"), id).toHaveAccessibleName();
+    });
+    fireEvent.click(tab("Cebos"));
+    expect(within(panel()).queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("lights the pieces in the order of the attack", () => {
     vi.useFakeTimers();
     render(<ProjectPlan plan={plan} />);

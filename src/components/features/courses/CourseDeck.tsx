@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { CourseBranches } from "@/components/features/courses/CourseBranches";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
 import { ACTION_TEXT_CLASS } from "@/components/ui/actionLinkStyles";
 import { courseThumb, COURSES_BY_DATE, INSTITUTIONS } from "@/data/courses";
@@ -19,7 +20,10 @@ function indexAt(event: PointerEvent<HTMLElement>): number {
   return Math.min(LAST, Math.max(0, position));
 }
 
-/** Every course certificate in one pile, leafed through by pointer, finger or arrow keys. */
+/**
+ * Every course certificate in one pile, leafed through by pointer, finger or arrow keys, and
+ * the drawing of the way they make. The two show the same course, with one caption.
+ */
 export function CourseDeck() {
   const stackRef = useRef<HTMLDivElement>(null);
   const labelId = useId();
@@ -36,7 +40,34 @@ export function CourseDeck() {
   };
 
   return (
-    <div className="course-deck mt-8 md:mt-10">
+    <div className="course-deck">
+      <CourseBranches active={active} onChoose={choose} />
+      <div className="course-caption">
+        <p className="flex min-h-[2lh] items-end font-display text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-balance text-foreground max-[23rem]:min-h-[3lh] md:text-3xl xl:min-h-0">
+          {course.title}
+        </p>
+        <div className="mt-1 flex items-center justify-between gap-x-6 max-[23rem]:gap-x-3">
+          <p className="text-base tabular-nums text-[var(--muted-foreground)] max-[23rem]:min-h-[2lh]">
+            {[
+              orgName(course),
+              dayMonthYear(course.date),
+              course.duration?.replaceAll(" ", "\u00a0"),
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </p>
+          {course.cert && (
+            <button
+              type="button"
+              onClick={open}
+              aria-label={`Ver certificado de ${course.title}`}
+              className={`${ACTION_TEXT_CLASS} shrink-0 cursor-pointer md:text-base`}
+            >
+              Ver certificado
+            </button>
+          )}
+        </div>
+      </div>
       <span id={labelId} className="sr-only">
         Elegir un curso
       </span>
@@ -94,28 +125,6 @@ export function CourseDeck() {
             />
           </div>
         ))}
-      </div>
-      <div className="mt-4 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-10">
-        <div>
-          <p className="flex min-h-[2lh] items-end font-display text-[1.3rem] font-bold leading-tight tracking-[-0.02em] text-balance text-foreground md:min-h-0 md:text-4xl">
-            {course.title}
-          </p>
-          <p className="mt-2 text-base tabular-nums text-[var(--muted-foreground)]">
-            {[orgName(course), dayMonthYear(course.date), course.duration]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
-        </div>
-        {course.cert && (
-          <button
-            type="button"
-            onClick={open}
-            aria-label={`Ver certificado de ${course.title}`}
-            className={`${ACTION_TEXT_CLASS} cursor-pointer md:text-base`}
-          >
-            Ver certificado
-          </button>
-        )}
       </div>
     </div>
   );
