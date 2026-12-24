@@ -11,6 +11,7 @@ export const CERTIFICATIONS: Certification[] = [
     badge: "CERTIFIED",
     href: "/certs/comptia-security-plus-sy0-701.webp",
     logo: "/badges/comptiabadge.png",
+    tint: "#ff4d5e",
     review: "security-plus",
   },
   {
@@ -23,6 +24,7 @@ export const CERTIFICATIONS: Certification[] = [
     badge: "CERTIFIED",
     href: "/certs/THM-SAL1-Certificate.webp",
     logo: "/badges/sal1badge.png",
+    tint: "#79acff",
     review: "sal1",
   },
   {
@@ -34,6 +36,7 @@ export const CERTIFICATIONS: Certification[] = [
     badge: "CERTIFIED",
     href: "/certs/Google Cybersecurity Certificate.webp",
     logo: "/badges/badgegoogle.png",
+    tint: "#f9b916",
   },
   {
     code: "CYSA+",

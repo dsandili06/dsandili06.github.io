@@ -2,37 +2,37 @@ import type { StackGroup } from "@/types";
 
 export const STACK_GROUPS: StackGroup[] = [
   {
-    title: "FORENSE & TRIAGE",
-    items: [
+    title: "Forense y triage",
+    tools: [
       "Volatility 3",
       "Autopsy",
       "FTK Imager",
-      "Zimmerman Tools",
-      "Velociraptor",
       "Timeline Explorer",
       "DB Browser",
+      "Zimmerman Tools",
+      "Velociraptor",
     ],
   },
   {
-    title: "MALWARE ANALYSIS",
-    items: ["dnSpy", "ExtAnalysis", "CRX Viewer", "Hybrid Analysis", "Any.Run"],
+    title: "Análisis de malware",
+    tools: ["ExtAnalysis", "CRX Viewer", "Hybrid Analysis", "Any.Run", "dnSpy"],
   },
   {
-    title: "SIEM & NETWORK",
-    items: ["Splunk SPL", "ELK Stack", "Kibana", "Wireshark", "TShark", "Suricata", "Snort"],
+    title: "Red y SIEM",
+    tools: ["Wireshark", "TShark", "Splunk SPL", "ELK Stack", "Kibana", "Suricata", "Snort"],
   },
   {
-    title: "SCRIPTING & OSINT",
-    items: [
+    title: "Scripting y OSINT",
+    tools: [
       "Python",
-      "Bash",
       "PowerShell",
-      "Shodan",
+      "CyberChef",
       "VirusTotal",
-      "AbuseIPDB",
       "MalwareBazaar",
       "ThreatFox",
-      "CyberChef",
+      "Bash",
+      "Shodan",
+      "AbuseIPDB",
     ],
   },
 ];

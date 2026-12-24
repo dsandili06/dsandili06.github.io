@@ -1,8 +1,11 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Karen, empleada de TAAUSAI, es sospechosa de realizar actividades ilegales dentro de la organización. Se dispone de una imagen forense de disco de su workstation Linux para análisis.  
-**Objetivo**: Analizar la imagen de disco para reconstruir las acciones del usuario, identificar herramientas maliciosas descargadas, archivos creados y actividad de escalación de privilegios.  
-**Herramientas**: FTK Imager.  
+**Contexto**: Karen, empleada de TAAUSAI, es sospechosa de realizar actividades ilegales dentro de la organización. Se dispone de una imagen forense de disco de su workstation Linux para análisis.
+
+**Objetivo**: Analizar la imagen de disco para reconstruir las acciones del usuario, identificar herramientas maliciosas descargadas, archivos creados y actividad de escalación de privilegios.
+
+**Herramientas**: FTK Imager.
+
 **Tácticas**: Execution | Credential Access.
 
 ### 📖 Herramienta Principal – FTK Imager
@@ -11,7 +14,7 @@ Para el análisis de la imagen de disco se utiliza **FTK Imager**, una herramien
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Distribución de Linux
 
 **Q1.** Which Linux distribution is being used on this machine?
 
@@ -21,7 +24,7 @@ Para identificar la distribución Linux del sistema analizamos múltiples rutas 
 
 > **R:** `Kali Linux`
 
-### Pregunta 2
+### 2. MD5 del access.log de Apache
 
 **Q2.** What is the MD5 hash of the Apache access.log file?
 
@@ -37,7 +40,7 @@ Para calcular el hash MD5 del archivo `access.log` de Apache contamos con tres m
 
 > **R:** `d41d8cd98f00b204e9800998ecf8427e`
 
-### Pregunta 3
+### 3. Herramienta de robo de credenciales
 
 **Q3.** It is suspected that a credential dumping tool was downloaded. What is the name of the downloaded file?
 
@@ -47,7 +50,7 @@ Navegando directamente a la carpeta `Downloads` del usuario `root` (`/root/Downl
 
 > **R:** `mimikatz_trunk.zip`
 
-### Pregunta 4
+### 4. Ruta del archivo secreto
 
 **Q4.** A super-secret file was created. What is the absolute path to this file?
 
@@ -57,7 +60,7 @@ El análisis del archivo `.bash_history` ubicado en `/root/.bash_history` nos pe
 
 > **R:** `/root/Desktop/SuperSecretFile.txt`
 
-### Pregunta 5
+### 5. Programa usado sobre el JPG
 
 **Q5.** What program used the file didyouthinkwedmakeiteasy.jpg during its execution?
 
@@ -67,7 +70,7 @@ Continuando el análisis del archivo `.bash_history`, encontramos una entrada qu
 
 > **R:** `binwalk`
 
-### Pregunta 6
+### 6. Tercer objetivo de la lista de Karen
 
 **Q6.** What is the third goal from the checklist Karen created?
 
@@ -77,7 +80,7 @@ En el directorio `/root/Desktop/` localizamos un archivo denominado `Checklist`.
 
 > **R:** `profit`
 
-### Pregunta 7
+### 7. Ejecuciones de Apache
 
 **Q7.** How many times was Apache run?
 
@@ -87,7 +90,7 @@ Para determinar la cantidad de ejecuciones del servidor Apache, navegamos a su d
 
 > **R:** `0`
 
-### Pregunta 8
+### 8. Prueba del ataque a otra máquina
 
 **Q8.** This machine was used to launch an attack on another. Which file contains the evidence for this?
 
@@ -99,7 +102,7 @@ En el directorio del usuario `root` localizamos un archivo de imagen `.jpeg`. Al
 
 > **R:** `irZLAohL.jpeg`
 
-### Pregunta 9
+### 9. Destinatario de las burlas
 
 **Q9.** It is believed that Karen was taunting a fellow computer expert through a bash script within the Documents directory. Who was the expert that Karen was taunting?
 
@@ -114,7 +117,7 @@ Al final del script, Karen incluye un mensaje dirigido explícitamente a un comp
 
 > **R:** `Young`
 
-### Pregunta 10
+### 10. Usuario que pasó a root
 
 **Q10.** A user executed the su command to gain root access multiple times at 11:26. Who was the user?
 
@@ -124,7 +127,7 @@ Para esta investigación navegamos hasta el directorio centralizado de logs del 
 
 > **R:** `postgres`
 
-### Pregunta 11
+### 11. Directorio de trabajo
 
 **Q11.** Based on the bash history, what is the current working directory?
 
@@ -134,82 +137,25 @@ Realizando un análisis completo y cronológico del archivo `.bash_history` en `
 
 > **R:** `/root/Documents/myfirsthack/`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Reconocimiento del Sistema**
-
-/boot/ + grub.cfg + /var/log/installer/syslog
-
-→ Distribución identificada: Kali Linux
-
-→ Sistema orientado a operaciones ofensivas
-
-### 2. **Análisis de Artefactos Maliciosos**
-
-/root/Downloads/mimikatz_trunk.zip → Credential dumping tool
-
-/root/Desktop/SuperSecretFile.txt → Archivo creado vía touch
-
-/root/Documents/myfirsthack/ → Working directory del ataque
-
-irZLAohL.jpeg → Evidencia visual de uso de Flightsim
-
-### 3. **Reconstrucción de Actividad via Bash History**
-
-/root/.bash_history timeline:
-
-├── cd /root/Documents/myfirsthack/
-
-├── touch /root/Desktop/SuperSecretFile.txt
-
-├── binwalk didyouthinkwedmakeiteasy.jpg
-
-└── Ejecución de script con mensaje a "Young"
-
-### 4. **Análisis de Logs de Autenticación**
-
-/var/log/auth.log → 11:26
-
-Usuario: postgres → múltiples ejecuciones de su
-
-Riesgo: PostgreSQL corriendo como root (misconfiguration)
-
-Apache logs: vacíos → d41d8cd98f00b204e9800998ecf8427e (MD5 archivo vacío)
-
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
 |---------|---------|----|-----------------------|
-| Credential Access | OS Credential Dumping | T1003 | Descarga de `mimikatz_trunk.zip` en `/root/Downloads/` |
+| Resource Development | Obtain Capabilities: Tool | T1588.002 | Descarga de `mimikatz_trunk.zip` en `/root/Downloads/` |
 | Execution | Command and Scripting Interpreter: Unix Shell | T1059.004 | Script Bash malicioso en `/root/Documents/` |
-| Privilege Escalation | Abuse Elevation Control Mechanism: Sudo and su | T1548.003 | Usuario `postgres` ejecuta `su` reiteradamente a las 11:26 |
+| Privilege Escalation | Abuse Elevation Control Mechanism: Sudo and Sudo Caching | T1548.003 | Usuario `postgres` ejecuta `su` reiteradamente a las 11:26 |
 | Discovery | System Network Configuration Discovery | T1016 | Script ejecuta `ip route` y `netstat` para mapear la red |
-| Execution | User Execution | T1204 | Uso de `binwalk` sobre imagen `.jpg` para extraer datos embebidos |
-| Impact | Network Denial of Service / Traffic Generation | T1498 | Uso de Flightsim para generar tráfico malicioso simulado |
 
 ## 🔬 Herramientas Utilizadas
 
-🔍 Forense de Disco
+**Forense de Disco**
 
-├── FTK Imager → Análisis de imagen .ad1, exportación de archivos y hashes
+- **FTK Imager**: Análisis de imagen .ad1, exportación de archivos y hashes
+- **PowerShell**: Get-FileHash para cálculo MD5/SHA
 
-└── PowerShell → Get-FileHash para cálculo MD5/SHA
+**Artefactos Analizados**
 
-📂 Artefactos Analizados
-
-├── /root/.bash_history → Reconstrucción cronológica de actividad
-
-├── /var/log/auth.log → Eventos de autenticación y escalación
-
-├── /var/log/apache2/*.log → Estado de ejecución de Apache
-
-└── /root/Desktop/Checklist → Objetivos planificados del atacante
-
-## 📊 Lecciones Aprendidas
-
-1. **Bash History como Evidencia Forense**: El archivo `.bash_history` es una de las fuentes más valiosas en forense Linux, permitiendo reconstruir cronológicamente las acciones del usuario con alto nivel de detalle.
-2. **Privilegios de Servicios**: Ejecutar servicios como PostgreSQL con privilegios root es una misconfiguration crítica que puede ser abusada para escalación de privilegios lateral.
-3. **Presencia de Kali Linux en Endpoints Corporativos**: La existencia de Kali Linux en la workstation de un empleado sin rol de seguridad justificado es una red flag inmediata que debería generar alertas en cualquier entorno SOC.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: Insider (Endpoint Forensics Category)*
+- **/root/.bash_history**: Reconstrucción cronológica de actividad
+- **/var/log/auth.log**: Eventos de autenticación y escalación
+- **/var/log/apache2/*.log**: Estado de ejecución de Apache
+- **/root/Desktop/Checklist**: Objetivos planificados del atacante

@@ -33,12 +33,9 @@ export function WriteupTocPanel({ entries, onSelect, activeId }: WriteupTocPanel
     <nav
       ref={containerRef}
       aria-label="En este informe"
-      className="hidden lg:block sticky top-24 self-start max-h-[76dvh] overflow-y-auto"
+      className="hidden lg:block sticky top-24 self-start max-h-[76dvh] overflow-y-auto [scrollbar-width:thin]"
     >
-      <div
-        aria-hidden="true"
-        className="font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)] mb-3"
-      >
+      <div aria-hidden="true" className="mb-3 text-sm font-medium text-foreground">
         En este informe
       </div>
       <ul className="border-l border-border-dim">
@@ -53,9 +50,9 @@ export function WriteupTocPanel({ entries, onSelect, activeId }: WriteupTocPanel
                   event.preventDefault();
                   onSelect(entry.id);
                 }}
-                className={`block py-1 font-mono text-label leading-snug transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                className={`block py-1.5 text-sm leading-snug transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                   active
-                    ? "text-[var(--accent)] border-l-2 border-[var(--accent)] -ml-px pl-2"
+                    ? "text-foreground font-medium underline decoration-[var(--accent)] decoration-2 underline-offset-4"
                     : "text-[var(--muted-foreground)]"
                 }`}
               >

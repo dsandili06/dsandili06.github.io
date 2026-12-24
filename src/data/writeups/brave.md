@@ -1,14 +1,17 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Se nos entrega un dump de memoria de una workstation Windows sospechada de haber sido utilizada para actividades potencialmente maliciosas, incluyendo accesos no autorizados y patrones de navegación inusuales. El equipo de seguridad detectó actividad de red hacia IPs externas asociadas a servicios de comunicación cifrada.  
-**Objetivo**: Analizar la memoria para identificar procesos relevantes, conexiones activas al momento de la adquisición y reconstruir patrones de uso de aplicaciones por parte del usuario.  
-**Herramientas**: Volatility 3, CertUtil, HxD.  
+**Contexto**: Se nos entrega un dump de memoria de una workstation Windows sospechada de haber sido utilizada para actividades potencialmente maliciosas, incluyendo accesos no autorizados y patrones de navegación inusuales. El equipo de seguridad detectó actividad de red hacia IPs externas asociadas a servicios de comunicación cifrada.
+
+**Objetivo**: Analizar la memoria para identificar procesos relevantes, conexiones activas al momento de la adquisición y reconstruir patrones de uso de aplicaciones por parte del usuario.
+
+**Herramientas**: Volatility 3, CertUtil, HxD.
+
 **Tácticas**: Execution | Discovery | Command and Control.  
 Este laboratorio de CyberDefenders corresponde a la categoría **Endpoint Forensics** y está orientado específicamente al análisis de memoria con Volatility 3, CertUtil y HxD.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Hora de adquisición de la RAM
 
 **Q1.** What time was the RAM image acquired according to the suspect system?
 
@@ -20,7 +23,7 @@ Comando utilizado:
 
 > **R:** `2021-04-30 17:52`
 
-### Pregunta 2
+### 2. SHA256 de la imagen
 
 **Q2.** What is the SHA256 hash value of the RAM image?
 
@@ -31,7 +34,7 @@ Con esto obtenemos directamente el hash SHA256 del archivo de memoria.
 
 > **R:** `9DB01B1E7B19A3B2113BFB65E860FFFD7A1630BDF2B18613D206EBF2AA0EA172`
 
-### Pregunta 3
+### 3. PID de Brave
 
 **Q3.** What is the process ID of brave.exe?
 
@@ -44,7 +47,7 @@ Es importante tener en cuenta que en la salida del plugin, el **primer identific
 
 > **R:** `4856`
 
-### Pregunta 4
+### 4. Conexiones establecidas
 
 **Q4.** How many established network connections were there at the time of acquisition?
 
@@ -57,7 +60,7 @@ De esta manera podemos contar la cantidad exacta de conexiones activas en ese in
 
 > **R:** `10`
 
-### Pregunta 5
+### 5. Dominio conectado a Chrome
 
 **Q5.** Which domain name does Chrome have an established network connection with?
 
@@ -71,7 +74,7 @@ Para esto utilicé la página `dnschecker.org`, resolviendo así el dominio corr
 
 > **R:** `protonmail.ch`
 
-### Pregunta 6
+### 6. MD5 del proceso 6988
 
 **Q6.** What is the MD5 hash value of the process executable for PID 6988?
 
@@ -85,7 +88,7 @@ Una vez extraído el proceso, calculamos el hash MD5 con PowerShell:
 
 > **R:** `0B493D8E26F03CCD2060E0BE85F430AF`
 
-### Pregunta 7
+### 7. Palabra en el offset 0x45BE876
 
 **Q7.** Can you identify the word that begins at offset 0x45BE876 and is 6 bytes long?
 
@@ -95,7 +98,7 @@ Para identificar exactamente lo que solicita la pregunta, recurrimos a **HxD**, 
 
 > **R:** `hacker`
 
-### Pregunta 8
+### 8. Inicio del proceso padre de PowerShell
 
 **Q8.** What is the creation date and time of the parent process of powershell.exe?
 
@@ -107,7 +110,7 @@ Comando utilizado:
 
 > **R:** `2021-04-30 17:39`
 
-### Pregunta 9
+### 9. Último archivo abierto en Notepad
 
 **Q9.** What is the full path and name of the last file opened in notepad?
 
@@ -119,7 +122,7 @@ Comando utilizado:
 
 > **R:** `C:\Users\JOHNDO~1\AppData\Local\Temp\7zO4FB31F24\accountNum`
 
-### Pregunta 10
+### 10. Tiempo de uso de Brave
 
 **Q10.** How long did the suspect use Brave browser? (In Hours)
 
@@ -132,71 +135,14 @@ De esta manera filtramos el ruido del output y nos quedamos únicamente con la e
 
 > **R:** `4`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Validación inicial de la evidencia**
-```text
-Get-FileHash -Algorithm SHA256 (path al dump)
-```
-Se calculó el hash SHA256 de la imagen de memoria para preservar la integridad de la evidencia y trabajar sobre una referencia verificable durante todo el análisis.
-
-### 2. **Enumeración de procesos relevantes**
-```text
-vol -f (path al dump) windows.pslist | sls "brave"
-vol -f (path al dump) windows.pstree
-vol -f (path al dump) windows.cmdline | sls "notepad"
-```
-Con estos plugins se identificó el PID de `brave.exe`, la relación padre-hijo de `powershell.exe` y el último archivo abierto mediante Notepad.
-
-### 3. **Enumeración de conexiones activas**
-```text
-vol -f (path al dump) windows.netscan | sls "ESTABLISHED"
-```
-Se localizaron las conexiones establecidas al momento de la adquisición, permitiendo luego resolver el dominio asociado a la conexión activa de Chrome mediante reverse DNS.
-
-### 4. **Extracción y análisis de binario**
-```text
-vol -f (path al dump) windows.pslist --pid 6988 --dump
-Get-FileHash -Algorithm MD5 (path al dump del proceso)
-```
-Se extrajo el ejecutable asociado al PID `6988` para posterior hashing y posible análisis estático orientado a IOCs y atribución.
-
-### 5. **Artefactos hexadecimales y registro**
-```text
-HxD → offset 0x45BE876
-vol -f (path al dump) windows.registry.userassist | sls "brave"
-```
-Con HxD se validó la cadena en el offset solicitado, mientras que UserAssist permitió reconstruir el tiempo de uso del navegador Brave.
-
-## 🎯 MITRE ATT&CK Mapping
-
-| Táctica | Técnica | ID | Descripción Observada |
-|---------|---------|----|-----------------------|
-| Discovery | Process Discovery | T1057 | Enumeración de procesos relevantes como `brave.exe`, `powershell.exe` y `notepad.exe` |
-| Discovery | System Network Connections Discovery | T1049 | Identificación de conexiones activas en estado `ESTABLISHED` mediante `windows.netscan` |
-| Command and Control | Application Layer Protocol | T1071.001 | Conexión activa de Chrome hacia `protonmail.ch`, servicio asociado a comunicaciones cifradas |
-| Execution | PowerShell | T1059.001 | Presencia y análisis del árbol de ejecución relacionado con `powershell.exe` |
-| Collection | Data from Local System | T1005 | Identificación del archivo abierto en Notepad dentro del directorio temporal del usuario |
-
 ## 🔬 Herramientas Utilizadas
 
-Memoria
+**Memoria**
 
-├── Volatility 3 → windows.info, windows.pslist, windows.netscan, windows.pstree, windows.cmdline, windows.registry.userassist
+- **Volatility 3**: windows.info, windows.pslist, windows.netscan, windows.pstree, windows.cmdline, windows.registry.userassist
+- **PowerShell**: Get-FileHash para SHA256 y MD5
+- **HxD**: análisis manual de offset hexadecimal
 
-├── PowerShell → Get-FileHash para SHA256 y MD5
+**Enriquecimiento**
 
-└── HxD → análisis manual de offset hexadecimal
-
-Enriquecimiento
-
-└── DNSChecker → Reverse DNS Lookup para resolución de FQDN
-
-## 📊 Lecciones Aprendidas
-
-1. **La validación de hashes de evidencia no es opcional**: es un paso básico pero crítico para garantizar integridad forense y trazabilidad del análisis.
-2. **Volatility 3 permite reconstruir comportamiento con mucha precisión** si se combinan correctamente plugins como `pslist`, `pstree`, `netscan`, `cmdline` y `userassist`.
-3. **La correlación entre procesos, conexiones activas y artefactos del registro** aporta contexto suficiente para reconstruir uso real del sistema y posibles acciones sospechosas del usuario.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: Brave (Endpoint Forensics Category)*
+- **DNSChecker**: Reverse DNS Lookup para resolución de FQDN

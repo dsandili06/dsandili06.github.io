@@ -9,13 +9,16 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "fakegpt",
     platform: "CyberDefenders",
     summary:
-      "Análisis de malware en extensión de navegador que simula ser ChatGPT para interceptar credenciales y sesiones web. Identificación de Image Beacons y exfiltración cifrada.",
+      "Una extensión que se hacía pasar por ChatGPT robaba credenciales de Facebook y registraba lo que se tecleaba. Mandaba todo cifrado dentro de la URL de una imagen invisible.",
     categories: ["Malware Analysis"],
     href: CD_BASE + "FakeGPT.md",
     visual: {
-      src: "/investigations/fakegpt-concept.svg",
-      alt: "Ilustración conceptual: una extensión falsa captura credenciales y las envía mediante un beacon cifrado",
-      caption: "Ilustración conceptual · extensión falsa y exfiltración mediante Image Beacon",
+      src: "/investigations/fakegpt-exfiltracion.webp",
+      alt: "Código de la extensión: cifra los datos con AES y los envía al servidor del atacante en la dirección de una imagen",
+      caption:
+        "Código de app.js: la función sendToServer envía los datos robados como si pidiera una imagen.",
+      width: 960,
+      height: 532,
     },
   },
   {
@@ -24,7 +27,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "3cx-supply-chain",
     platform: "CyberDefenders",
     summary:
-      "Investigación basada en CTI de un instalador oficial comprometido de 3CX. Análisis de payloads maliciosos, técnicas de evasión (T1497) y DLL Side-Loading (T1574).",
+      "El instalador oficial de 3CX venía comprometido: soltaba dos DLL maliciosas que cargaba un ejecutable legítimo. Los reportes consultados atribuyen el ataque a Lazarus.",
     categories: ["Threat Intel"],
     href: CD_BASE + "3CX-Supply%20Chain.md",
   },
@@ -34,9 +37,10 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "insider",
     platform: "CyberDefenders",
     summary:
-      "Forense en imagen de Kali Linux para investigar actividad de una amenaza interna. Análisis de .bash_history, extracción de herramientas ofensivas y trazabilidad de eventos.",
+      "El historial de Bash y los archivos de una Kali muestran qué hizo la empleada investigada: bajó Mimikatz, revisó una imagen con binwalk y escribió un script para mirar la red.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "Insider.md",
+    preview: "/investigations/insider-binwalk.webp",
   },
   {
     id: "LAB_004",
@@ -44,7 +48,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "kraken-keylogger",
     platform: "CyberDefenders",
     summary:
-      "Análisis de un vector inicial LNK distribuido por mensajería web. Reconstrucción de persistencia abusando de software legítimo (Greenshot) y exfiltración de red.",
+      "Un ZIP enviado por Telegram traía un LNK malicioso. Greenshot lo volvía a ejecutar con cada captura de pantalla, y por AnyDesk salieron unos 2,8 GB.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "KrakenKeylogger.md",
   },
@@ -54,7 +58,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "silent-breach",
     platform: "CyberDefenders",
     summary:
-      "Investigación de una imagen de disco tras ataque de ransomware. Extracción de artefactos de navegador/correo, deofuscación de script PowerShell y descifrado de evidencia.",
+      "IMF-Info.pdf.exe, descargado con Edge, escondía un script de PowerShell que cifraba dos archivos puntuales. La contraseña estaba en el código y permitió recuperarlos.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "Silent%20Breach.md",
   },
@@ -64,9 +68,10 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "lockdown",
     platform: "CyberDefenders",
     summary:
-      "Análisis forense de red y memoria sobre una intrusión en servidor IIS. Detección de webshells SMB2, persistencia en Startup y análisis de malware AgentTesla ofuscado con UPX.",
+      "El atacante subió shell.aspx por SMB a un servidor IIS, abrió una reverse shell por el puerto 4443 y dejó un ejecutable en la carpeta de inicio. La muestra era AgentTesla.",
     categories: ["Network Forensics", "Endpoint Forensics"],
     href: CD_BASE + "Lockdown.md",
+    preview: "/investigations/lockdown-4443.webp",
   },
   {
     id: "LAB_007",
@@ -74,7 +79,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "oski",
     platform: "CyberDefenders",
     summary:
-      "Análisis de comportamiento de un infostealer (Oski Stealer). Identificación de C2, uso de sqlite3.dll para robo de credenciales, exfiltración de datos y técnicas de auto-borrado.",
+      "Oski roba las contraseñas guardadas en el navegador y las envía a su servidor. Cinco segundos después se borra, junto con las DLL de ProgramData.",
     categories: ["Threat Intel"],
     href: CD_BASE + "Oski.md",
   },
@@ -84,7 +89,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "psexec-hunt",
     platform: "CyberDefenders",
     summary:
-      "Investigación sobre el abuso de herramientas legítimas (PsExec) para movimiento lateral. Análisis de tráfico SMB2, shares administrativos (ADMIN$) y extracción de credenciales NTLM.",
+      "Con la cuenta ssales, el atacante usó PsExec para pasar a Sales-PC y después apuntó a Marketing-PC. El tráfico SMB2 muestra el servicio instalado en ADMIN$.",
     categories: ["Network Forensics"],
     href: CD_BASE + "PsExec-Hunt.md",
   },
@@ -94,7 +99,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "ramnit",
     platform: "CyberDefenders",
     summary:
-      "Análisis forense de memoria sobre una infección del gusano bancario Ramnit. Identificación de procesos anómalos (ChromeSetup.exe), geolocalización de C2 y extracción de hashes.",
+      "ChromeSetup.exe seguía activo en memoria, algo que un instalador real no hace. Su hash y una conexión a una IP de Hong Kong llevaron a Ramnit.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "RamnIt.md",
   },
@@ -104,7 +109,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "red-stealer",
     platform: "CyberDefenders",
     summary:
-      "Análisis del malware RedLine Stealer distribuido como wextract.exe. Mapeo de técnicas de recolección de datos (T1005), escalación de privilegios e infraestructura C2.",
+      "wextract.exe era RedLine Stealer. A partir del hash aparecen la familia, su alias RecordStealer y la DLL que usa para escalar privilegios.",
     categories: ["Threat Intel"],
     href: CD_BASE + "Red%20Stealer.md",
   },
@@ -114,7 +119,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "web-investigation",
     platform: "CyberDefenders",
     summary:
-      "Investigación de un compromiso a servidor web. Detección de SQL Injection, enumeración con GoBuster, bypass de panel de administración y despliegue de webshell.",
+      "Una inyección SQL en search.php expuso la tabla de clientes. Después el atacante encontró /admin/ con GoBuster, entró con credenciales válidas y subió un archivo PHP.",
     categories: ["Network Forensics"],
     href: CD_BASE + "Web%20Investigation.md",
   },
@@ -124,9 +129,10 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "brave",
     platform: "CyberDefenders",
     summary:
-      "Análisis forense de memoria de host Windows sospechoso de exfiltración. Identificación de conexiones, sesiones web cifradas (T1071.001) y uso de LOLApps. Reconstrucción de actividad vía UserAssist.",
+      "La memoria de un Windows sospechoso guardaba diez conexiones activas, una de Chrome hacia ProtonMail. UserAssist mostró además cuatro horas de uso de Brave.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "Brave.md",
+    preview: "/investigations/brave-memoria.webp",
   },
   {
     id: "LAB_013",
@@ -134,7 +140,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "sysinternals",
     platform: "CyberDefenders",
     summary:
-      "Investigación forense de un endpoint Windows comprometido usando la suite Sysinternals. Análisis de artefactos de registro, prefetch y reconstrucción de la cadena de ejecución.",
+      "Un SysInternals.exe falso modificó el archivo hosts, dejó vmtoolsIO.exe en Windows y lo instaló como servicio con nombre de VMware para sobrevivir a los reinicios.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "SysInternals.md",
   },
@@ -144,7 +150,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "thecrime",
     platform: "CyberDefenders",
     summary:
-      "Análisis forense de dispositivo Android para investigar un crimen. Recuperación de evidencia borrada, análisis de metadatos de archivos y reconstrucción de actividad del usuario mediante artefactos.",
+      "El teléfono de una persona desaparecida guardaba una amenaza por una deuda de 250.000 libras egipcias, un pasaje a Las Vegas y un encuentro acordado por Discord.",
     categories: ["Android Forensics"],
     href: CD_BASE + "TheCrime.md",
   },
@@ -154,12 +160,14 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "webstrike",
     platform: "CyberDefenders",
     summary:
-      "Análisis de captura de tráfico HTTP tras ataque a aplicación web. Detección de file upload malicioso, despliegue de webshell PHP y extracción de IOCs desde logs de servidor.",
+      "El sitio rechazó image.php, pero aceptó image.jpg.php. Esa webshell abrió una conexión al puerto 8080 del atacante, que después fue por /etc/passwd.",
     categories: ["Network Forensics"],
     href: CD_BASE + "WebStrike.md",
+    preview: "/investigations/webstrike-exfiltracion.webp",
   },
 ];
 
-export const FEATURED_INVESTIGATIONS = ["LAB_001", "LAB_012", "LAB_003"]
+/** Shown on the home page: one per kind of evidence. The first one leads. */
+export const FEATURED_INVESTIGATIONS = ["LAB_001", "LAB_012", "LAB_003", "LAB_006", "LAB_015"]
   .map((id) => INVESTIGATIONS.find((i) => i.id === id))
   .filter((i): i is Investigation => Boolean(i));

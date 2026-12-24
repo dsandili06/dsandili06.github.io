@@ -1,83 +1,41 @@
 import {
   Outlet,
-  Link,
   createRootRoute,
   useRouter,
   HeadContent,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { NotFound } from "@/components/layout/NotFound";
+import { ACTION_PRIMARY_CLASS, ACTION_SECONDARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { SITE } from "@/data/site";
-
-function NotFoundComponent() {
-  return (
-    <div className="min-h-screen bg-background grid-bg flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      {/* Scanline */}
-      <div className="scanline" />
-
-      <div className="relative max-w-md text-center">
-        {/* Terminal-style error */}
-        <div className="font-mono text-xs text-[var(--muted-foreground)] mb-6">
-          <span className="text-[var(--accent)]">analyst@soc-lab</span>:~$ cd /requested-page
-        </div>
-        <div className="font-mono text-xs text-[var(--accent-error)] mb-8">
-          bash: cd: /requested-page: No such file or directory
-        </div>
-
-        {/* Glitch 404 */}
-        <h1
-          className="glitch font-display font-bold leading-none tracking-tight mb-4"
-          style={{ fontSize: "clamp(5rem, 15vw, 9rem)", color: "var(--accent)" }}
-        >
-          404
-        </h1>
-
-        <h2 className="font-mono text-sm uppercase tracking-[0.14em] text-foreground mb-3">
-          PÁGINA_NO_ENCONTRADA
-        </h2>
-        <p className="font-mono text-xs text-[var(--muted-foreground)] mb-8 max-w-sm mx-auto leading-relaxed">
-          La página que buscás no existe o fue movida. Volvé a la terminal principal.
-        </p>
-
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] px-5 py-3 border border-border-dim text-[var(--accent)] hover:bg-[var(--surface-2)] hover:border-[var(--accent)] transition-colors"
-        >
-          <span>cd ~</span>
-          <span className="text-[var(--accent)]">→</span>
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error instanceof Error ? error : new Error(String(error)));
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      <div className="max-w-md text-center">
-        <h1 className="font-mono text-sm uppercase tracking-[0.14em] text-[var(--accent-error)] mb-4">
-          [ERROR] Sesión caída
+    <div className="min-h-screen bg-background font-body text-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 md:px-10 md:py-36">
+        <h1 className="font-display text-5xl font-bold leading-[0.95] tracking-[-0.04em] text-balance md:text-7xl">
+          No se pudo mostrar la página
         </h1>
-        <p className="font-mono text-xs text-[var(--muted-foreground)] mb-8 max-w-sm mx-auto leading-relaxed">
-          Algo salió mal. Podés refrescar la página o volver al inicio.
+        <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-[var(--muted-foreground)]">
+          Falló algo al cargarla. Probá de nuevo; si sigue igual, volvé al inicio.
         </p>
-        <div className="flex flex-wrap justify-center gap-3">
+        <div className="mt-10 flex flex-wrap gap-3">
           <button
+            type="button"
             onClick={() => {
               void router.invalidate();
               reset();
             }}
-            className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] px-5 py-3 border border-border-dim text-[var(--accent)] hover:bg-[var(--surface-2)] hover:border-[var(--accent)] transition-colors"
+            className={ACTION_PRIMARY_CLASS}
           >
-            <span>reintentar</span>
+            Reintentar
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] px-5 py-3 border border-[var(--muted-foreground)]/30 text-[var(--muted-foreground)] hover:text-foreground hover:border-[var(--muted-foreground)] transition-colors"
-          >
-            <span>cd ~</span>
+          {/* Full reload on purpose: it also recovers from a stale bundle. */}
+          <a href="/" className={ACTION_SECONDARY_CLASS}>
+            Ir al inicio
           </a>
         </div>
       </div>
@@ -120,7 +78,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: RootComponent,
-  notFoundComponent: NotFoundComponent,
+  notFoundComponent: NotFound,
   errorComponent: ErrorComponent,
 });
 

@@ -31,9 +31,9 @@ describe("CertModal component", () => {
 
     expect(screen.getByText("Google Cybersecurity")).toBeInTheDocument();
     expect(screen.getByText("Tocá fuera para cerrar")).toBeInTheDocument();
-    expect(screen.getByText("ESC para cerrar")).toBeInTheDocument();
+    expect(screen.getByText("Esc para cerrar")).toBeInTheDocument();
 
-    const link = screen.getByRole("link", { name: /Abrir en nueva pestaña/i });
+    const link = screen.getByRole("link", { name: /Abrir en otra pestaña/i });
     expect(link).toHaveAttribute("href", "/certs/Google Cybersecurity Certificate.webp");
     expect(link.className).toContain("min-h-[44px]");
 
@@ -51,7 +51,7 @@ describe("CertModal component", () => {
         title="CompTIA Security+"
       />,
     );
-    expect(screen.getByRole("tab", { name: /REVIEW TÉCNICA/i })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Reseña del examen/i })).toBeInTheDocument();
     expect(screen.getByText("791")).toBeInTheDocument();
     expect(screen.getByText("/ 900")).toBeInTheDocument();
     expect(screen.getAllByText(/Professor Messer/)).toHaveLength(2);
@@ -160,7 +160,7 @@ describe("CertModal component", () => {
     expect(
       screen.queryByAltText(/Captura oficial de resultados de certificación TryHackMe SAL1/i),
     ).not.toBeInTheDocument();
-    expect(document.activeElement).toBe(screen.getByRole("tab", { name: /REVIEW TÉCNICA/i }));
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: /Reseña del examen/i }));
     expect(document.activeElement).not.toBe(document.body);
   });
 
@@ -322,12 +322,12 @@ describe("CertModal component", () => {
 
     // Tab buttons exist
     const tablist = screen.getByRole("tablist", {
-      name: /Vistas del expediente de certificación/i,
+      name: /Certificado y reseña/i,
     });
     expect(tablist).toBeInTheDocument();
 
-    const certTab = screen.getByRole("tab", { name: /\[ CERTIFICADO OFICIAL \]/i });
-    const reviewTab = screen.getByRole("tab", { name: /\[ REVIEW TÉCNICA DEL EXAMEN \]/i });
+    const certTab = screen.getByRole("tab", { name: /^Certificado$/i });
+    const reviewTab = screen.getByRole("tab", { name: /^Reseña del examen$/i });
     expect(certTab).toBeInTheDocument();
     expect(reviewTab).toBeInTheDocument();
 
@@ -350,7 +350,7 @@ describe("CertModal component", () => {
 
     // Score telemetry
     expect(screen.getByText(/4h 7m 55s/i)).toBeInTheDocument();
-    expect(screen.getByText(/Intento #1 \(Primero\)/i)).toBeInTheDocument();
+    expect(screen.getByText("Primer intento")).toBeInTheDocument();
   });
 
   it("switches tabs between review and official certificate in SAL1 modal", () => {
@@ -364,8 +364,8 @@ describe("CertModal component", () => {
       />,
     );
 
-    const certTab = screen.getByRole("tab", { name: /\[ CERTIFICADO OFICIAL \]/i });
-    const reviewTab = screen.getByRole("tab", { name: /\[ REVIEW TÉCNICA DEL EXAMEN \]/i });
+    const certTab = screen.getByRole("tab", { name: /^Certificado$/i });
+    const reviewTab = screen.getByRole("tab", { name: /^Reseña del examen$/i });
 
     // Click cert tab
     fireEvent.click(certTab);
@@ -452,12 +452,12 @@ describe("CertModal component", () => {
     );
 
     const tablist = screen.getByRole("tablist", {
-      name: /Vistas del expediente de certificación/i,
+      name: /Certificado y reseña/i,
     });
     expect(tablist).toBeInTheDocument();
 
-    const reviewTab = screen.getByRole("tab", { name: /\[ REVIEW TÉCNICA DEL EXAMEN \]/i });
-    const certTab = screen.getByRole("tab", { name: /\[ CERTIFICADO OFICIAL \]/i });
+    const reviewTab = screen.getByRole("tab", { name: /^Reseña del examen$/i });
+    const certTab = screen.getByRole("tab", { name: /^Certificado$/i });
 
     expect(reviewTab).toHaveAttribute("aria-selected", "true");
     expect(reviewTab).toHaveAttribute("tabindex", "0");
@@ -482,7 +482,7 @@ describe("CertModal component", () => {
       />,
     );
 
-    const panel = screen.getByRole("tabpanel", { name: /\[ REVIEW TÉCNICA DEL EXAMEN \]/i });
+    const panel = screen.getByRole("tabpanel", { name: /^Reseña del examen$/i });
     expect(panel).toBeInTheDocument();
     expect(panel).toHaveAttribute("data-lenis-prevent");
     expect(panel).toHaveAttribute("tabindex", "0");

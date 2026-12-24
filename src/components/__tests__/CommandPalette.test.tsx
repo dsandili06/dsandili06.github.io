@@ -10,6 +10,7 @@ import {
 import { CommandPalette } from "@/components/features/command-palette/CommandPalette";
 import { openCommandPalette } from "@/hooks/useCommandPalette";
 import { INVESTIGATIONS } from "@/data/investigations";
+import { SECTIONS } from "@/data/sections";
 import { CONTACT } from "@/data/site";
 import { captureModalRequests } from "@/test/modalRequests";
 import { navigateMock } from "@/test/routerMock";
@@ -47,7 +48,7 @@ describe("CommandPalette", () => {
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(
-      screen.getByPlaceholderText("Buscar casos, herramientas, certificaciones o secciones..."),
+      screen.getByPlaceholderText("Buscar investigaciones, herramientas o secciones"),
     ).toBeInTheDocument();
   });
 
@@ -87,9 +88,7 @@ describe("CommandPalette", () => {
     render(<CommandPalette />);
     act(() => openCommandPalette());
     const dialog = screen.getByRole("dialog");
-    const input = screen.getByPlaceholderText(
-      "Buscar casos, herramientas, certificaciones o secciones...",
-    );
+    const input = screen.getByPlaceholderText("Buscar investigaciones, herramientas o secciones");
     await waitFor(() => expect(document.activeElement).toBe(input));
 
     fireEvent.keyDown(window, { key: "Escape" });
@@ -106,20 +105,13 @@ describe("CommandPalette", () => {
     });
 
     // Check presence of sections
-    expect(screen.getByText("SECCIONES DEL SISTEMA")).toBeInTheDocument();
-    expect(screen.getByText("Sobre Mí")).toBeInTheDocument();
-    expect(screen.getByText("Labs & Investigaciones DFIR")).toBeInTheDocument();
-    expect(screen.getByText("Proyectos & Repositorios")).toBeInTheDocument();
-    expect(
-      screen.getByText("Perfil profesional, trayectoria en Blue Team y enfoque operacional"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Contacto directo, redes profesionales y CV descargable"),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/clave pública/i)).not.toBeInTheDocument();
+    for (const { navLabel, description } of SECTIONS) {
+      // "Investigaciones" is also a group heading: look only at the selectable items.
+      expect(screen.getByText(navLabel, { selector: "[cmdk-item] *" })).toBeInTheDocument();
+      expect(screen.getByText(description)).toBeInTheDocument();
+    }
 
     // Check presence of investigations
-    expect(screen.getByText("INVESTIGACIONES & WRITEUPS DFIR")).toBeInTheDocument();
     expect(screen.getByText("FakeGPT")).toBeInTheDocument();
     expect(screen.getByText("3CX Supply Chain")).toBeInTheDocument();
   });
@@ -129,11 +121,11 @@ describe("CommandPalette", () => {
     act(() => openCommandPalette());
 
     fireEvent.change(
-      screen.getByPlaceholderText("Buscar casos, herramientas, certificaciones o secciones..."),
+      screen.getByPlaceholderText("Buscar investigaciones, herramientas o secciones"),
       { target: { value: "SY0-701" } },
     );
 
-    expect(screen.getByText("OBTENIDA")).toBeInTheDocument();
+    expect(screen.getByText("791 / 900")).toBeInTheDocument();
     fireEvent.click(screen.getByText("CompTIA Security+"));
 
     expect(capture.requests).toEqual([{ type: "cert", id: "sy0-701" }]);
@@ -143,7 +135,7 @@ describe("CommandPalette", () => {
     render(<CommandPalette />);
     act(() => openCommandPalette());
 
-    const closeButton = screen.getByRole("button", { name: "Cerrar paleta de comandos" });
+    const closeButton = screen.getByRole("button", { name: "Cerrar buscador" });
     expect(closeButton.className).toContain("size-11");
     expect(closeButton.className).toContain("min-h-[44px]");
     expect(closeButton.className).toContain("min-w-[44px]");
@@ -155,10 +147,10 @@ describe("CommandPalette", () => {
     }
 
     fireEvent.change(
-      screen.getByPlaceholderText("Buscar casos, herramientas, certificaciones o secciones..."),
+      screen.getByPlaceholderText("Buscar investigaciones, herramientas o secciones"),
       { target: { value: "FakeGPT" } },
     );
-    const clearButton = screen.getByRole("button", { name: "LIMPIAR" });
+    const clearButton = screen.getByRole("button", { name: "Limpiar" });
     expect(clearButton.className).toContain("min-h-[44px]");
     expect(clearButton.className).toContain("min-w-[44px]");
   });
@@ -172,7 +164,7 @@ describe("CommandPalette", () => {
 
     render(<CommandPalette />);
     act(() => openCommandPalette());
-    fireEvent.click(screen.getByText("Certificaciones"));
+    fireEvent.click(screen.getByText("Formación"));
     expect(document.body.style.overflow).toBe("hidden");
 
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" }));
@@ -201,7 +193,7 @@ describe("CommandPalette", () => {
 
     render(<CommandPalette />);
     act(() => openCommandPalette());
-    fireEvent.click(screen.getByText("Certificaciones"));
+    fireEvent.click(screen.getByText("Formación"));
 
     await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "auto" }));
     section.remove();
@@ -215,9 +207,7 @@ describe("CommandPalette", () => {
       openCommandPalette();
     });
 
-    const input = screen.getByPlaceholderText(
-      "Buscar casos, herramientas, certificaciones o secciones...",
-    );
+    const input = screen.getByPlaceholderText("Buscar investigaciones, herramientas o secciones");
 
     act(() => {
       fireEvent.change(input, { target: { value: "FakeGPT" } });
@@ -257,7 +247,7 @@ describe("CommandPalette", () => {
       openCommandPalette();
     });
 
-    const copyItem = screen.getByText(/Copiar correo del analista/i);
+    const copyItem = screen.getByText(/Copiar correo/i);
     await act(() => {
       fireEvent.click(copyItem);
       return Promise.resolve();
@@ -275,5 +265,25 @@ describe("CommandPalette", () => {
     const slug = INVESTIGATIONS.find((i) => i.title.includes("FakeGPT"))?.slug;
     expect(navigateMock).toHaveBeenCalledWith({ to: "/writeups/$slug", params: { slug } });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  describe("outside the home page", () => {
+    beforeEach(() => history.replaceState(null, "", "/writeups/fakegpt"));
+    afterEach(() => history.replaceState(null, "", "/"));
+
+    it("navigates to the home section", () => {
+      render(<CommandPalette />);
+      act(() => openCommandPalette());
+      fireEvent.click(screen.getByText("Formación"));
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/", hash: "formacion" });
+    });
+
+    it("opens a certificate through the home page, which hosts the dialog", () => {
+      render(<CommandPalette />);
+      act(() => openCommandPalette());
+      fireEvent.click(screen.getByText("CompTIA Security+"));
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/", search: { cert: "sy0-701" } });
+      expect(capture.requests).toEqual([]);
+    });
   });
 });

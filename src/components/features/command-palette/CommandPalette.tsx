@@ -5,26 +5,25 @@ import { CONTACT } from "@/data/site";
 import { Command } from "cmdk";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Search,
-  FileText,
-  Terminal,
-  Shield,
+  ArrowRight,
   Award,
-  BookOpen,
-  Mail,
+  Check,
+  Copy,
   Download,
   ExternalLink,
-  Copy,
-  Check,
-  Layers,
-  ArrowRight,
+  FileSearch,
+  FolderGit2,
+  Mail,
+  Radar,
+  Search,
+  User,
   X,
-  Radio,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { INVESTIGATIONS } from "@/data/investigations";
 import { STACK_GROUPS } from "@/data/stack";
+import { certificateBySrc } from "@/data/certificateCatalog";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { SECTIONS, type SectionId } from "@/data/sections";
 import { getLenis } from "@/lib/lenis";
@@ -32,18 +31,28 @@ import { useDialogLifecycle } from "@/hooks/useDialogLifecycle";
 import { COMMAND_PALETTE_OPEN_EVENT, COMMAND_PALETTE_CLOSE_EVENT } from "@/hooks/useCommandPalette";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
 import { replaceHash } from "@/lib/hash";
-import { selectStackCategory } from "@/lib/stackCategory";
 
-const TOOL_COUNT = STACK_GROUPS.reduce((total, group) => total + group.items.length, 0);
-const CERT_COUNT = CERTIFICATIONS.filter((cert) => cert.status === "OBTENIDA").length;
+const GROUP_CLASS =
+  "mb-3 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]";
+
+const ITEM_CLASS =
+  "flex min-h-[44px] items-center justify-between gap-3 px-3 py-2 rounded-xs cursor-pointer text-foreground transition-colors";
+
+const NOTE_CLASS = "shrink-0 text-sm text-[var(--muted-foreground)]";
+
+const KBD_CLASS =
+  "rounded-xs border border-border-dim bg-[var(--surface-2)] px-1.5 font-mono text-label text-foreground";
+
+function isHome(): boolean {
+  return window.location.pathname === "/";
+}
 
 const SECTION_ICONS = {
-  about: FileText,
+  "ti-pot": Radar,
+  investigaciones: FileSearch,
+  proyectos: FolderGit2,
   formacion: Award,
-  proyectos: Layers,
-  investigaciones: Shield,
-  stack: Terminal,
-  cursos: BookOpen,
+  about: User,
   contacto: Mail,
 } satisfies Record<SectionId, LucideIcon>;
 
@@ -99,10 +108,18 @@ export function CommandPalette() {
     };
   }, [isOpen]);
 
-  const scrollToElement = useCallback((id: string) => {
-    pendingSectionRef.current = id;
-    setIsOpen(false);
-  }, []);
+  const goToSection = useCallback(
+    (id: string) => {
+      setIsOpen(false);
+      if (isHome()) {
+        // Scroll once the exit animation has released the scroll lock.
+        pendingSectionRef.current = id;
+        return;
+      }
+      void navigate({ to: "/", hash: id });
+    },
+    [navigate],
+  );
 
   const handleExitComplete = useCallback(() => {
     const id = pendingSectionRef.current;
@@ -121,13 +138,6 @@ export function CommandPalette() {
     replaceHash(id);
   }, []);
 
-  const handleSelectSection = useCallback(
-    (id: string) => {
-      scrollToElement(id);
-    },
-    [scrollToElement],
-  );
-
   const handleSelectWriteup = useCallback(
     (slug: string) => {
       setIsOpen(false);
@@ -136,18 +146,15 @@ export function CommandPalette() {
     [navigate],
   );
 
-  const handleSelectCert = useCallback((certHref: string) => {
-    setIsOpen(false);
-    openCertificateBySrc(certHref);
-  }, []);
-
-  const handleSelectTool = useCallback(
-    (groupTitle: string) => {
+  const handleSelectCert = useCallback(
+    (certHref: string) => {
       setIsOpen(false);
-      scrollToElement("stack");
-      selectStackCategory(groupTitle);
+      // The certificate dialog lives on the home page.
+      const id = certificateBySrc(certHref)?.id;
+      if (isHome()) openCertificateBySrc(certHref);
+      else if (id) void navigate({ to: "/", search: { cert: id } });
     },
-    [scrollToElement],
+    [navigate],
   );
 
   const handleCopyEmail = useCallback(async () => {
@@ -193,116 +200,95 @@ export function CommandPalette() {
               ref={dialogLifecycleRef}
               role="dialog"
               aria-modal="true"
-              aria-label="SOC Command Palette"
+              aria-label="Buscador"
               initial={{ opacity: 0, scale: 0.97, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: -10 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="relative w-full max-w-2xl bg-[var(--surface)] border border-border-dim rounded-xs shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.08)] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[75vh]"
             >
-              {/* Tactical HUD Header Bar */}
-              <div className="flex items-center justify-between px-3.5 sm:px-4 py-2 bg-[var(--surface-2)] border-b border-border-dim text-label font-mono uppercase tracking-[0.12em] text-[var(--muted-foreground)] select-none">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block size-1.5 rounded-full bg-[var(--accent-green)] animate-pulse" />
-                  <span className="text-foreground/90">SOC_OPERATIONS // COMMAND_PALETTE</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsOpen(false)}
-                    className="size-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[var(--muted-foreground)] hover:text-foreground transition-colors cursor-pointer"
-                    aria-label="Cerrar paleta de comandos"
-                  >
-                    <X size={13} />
-                  </button>
-                </div>
-              </div>
-
               {/* CMDK Root Container */}
               <Command
-                label="Buscador global del portafolio"
+                label="Buscar en el sitio"
                 className="flex flex-col flex-1 min-h-0 bg-transparent"
               >
-                {/* Search Input Bar */}
-                <div className="flex items-center px-3.5 sm:px-4 border-b border-border-dim/80 bg-[var(--surface-2)] focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-inset">
-                  <Search className="size-4 text-[var(--accent)] shrink-0 select-none mr-3" />
+                <div className="flex items-center gap-3 border-b border-border-dim pl-4 pr-1">
+                  <Search
+                    className="size-5 shrink-0 text-[var(--muted-foreground)]"
+                    aria-hidden="true"
+                  />
                   <Command.Input
                     ref={inputRef}
                     value={search}
                     onValueChange={setSearch}
-                    placeholder="Buscar casos, herramientas, certificaciones o secciones..."
-                    className="flex-1 bg-transparent py-3.5 font-mono text-xs sm:text-[13px] text-foreground placeholder:text-[var(--muted-foreground)]/70 outline-none"
+                    placeholder="Buscar investigaciones, herramientas o secciones"
+                    className="min-w-0 flex-1 bg-transparent py-4 text-base text-foreground outline-none placeholder:text-[var(--muted-foreground)]"
                   />
                   {search && (
                     <button
                       type="button"
-                      onClick={() => setSearch("")}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-label font-mono uppercase text-[var(--muted-foreground)] hover:text-foreground px-1.5 py-0.5 rounded-xs border border-border-dim"
+                      onClick={() => {
+                        setSearch("");
+                        inputRef.current?.focus();
+                      }}
+                      className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xs px-2 text-sm text-[var(--muted-foreground)] hover:text-foreground"
                     >
-                      LIMPIAR
+                      Limpiar
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="inline-flex size-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xs text-[var(--muted-foreground)] transition-colors hover:text-foreground"
+                    aria-label="Cerrar buscador"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
                 </div>
 
                 {/* Command List (Scrollable Area with Lenis Protection) */}
                 <Command.List
                   data-lenis-prevent
-                  className="flex-1 overflow-y-auto p-2 sm:p-3 font-mono text-xs overscroll-contain focus:outline-none"
+                  className="flex-1 overflow-y-auto p-2 text-base overscroll-contain focus:outline-none"
                 >
-                  {/* Empty state */}
-                  <Command.Empty className="py-10 text-center">
-                    <Radio className="size-7 mx-auto mb-3 text-[var(--accent)]/50 animate-pulse" />
-                    <p className="font-display font-semibold text-sm text-foreground">
-                      No se encontraron resultados para &ldquo;{search}&rdquo;
+                  <Command.Empty className="px-4 py-10 text-center">
+                    <p className="text-base text-foreground">
+                      No hay resultados para &ldquo;{search}&rdquo;
                     </p>
-                    <p className="mt-1.5 text-meta font-mono text-[var(--muted-foreground)]">
-                      Probá buscando: <span className="text-[var(--accent)]">3CX</span>,{" "}
-                      <span className="text-[var(--accent)]">Volatility</span>,{" "}
-                      <span className="text-[var(--accent)]">SAL1</span>,{" "}
-                      <span className="text-[var(--accent)]">Splunk</span> o{" "}
-                      <span className="text-[var(--accent)]">DFIR</span>.
+                    <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
+                      Probá con una herramienta, como Volatility, o un caso, como 3CX.
                     </p>
                   </Command.Empty>
 
                   {/* Grupo: Acciones Rápidas */}
-                  <Command.Group
-                    heading="ACCIONES RÁPIDAS"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]/80 mb-2"
-                  >
+                  <Command.Group heading="Acciones" className={GROUP_CLASS}>
                     <Command.Item
                       value="copiar correo email contacto santiago sandili"
                       onSelect={() => void handleCopyEmail()}
-                      className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                      className={ITEM_CLASS}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {copiedEmail ? (
-                          <Check size={14} className="text-[var(--accent-green)] shrink-0" />
+                          <Check size={17} className="text-[var(--accent-green)] shrink-0" />
                         ) : (
-                          <Copy size={14} className="text-[var(--accent)] shrink-0" />
+                          <Copy size={17} className="text-[var(--muted-foreground)] shrink-0" />
                         )}
                         <span className="truncate">
-                          {copiedEmail
-                            ? "¡Correo copiado al portapapeles!"
-                            : `Copiar correo del analista (${CONTACT.email})`}
+                          {copiedEmail ? "Correo copiado" : `Copiar correo (${CONTACT.email})`}
                         </span>
                       </div>
-                      <span className="font-mono text-label uppercase px-1.5 py-0.5 border border-border-dim text-[var(--muted-foreground)] shrink-0 ml-2">
-                        {copiedEmail ? "COPIADO" : "CLICK / ↵"}
-                      </span>
                     </Command.Item>
 
                     <Command.Item
                       value="descargar cv curriculum pdf santiago sandili"
                       onSelect={handleDownloadCv}
-                      className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                      className={ITEM_CLASS}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <Download size={14} className="text-[var(--accent)] shrink-0" />
+                        <Download size={17} className="text-[var(--muted-foreground)] shrink-0" />
                         <span className="truncate">Descargar CV</span>
                       </div>
-                      <span className="font-mono text-label uppercase px-1.5 py-0.5 border border-border-dim text-[var(--muted-foreground)] shrink-0 ml-2">
-                        PDF
-                      </span>
+                      <span className={NOTE_CLASS}>PDF</span>
                     </Command.Item>
 
                     <Command.Item
@@ -311,14 +297,14 @@ export function CommandPalette() {
                         setIsOpen(false);
                         window.open(CONTACT.github, "_blank", "noopener,noreferrer");
                       }}
-                      className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                      className={ITEM_CLASS}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <GithubIcon size={14} className="text-[var(--accent)] shrink-0" />
-                        <span className="truncate">Abrir perfil de GitHub (dsandili06)</span>
+                        <GithubIcon size={17} className="text-[var(--muted-foreground)] shrink-0" />
+                        <span className="truncate">Abrir GitHub</span>
                       </div>
                       <ExternalLink
-                        size={12}
+                        size={16}
                         className="text-[var(--muted-foreground)] shrink-0 ml-2"
                       />
                     </Command.Item>
@@ -329,49 +315,44 @@ export function CommandPalette() {
                         setIsOpen(false);
                         window.open(CONTACT.linkedin, "_blank", "noopener,noreferrer");
                       }}
-                      className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                      className={ITEM_CLASS}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <LinkedinIcon size={14} className="text-[var(--accent)] shrink-0" />
-                        <span className="truncate">Abrir perfil de LinkedIn</span>
+                        <LinkedinIcon
+                          size={17}
+                          className="text-[var(--muted-foreground)] shrink-0"
+                        />
+                        <span className="truncate">Abrir LinkedIn</span>
                       </div>
                       <ExternalLink
-                        size={12}
+                        size={16}
                         className="text-[var(--muted-foreground)] shrink-0 ml-2"
                       />
                     </Command.Item>
                   </Command.Group>
 
-                  <Command.Separator className="h-px bg-border-dim/60 my-2" />
-
                   {/* Grupo: Secciones */}
-                  <Command.Group
-                    heading="SECCIONES DEL SISTEMA"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]/80 mb-2"
-                  >
+                  <Command.Group heading="Secciones" className={GROUP_CLASS}>
                     {SECTIONS.map((sec) => {
                       const Icon = SECTION_ICONS[sec.id];
                       return (
                         <Command.Item
                           key={sec.id}
-                          value={`${sec.number} ${sec.title} ${sec.description}`}
-                          onSelect={() => handleSelectSection(sec.id)}
-                          className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                          value={`${sec.navLabel} ${sec.description}`}
+                          onSelect={() => goToSection(sec.id)}
+                          className={ITEM_CLASS}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="font-mono text-label text-[var(--accent)] font-semibold shrink-0">
-                              {sec.number}
-                            </span>
-                            <Icon size={14} className="text-[var(--muted-foreground)] shrink-0" />
+                            <Icon size={17} className="text-[var(--muted-foreground)] shrink-0" />
                             <div className="flex flex-col min-w-0">
-                              <span className="truncate font-medium">{sec.title}</span>
-                              <span className="font-body text-meta text-[var(--muted-foreground)] truncate hidden sm:block">
+                              <span className="truncate font-medium">{sec.navLabel}</span>
+                              <span className="text-sm text-[var(--muted-foreground)] truncate hidden sm:block">
                                 {sec.description}
                               </span>
                             </div>
                           </div>
                           <ArrowRight
-                            size={12}
+                            size={16}
                             className="text-[var(--muted-foreground)] shrink-0 ml-2"
                           />
                         </Command.Item>
@@ -379,76 +360,50 @@ export function CommandPalette() {
                     })}
                   </Command.Group>
 
-                  <Command.Separator className="h-px bg-border-dim/60 my-2" />
-
                   {/* Grupo: Writeups & Casos DFIR */}
-                  <Command.Group
-                    heading="INVESTIGACIONES & WRITEUPS DFIR"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]/80 mb-2"
-                  >
+                  <Command.Group heading="Investigaciones" className={GROUP_CLASS}>
                     {INVESTIGATIONS.map((lab) => (
                       <Command.Item
                         key={lab.id}
                         value={`${lab.id} ${lab.title} ${lab.platform} ${lab.categories.join(" ")} ${lab.summary}`}
                         onSelect={() => handleSelectWriteup(lab.slug)}
-                        className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                        className={ITEM_CLASS}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono text-label uppercase tracking-wider px-1.5 py-0.5 rounded-xs bg-[var(--surface)] border border-border-dim text-[var(--accent)] shrink-0">
-                            {lab.id}
-                          </span>
                           <div className="flex flex-col min-w-0">
                             <span className="truncate font-medium text-foreground">
                               {lab.title}
                             </span>
-                            <span className="font-body text-meta text-[var(--muted-foreground)] truncate">
-                              {lab.platform} · {lab.categories.join(" · ")}
+                            <span className="text-sm text-[var(--muted-foreground)] truncate">
+                              {lab.categories.join(", ")}
                             </span>
                           </div>
                         </div>
-                        <span className="font-mono text-label uppercase tracking-wider text-[var(--accent-green)] border border-[var(--accent-green)]/40 px-1.5 py-0.5 rounded-xs shrink-0 ml-2 hidden sm:inline-block">
-                          LEER CASO
-                        </span>
                       </Command.Item>
                     ))}
                   </Command.Group>
 
-                  <Command.Separator className="h-px bg-border-dim/60 my-2" />
-
                   {/* Grupo: Herramientas del Arsenal */}
-                  <Command.Group
-                    heading="ARSENAL DE HERRAMIENTAS"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]/80 mb-2"
-                  >
+                  <Command.Group heading="Herramientas" className={GROUP_CLASS}>
                     {STACK_GROUPS.flatMap((grp) =>
-                      grp.items.map((tool) => (
+                      grp.tools.map((tool) => (
                         <Command.Item
                           key={`${grp.title}-${tool}`}
                           value={`${tool} ${grp.title}`}
-                          onSelect={() => handleSelectTool(grp.title)}
-                          className="flex min-h-[44px] items-center justify-between px-3 py-2 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                          onSelect={() => goToSection("stack")}
+                          className={ITEM_CLASS}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="text-[var(--accent)] font-mono text-xs select-none shrink-0">
-                              ›
-                            </span>
                             <span className="truncate font-medium">{tool}</span>
                           </div>
-                          <span className="font-mono text-label uppercase tracking-wider text-[var(--muted-foreground)]/70 shrink-0 ml-2">
-                            {grp.title}
-                          </span>
+                          <span className={NOTE_CLASS}>{grp.title}</span>
                         </Command.Item>
                       )),
                     )}
                   </Command.Group>
 
-                  <Command.Separator className="h-px bg-border-dim/60 my-2" />
-
                   {/* Grupo: Certificaciones */}
-                  <Command.Group
-                    heading="CERTIFICACIONES"
-                    className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-label [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.12em] [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]/80 mb-2"
-                  >
+                  <Command.Group heading="Certificaciones" className={GROUP_CLASS}>
                     {CERTIFICATIONS.map((cert) => (
                       <Command.Item
                         key={cert.code}
@@ -457,59 +412,38 @@ export function CommandPalette() {
                           if (cert.href) {
                             handleSelectCert(cert.href);
                           } else {
-                            handleSelectSection("formacion");
+                            goToSection("formacion");
                           }
                         }}
-                        className="flex min-h-[44px] items-center justify-between px-3 py-2.5 rounded-xs cursor-pointer text-foreground/90 transition-colors data-[selected='true']:bg-[var(--surface-2)] data-[selected='true']:text-[var(--accent)] data-[selected='true']:border-l-2 data-[selected='true']:border-[var(--accent)]"
+                        className={ITEM_CLASS}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Award size={14} className="text-[var(--accent)] shrink-0" />
+                          <Award size={17} className="text-[var(--muted-foreground)] shrink-0" />
                           <div className="flex flex-col min-w-0">
                             <span className="truncate font-medium">{cert.title}</span>
-                            <span className="font-body text-meta text-[var(--muted-foreground)] truncate">
-                              {cert.org} · {cert.year}
+                            <span className="text-sm text-[var(--muted-foreground)] truncate">
+                              {cert.org}
                             </span>
                           </div>
                         </div>
-                        <span
-                          className={`font-mono text-label uppercase tracking-wider px-1.5 py-0.5 rounded-xs border shrink-0 ml-2 ${
-                            cert.status === "OBTENIDA"
-                              ? "border-[var(--accent-green)]/40 text-[var(--accent-green)]"
-                              : "border-[var(--accent)]/40 text-[var(--accent)]"
-                          }`}
-                        >
-                          {cert.status}
+                        <span className={NOTE_CLASS}>
+                          {cert.score ?? (cert.href ? "Obtenida" : "En curso")}
                         </span>
                       </Command.Item>
                     ))}
                   </Command.Group>
                 </Command.List>
 
-                {/* Tactical Footer Telemetry Bar */}
-                <div className="flex items-center justify-between px-3.5 sm:px-4 py-2 border-t border-border-dim bg-[var(--surface)] text-label font-mono text-[var(--muted-foreground)] select-none">
-                  <div className="flex items-center gap-3">
-                    <span className="hidden sm:inline-flex items-center gap-1">
-                      <kbd className="px-1 py-0.5 bg-[var(--surface-2)] border border-border-dim rounded-xs text-foreground/80">
-                        ↑↓
-                      </kbd>{" "}
-                      Navegar
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <kbd className="px-1 py-0.5 bg-[var(--surface-2)] border border-border-dim rounded-xs text-foreground/80">
-                        ↵
-                      </kbd>{" "}
-                      Abrir
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <kbd className="px-1 py-0.5 bg-[var(--surface-2)] border border-border-dim rounded-xs text-foreground/80">
-                        ESC
-                      </kbd>{" "}
-                      Cerrar
-                    </span>
-                  </div>
-                  <div className="hidden sm:block text-label text-[var(--accent)] font-semibold tracking-wider">
-                    {INVESTIGATIONS.length} CASOS · {TOOL_COUNT} TOOLS · {CERT_COUNT} CERTS
-                  </div>
+                <div className="hidden items-center gap-5 border-t border-border-dim px-4 py-2.5 text-sm text-[var(--muted-foreground)] select-none sm:flex">
+                  <span className="inline-flex items-center gap-2">
+                    <kbd className={KBD_CLASS}>↑↓</kbd> Moverse
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <kbd className={KBD_CLASS}>Enter</kbd> Abrir
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <kbd className={KBD_CLASS}>Esc</kbd> Cerrar
+                  </span>
                 </div>
               </Command>
             </motion.div>

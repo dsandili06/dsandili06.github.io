@@ -24,9 +24,7 @@ class MarkdownErrorBoundary extends Component<{ children: ReactNode }, { error: 
       return (
         <div role="alert" className="p-6 text-center">
           <AlertTriangle size={24} className="mx-auto mb-3 text-[var(--accent-amber)]" />
-          <p className="font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
-            Error al renderizar el contenido
-          </p>
+          <p className="text-sm text-[var(--muted-foreground)]">Error al renderizar el contenido</p>
           <p className="mt-2 font-mono text-label text-[var(--muted-foreground)]/60">
             {this.state.error.message}
           </p>
@@ -46,6 +44,14 @@ function extractText(node: ReactNode): string {
     return extractText((node as { props: { children?: ReactNode } }).props.children);
   }
   return "";
+}
+
+/**
+ * GFM turns bare URLs into links. In a writeup those are indicators (C2 domains,
+ * payload downloads), so they must stay as plain, non-clickable text.
+ */
+function isBareUrl(text: string): boolean {
+  return /^(?:https?:\/\/|www\.)\S+$/i.test(text.trim());
 }
 
 /** Strips a leading emoji from the first text child of a heading (display only; ids are untouched). */
@@ -77,7 +83,7 @@ function CopyCodeButton({ children }: { children: ReactNode }) {
       type="button"
       onClick={() => void onCopy()}
       aria-label="Copiar comando"
-      className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 font-mono text-label uppercase tracking-[0.15em] px-2 py-1 rounded border border-border-dim bg-[var(--surface)] text-[var(--muted-foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] opacity-100 md:opacity-0 md:group-hover/code:opacity-100 focus:opacity-100 transition-opacity"
+      className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 text-sm px-2 py-1 rounded border border-border-dim bg-[var(--surface)] text-[var(--muted-foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] opacity-100 md:opacity-0 md:group-hover/code:opacity-100 focus:opacity-100 transition-opacity"
     >
       {copied ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.5} />}
       {copied ? "Copiado" : "Copiar"}
@@ -138,24 +144,29 @@ export function WriteupMarkdown({
             />
           </button>
           {title && (
-            <figcaption className="mt-3 border-l-2 border-[var(--accent)] pl-3 font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+            <figcaption className="mt-3 border-l-2 border-[var(--accent)] pl-3 text-sm text-[var(--muted-foreground)]">
               {title}
             </figcaption>
           )}
         </figure>
       );
     },
-    a: ({ href, children, ...props }) => (
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-[var(--accent)] hover:underline"
-        {...props}
-      >
-        {children}
-      </a>
-    ),
+    a: ({ node, href, children, ...props }) => {
+      void node;
+      if (isBareUrl(extractText(children)))
+        return <span className="[overflow-wrap:anywhere]">{children}</span>;
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[var(--accent)] underline underline-offset-4"
+          {...props}
+        >
+          {children}
+        </a>
+      );
+    },
     h1: ({ node, children, ...props }) => {
       const isDuplicateTitle = startsWithH1 && node?.position?.start.offset === firstBlockOffset;
       return (
@@ -332,6 +343,8 @@ export function WriteupMarkdown({
     },
     table: ({ node, children, ...props }) => {
       void node;
+      // ATT&CK tables have a fixed column order, so small screens can stack each row (styles.css).
+      const isAttackTable = extractText(children).replace(/\s/g, "").startsWith("TácticaTécnicaID");
       return (
         <div
           className="overflow-x-auto mb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
@@ -339,7 +352,10 @@ export function WriteupMarkdown({
           role="region"
           aria-label="Tabla (desplazable horizontalmente)"
         >
-          <table className="w-full border-collapse text-sm" {...props}>
+          <table
+            className={`w-full border-collapse text-sm ${isAttackTable ? "attack-table" : ""}`}
+            {...props}
+          >
             {children}
           </table>
         </div>

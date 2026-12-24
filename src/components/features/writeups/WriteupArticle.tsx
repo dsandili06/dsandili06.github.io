@@ -30,8 +30,7 @@ const NAV_LINK_CLASS =
 
 const SKELETON_WIDTHS = ["w-full", "w-11/12", "w-full", "w-4/5", "w-10/12", "w-2/3"];
 
-const CAPTION_CLASS =
-  "mt-3 border-l-2 border-[var(--accent)] pl-3 font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]";
+const CAPTION_CLASS = "mt-3 text-sm text-[var(--muted-foreground)]";
 
 /** Editorial page for a single writeup. */
 export function WriteupArticle({ investigation }: WriteupArticleProps) {
@@ -86,13 +85,13 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
       lenis.scrollTo(target, { offset: -16 });
       return;
     }
-    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 16);
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   }, []);
 
   return (
     <article aria-busy={loading}>
-      <div className="fixed inset-x-0 top-0 z-40 h-[2px]" aria-hidden>
+      <div className="fixed inset-x-0 top-0 z-[60] h-[2px]" aria-hidden>
         <div
           ref={progressBarRef}
           className="h-full origin-left bg-[var(--accent)]"
@@ -103,24 +102,20 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <Link
           to="/writeups"
-          className="mb-8 inline-flex min-h-[44px] items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="mb-8 inline-flex min-h-[44px] items-center gap-2 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver a writeups
         </Link>
 
         <header className="max-w-5xl">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label uppercase tracking-[0.14em]">
-            <span className="text-[var(--accent-green)]">{investigation.platform}</span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="text-foreground">{investigation.platform}</span>
             <span aria-hidden className="text-[var(--muted-foreground)]">
               ·
             </span>
             <span className="text-[var(--muted-foreground)]">
-              {investigation.categories.join(" / ")}
+              {investigation.categories.join(", ")}
             </span>
-            <span aria-hidden className="text-[var(--muted-foreground)]">
-              ·
-            </span>
-            <span className="text-[var(--muted-foreground)]">{investigation.id}</span>
           </p>
           <h1
             ref={titleRef}
@@ -132,10 +127,14 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
           <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-foreground/75 md:text-xl">
             {investigation.summary}
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-y border-border-dim py-3 font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-y border-border-dim py-3 text-sm text-[var(--muted-foreground)]">
             <span>Por {SITE.author}</span>
-            {md && <span>{readingMinutes(md)} min de lectura</span>}
-            <span>Fuente: {investigation.platform}</span>
+            {/* Holds its place while loading so the text below does not jump. */}
+            {!error && (
+              <span style={{ visibility: md ? undefined : "hidden" }}>
+                {md ? readingMinutes(md) : 5} min de lectura
+              </span>
+            )}
           </div>
         </header>
 
@@ -144,6 +143,8 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
             <img
               src={investigation.visual.src}
               alt={investigation.visual.alt}
+              width={investigation.visual.width}
+              height={investigation.visual.height}
               loading="eager"
               decoding="async"
               className="h-auto w-full border border-border-dim"
@@ -154,14 +155,16 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
 
         {loading && (
           <div role="status" aria-live="polite" className="sr-only">
-            Fetching writeup...
+            Cargando el writeup…
           </div>
         )}
 
         <div
           className={`mt-12 ${showToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16" : ""}`}
         >
-          <div className="min-h-[200px] min-w-0 max-w-[68ch]">
+          <div
+            className={`min-w-0 max-w-[68ch] [&>.writeup-prose>:first-child]:mt-0 [&>.writeup-prose>:first-child]:border-t-0 [&>.writeup-prose>:first-child]:pt-0 ${loading ? "min-h-dvh" : "min-h-[200px]"}`}
+          >
             {loading && (
               <div aria-hidden="true" className="space-y-4 py-4">
                 {SKELETON_WIDTHS.map((width, i) => (
@@ -178,20 +181,20 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
                 className="flex flex-col items-center justify-center gap-4 border border-border-dim px-6 py-20 text-center"
               >
                 <AlertTriangle size={24} className="text-[var(--accent-amber)]" />
-                <span className="font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                <span className="text-sm text-[var(--muted-foreground)]">
                   No se pudo cargar el writeup
                 </span>
                 <a
                   href={investigation.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--accent)]/50 px-4 py-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[var(--accent)]/50 px-4 py-2 text-sm text-[var(--accent)] transition-colors hover:bg-[var(--accent)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   <ExternalLink size={14} strokeWidth={1.5} /> Ver en GitHub
                 </a>
                 <button
                   onClick={retry}
-                  className="min-h-[44px] font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)] underline underline-offset-2 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  className="min-h-[44px] text-sm text-[var(--muted-foreground)] underline underline-offset-2 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
                   Reintentar
                 </button>
@@ -214,9 +217,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
         <footer className="mt-20">
           <div className="flex items-center gap-4" aria-hidden>
             <span className="h-px flex-1 bg-border-dim" />
-            <span className="font-mono text-label uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
-              Fin del informe
-            </span>
+            <span className="text-sm text-[var(--muted-foreground)]">Fin del informe</span>
             <span className="h-px flex-1 bg-border-dim" />
           </div>
           <div className="mt-8 flex justify-center">
@@ -224,16 +225,14 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
               href={investigation.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 py-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <ExternalLink size={12} strokeWidth={1.5} />
               Ver el original en GitHub
             </a>
           </div>
           <nav aria-label="Otros writeups" className="mt-12">
-            <p className="mb-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-              Sigue leyendo
-            </p>
+            <p className="mb-2 text-sm text-[var(--muted-foreground)]">Seguí leyendo</p>
             <div className="grid gap-x-12 sm:grid-cols-2">
               {prev ? (
                 <Link
@@ -242,7 +241,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
                   rel="prev"
                   className={NAV_LINK_CLASS}
                 >
-                  <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+                  <span className="inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
                     <ArrowLeft size={12} aria-hidden /> Anterior
                   </span>
                   <span className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
@@ -262,7 +261,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
                   rel="next"
                   className={`${NAV_LINK_CLASS} sm:items-end sm:text-right`}
                 >
-                  <span className="inline-flex items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+                  <span className="inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
                     Siguiente <ArrowRight size={12} aria-hidden />
                   </span>
                   <span className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">

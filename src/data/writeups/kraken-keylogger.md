@@ -1,13 +1,16 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Un empleado de una gran compañía recibe “ayuda” de un tercero para completar una tarea con deadline de dos días. Al día siguiente, el tercero le envía una notificación indicando que terminó el trabajo y le manda un archivo de prueba, pero acto seguido le exige 160 USD para entregarle el resultado final. El comportamiento extorsivo dispara la intervención del equipo de DFIR.  
-**Objetivo**: Analizar el endpoint del empleado para identificar el canal de comunicación con el atacante, el vector de infección, los mecanismos de persistencia y el canal de exfiltración de datos.  
-**Herramientas**: DB Browser for SQLite, LECmd, Timeline Explorer, SRUM tools.  
+**Contexto**: Un empleado de una gran compañía recibe “ayuda” de un tercero para completar una tarea con deadline de dos días. Al día siguiente, el tercero le envía una notificación indicando que terminó el trabajo y le manda un archivo de prueba, pero acto seguido le exige 160 USD para entregarle el resultado final. El comportamiento extorsivo dispara la intervención del equipo de DFIR.
+
+**Objetivo**: Analizar el endpoint del empleado para identificar el canal de comunicación con el atacante, el vector de infección, los mecanismos de persistencia y el canal de exfiltración de datos.
+
+**Herramientas**: DB Browser for SQLite, LECmd, Timeline Explorer, SRUM tools.
+
 **Tácticas**: Initial Access | Execution | Persistence | Privilege Escalation | Defense Evasion | Command and Control | Exfiltration.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Aplicación de mensajería
 
 **Q1.** What is the the web messaging app the employee used to talk to the attacker?
 
@@ -23,7 +26,7 @@ Exportamos `wpndatabase.db` y lo abrimos con **DB Browser for SQLite**. En la ta
 
 > **R:** `Telegram`
 
-### Pregunta 2
+### 2. Contraseña del ZIP
 
 **Q2.** What is the password for the protected ZIP file sent by the attacker to the employee?
 
@@ -39,7 +42,7 @@ Esta línea deja explícito que el ZIP protegido enviado por el atacante utiliza
 
 > **R:** `@1122d`
 
-### Pregunta 3
+### 3. Dominio de la segunda etapa
 
 **Q3.** What domain did the attacker use to download the second stage of the malware?
 
@@ -67,7 +70,7 @@ El archivo `se1.hta` es un HTML Application descargado y ejecutado por `mshta.ex
 
 > **R:** `masherofmasters.cyou`
 
-### Pregunta 4
+### 4. Comando de persistencia en Greenshot
 
 **Q4.** What is the name of the command that the attacker injected using one of the installed LOLAPPS on the machine to achieve persistence?
 
@@ -104,7 +107,7 @@ El comando **`MS Paint`** funciona como señuelo legítimo, mientras que el coma
 
 > **R:** `jlhgfjhdfIghjhuhuh`
 
-### Pregunta 5
+### 5. Archivo usado para persistir
 
 **Q5.** What is the complete path of the malicious file that the attacker used to achieve persistence?
 
@@ -118,7 +121,7 @@ Esto nos revela la ruta completa del archivo utilizado para mantener la persiste
 
 > **R:** `C:\Users\OMEN\AppData\Local\Temp\templet.lnk`
 
-### Pregunta 6
+### 6. Aplicación de exfiltración
 
 **Q6.** What is the name of the application the attacker utilized for data exfiltration?
 
@@ -146,7 +149,7 @@ Al abrir este CSV y filtrar por **`AnyDesk.exe`**, observamos una sesión con ~*
 
 > **R:** `AnyDesk`
 
-### Pregunta 7
+### 7. IP del atacante
 
 **Q7.** What is the IP address of the attacker?
 
@@ -165,83 +168,31 @@ El filtro devuelve las entradas de sesión correspondientes al atacante, revelan
 
 > **R:** `77.232.122.31`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Vector de Comunicación Inicial**
-
-wpndatabase.db → Notificación web.telegram.org
-
-→ Canal inicial: Telegram Web (chat con el atacante)
-
-ZIP protegido: our project templet test.zip (pass: @1122d)
-
-### 2. **Vector de Ejecución y Segunda Etapa**
-
-Archivo: templet.lnk
-
-LECmd → Target: powershell.exe con argumentos ofuscados
-
-filescan.io → Descarga se1.hta desde masherofmasters.cyou
-
-Ejecutor: mshta.exe (LOLBin)
-
-### 3. **Persistencia via LOLAPP (Greenshot)**
-
-Greenshot.ini → ExternalCommand
-
-Comando malicioso: jlhgfjhdfIghjhuhuh
-
-Ruta persistencia: C:\Users\OMEN\AppData\Local\Temp\templet.lnk
-
-Trigger: Toma de captura de pantalla → ejecuta cadena de infección
-
-### 4. **Canal de Exfiltración**
-
-SRUDB.dat → SrumECmd → NetworkUsages
-
-Proceso: AnyDesk.exe → ~2.8 GB enviados
-
-ad.trace → External address → 77.232.122.31
-
-Conclusión: AnyDesk usado como canal de exfiltración C2
-
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
 |---------|---------|----|-----------------------|
-| Initial Access | Phishing / User Execution (Compressed File) | T1204.002 | Usuario abre ZIP y ejecuta LNK malicioso (`templet.lnk`) |
+| Execution | User Execution: Malicious File | T1204.002 | Usuario abre ZIP y ejecuta LNK malicioso (`templet.lnk`) |
 | Execution | Command and Scripting Interpreter: PowerShell | T1059.001 | LNK lanza PowerShell con payload ofuscado |
-| Execution | Command and Scripting Interpreter: mshta.exe | T1218.005 | `se1.hta` ejecutado vía `mshta.exe` (LOLBin) |
+| Defense Evasion | System Binary Proxy Execution: Mshta | T1218.005 | `se1.hta` ejecutado vía `mshta.exe` (LOLBin) |
 | Persistence | Event-Triggered Execution (User Activity) | T1546 | Greenshot ejecuta `templet.lnk` al tomar capturas |
-| Defense Evasion | Obfuscated Files or Information | T1027 | PowerShell ofuscado (Reverse + Base64) |
+| Defense Evasion | Obfuscated Files or Information | T1027 | PowerShell ofuscado (URL invertida por pares de caracteres) |
 | Command and Control | Remote Access Tools | T1219 | AnyDesk utilizado como RAT/exfil canal |
 | Exfiltration | Exfiltration Over C2 Channel | T1041 | ~2.8 GB enviados vía AnyDesk hacia 77.232.122.31 |
 
 ## 🔬 Herramientas Utilizadas
 
-🔍 Artefactos de Usuario
+**Artefactos de Usuario**
 
-├── DB Browser for SQLite → wpndatabase.db (notificaciones Telegram Web)
+- **DB Browser for SQLite**: wpndatabase.db (notificaciones Telegram Web)
+- **LECmd**: Parsing avanzado de templet.lnk
+- **Greenshot.ini**: Persistencia via ExternalCommand
 
-├── LECmd → Parsing avanzado de templet.lnk
+**Network & Usage**
 
-└── Greenshot.ini → Persistencia via ExternalCommand
+- **SrumECmd**: SRUDB.dat (NetworkUsages por proceso)
+- **Timeline Explorer**: Análisis de ad.trace (AnyDesk, external IP)
 
-🌐 Network & Usage
+**Threat Intel**
 
-├── SrumECmd → SRUDB.dat (NetworkUsages por proceso)
-
-└── Timeline Explorer → Análisis de ad.trace (AnyDesk, external IP)
-
-🔎 Threat Intel
-
-└── filescan.io → Emulación y extracción automática de IOCs del LNK
-
-## 📊 Lecciones Aprendidas
-
-1. **Notificaciones de Windows como Intel**: `wpndatabase.db` es una fuente poco explotada que puede evidenciar el uso de aplicaciones web maliciosas (como Telegram Web) incluso sin clientes locales instalados.
-2. **LOLAPPs en Persistencia**: Software “inofensivo” como Greenshot puede ser abusado como mecanismo de persistencia altamente sigiloso. Es crítico incluir LOLAPPs en las matrices de detección.
-3. **SRUM + AnyDesk = Evidencia Fuerte**: Correlacionar `SRUDB.dat` (volumen de datos) con `ad.trace` (IP remota) proporciona una narrativa sólida y probatoria de exfiltración de datos mediante herramientas de acceso remoto.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: KrakenKeylogger (Endpoint Forensics Category)*
+- **filescan.io**: Emulación y extracción automática de IOCs del LNK

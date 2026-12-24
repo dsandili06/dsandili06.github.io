@@ -1,36 +1,11 @@
-export type ProjectScript = {
-  name: string;
-  desc: string;
-  lang?: "py" | "ps1" | "yara" | "sigma";
-};
-
-export type ProjectMetric = {
-  label: string;
-  value: string;
-};
-
-export type Project = {
-  id: string;
+export type ScriptProject = {
   title: string;
   description: string;
-  /** External repository URL. Omitted for private projects. */
-  href?: string;
-  label: string;
-  tags?: string[];
-  branch?: string;
-  license?: string;
-  visibility?: string;
-  image?: string;
-  metrics?: ProjectMetric[];
-  scripts?: ProjectScript[];
-  modulesLabel?: string;
-  highlight?: string;
-  inPageHref?: string;
-  inPageLabel?: string;
-  /** Internal route path of the case study page (e.g. /proyectos/ti-pot). */
-  caseHref?: string;
-  /** Renders the card as a wide, highlighted entry. */
-  featured?: boolean;
+  /** External repository URL. */
+  href: string;
+  /** Script that the site runs live. */
+  detector: { name: string; href: string };
+  scripts: { name: string; desc: string; href: string }[];
 };
 
 export type Investigation = {
@@ -46,11 +21,19 @@ export type Investigation = {
     src: string;
     alt: string;
     caption: string;
+    width: number;
+    height: number;
   };
+  /** Screenshot that follows the mouse over the row on the home page, 960x532. */
+  preview?: string;
 };
 
 export type Course = {
   n: string;
+  /** Completion date printed on the certificate (ISO). */
+  date: string;
+  /** Course length, only when the certificate states it. */
+  duration?: string;
   title: string;
   org: string;
   cert?: string;
@@ -69,42 +52,19 @@ export type Certification = {
   featured?: boolean;
   note?: string;
   logo?: string;
+  /** Main color of the badge, for its animation. */
+  tint?: string;
   /** Technical exam review shown in the certificate modal, if any. */
   review?: CertificateReviewId;
 };
 
-export type AboutTabId = "triage" | "dfir" | "hunting";
-
-/** A focus area tab in the About dossier. */
-export type AboutTab = {
-  id: AboutTabId;
-  label: string;
-  title: string;
-  description: string;
-  highlights: string[];
-};
-
-/** A contact channel card in the Contacto section. */
+/** A contact channel in the Contacto section. */
 export type ContactChannel = {
-  code: string;
   label: string;
   value: string;
   href: string;
-  cta: string;
   ariaLabel: string;
   external: boolean;
-  icon: "linkedin" | "mail" | "github";
-};
-
-export type ContactMetaItem = { k: string; v: string };
-
-/** A credential badge shown in the Hero. `cert` must exist in the certificate catalog. */
-export type HeroCredential = {
-  id: string;
-  name: string;
-  shortName: string;
-  logo: string;
-  cert: string;
 };
 
 /** A headed block of paragraphs inside an exam review. */
@@ -126,7 +86,10 @@ export type CertificateEntry = {
   review?: CertificateReviewId;
 };
 
-export type StackGroup = { title: string; items: string[] };
+export type StackGroup = {
+  title: string;
+  tools: string[];
+};
 
 /** Screenshot shown in a project case study (public path + intrinsic size). */
 export type CaseStudyImage = {
@@ -160,8 +123,8 @@ export type CaseStudy = {
   summary: string;
   facts: { label: string; value: string }[];
   hero: CaseStudyImage;
-  /** Short capability figures shown on the home project card. */
-  metrics: { label: string; value: string }[];
+  /** Findings in one line each, shown on the home page. */
+  highlights: { term: string; detail: string }[];
   sections: CaseStudySection[];
   gallery: CaseStudyImage[];
   /** Short note shown under the gallery (e.g. about demo data). */

@@ -1,8 +1,11 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Una multinacional que depende de **3CX** para sus comunicaciones detecta alertas de antivirus esporádicas post-actualización, degradación de rendimiento y tráfico de red anómalo hacia servidores desconocidos.  
-**Objetivo**: Examinar el posible ataque de supply chain sobre 3CX, identificar al threat actor responsable y evaluar el alcance total del incidente.  
-**Herramientas**: VirusTotal.  
+**Contexto**: Una multinacional que depende de **3CX** para sus comunicaciones detecta alertas de antivirus esporádicas post-actualización, degradación de rendimiento y tráfico de red anómalo hacia servidores desconocidos.
+
+**Objetivo**: Examinar el posible ataque de supply chain sobre 3CX, identificar al threat actor responsable y evaluar el alcance total del incidente.
+
+**Herramientas**: VirusTotal.
+
 **Tácticas**: Persistence | Privilege Escalation | Defense Evasion | Discovery.
 
 En el contenido del laboratorio nos entregan un archivo (3CXDesktopApp-18.12.416.msi) el cual usaremos para la investigación.
@@ -19,7 +22,7 @@ Antes de iniciar el análisis es importante entender qué es **3CX**. Se trata d
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Versiones comprometidas en Windows
 
 **Q1.** Understanding the scope of the attack and identifying which versions exhibit malicious behavior is crucial for making informed decisions if these compromised versions are present in the organization. How many versions of 3CX running on Windows have been flagged as malware?
 
@@ -29,7 +32,7 @@ Teniendo en cuenta que ya sabemos el tipo de corporación y el sistema que usan,
 
 > **R:** `2`
 
-### Pregunta 2
+### 2. Fecha de creación del MSI
 
 **Q2.** Determining the age of the malware can help assess the extent of the compromise and track the evolution of malware families and variants. What's the UTC creation time of the .msi malware?
 
@@ -42,7 +45,7 @@ Insertándolo en VirusTotal y navegando al apartado **Details → History**, pod
 
 > **R:** `2023-03-13 06:33`
 
-### Pregunta 3
+### 3. DLL maliciosas que suelta el MSI
 
 **Q3.** Executable files (.exe) are frequently used as primary or secondary malware payloads, while dynamic link libraries (.dll) often load malicious code or enhance malware functionality. Analyzing files deposited by the Microsoft Software Installer (.msi) is crucial for identifying malicious files and investigating their full potential. Which malicious DLLs were dropped by the .msi file?
 
@@ -52,7 +55,7 @@ En VirusTotal podemos corroborar que el archivo `.msi` malicioso deposita varios
 
 > **R:** `ffmpeg.dll, d3dcompiler_47.dll`
 
-### Pregunta 4
+### 4. Técnica para cargar las DLL
 
 **Q4.** Recognizing the persistence techniques used in this incident is essential for current mitigation strategies and future defense improvements. What is the MITRE Technique ID employed by the .msi files to load the malicious DLL?
 
@@ -62,7 +65,7 @@ Continuando con la temática de Threat Intelligence, buscamos un mapeo de las TT
 
 > **R:** `T1574`
 
-### Pregunta 5
+### 5. Categoría de las DLL
 
 **Q5.** Recognizing the malware type (threat category) is essential to your investigation, as it can offer valuable insight into the possible malicious actions you'll be examining. What is the threat category of the two malicious DLLs?
 
@@ -74,7 +77,7 @@ Al revisar los reportes individuales de las 2 DLLs maliciosas en VirusTotal, vem
 
 > **R:** `Trojan`
 
-### Pregunta 6
+### 6. Evasión de sandbox
 
 **Q6.** As a threat intelligence analyst conducting dynamic analysis, it's vital to understand how malware can evade detection in virtualized environments or analysis systems. This knowledge will help you effectively mitigate or address these evasive tactics. What is the MITRE ID for the virtualization/sandbox evasion techniques used by the two malicious DLLs?
 
@@ -84,7 +87,7 @@ Retomando el reporte del MITRE TID Mapping identificado en Q4, navegamos hasta l
 
 > **R:** `T1497`
 
-### Pregunta 7
+### 7. Hipervisor que detecta ffmpeg.dll
 
 **Q7.** When conducting malware analysis and reverse engineering, understanding anti-analysis techniques is vital to avoid wasting time. Which hypervisor is targeted by the anti-analysis techniques in the ffmpeg.dll file?
 
@@ -94,7 +97,7 @@ En VirusTotal, en el apartado **Behavior** del análisis de `ffmpeg.dll`, podemo
 
 > **R:** `VMware`
 
-### Pregunta 8
+### 8. Cifrado de ffmpeg.dll
 
 **Q8.** Identifying the cryptographic method used in malware is crucial for understanding the techniques employed to bypass defense mechanisms and execute its functions fully. What encryption algorithm is used by the ffmpeg.dll file?
 
@@ -104,7 +107,7 @@ En el apartado de comportamiento del análisis de `ffmpeg.dll`, dentro de la sec
 
 > **R:** `RC4`
 
-### Pregunta 9
+### 9. Grupo responsable
 
 **Q9.** As an analyst, you've recognized some TTPs involved in the incident, but identifying the APT group responsible will help you search for their usual TTPs and uncover other potential malicious activities. Which group is responsible for this attack?
 
@@ -113,40 +116,6 @@ Para la atribución del ataque podemos consultar el artículo de Qualys referenc
 <img width="1919" height="874" alt="Sección Community de VirusTotal con la atribución a Lazarus" src="https://github.com/user-attachments/assets/13339241-d0ee-4517-9b52-0c0d5483b2f4" />
 
 > **R:** `Lazarus`
-
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Identificación del Scope del Ataque**
-
-Versiones comprometidas: 18.12.407 y 18.12.416
-
-SHA256 MSI: 59E1EDF4D82FAE4978E97512B0331B7EB21DD4B838B850BA46794D9C7A2C0983
-
-Tipo: Supply Chain Attack sobre instalador oficial de 3CX
-
-### 2. **Análisis de Artefactos Maliciosos**
-
-Instalador: 3CXDesktopApp.msi (creation: 2023-03-13 06:33)
-
-Dropped DLLs:
-
-├── ffmpeg.dll → Trojan (RC4 encryption, VMware detection)
-
-└── d3dcompiler_47.dll → Trojan (DLL Side-Loading payload)
-
-### 3. **Análisis de Comportamiento y Evasión**
-
-DLL Side-Loading: Ejecutable legítimo 3CX carga DLLs maliciosas (T1574)
-
-Sandbox Evasion: Anti-VM checks targeting VMware (T1497)
-
-Encryption: RC4 para ofuscación del payload malicioso
-
-### 4. **Threat Intelligence y Atribución**
-
-APT Group: Lazarus Group
-
-Fuentes: VirusTotal, Qualys Threat Report
 
 ## 🎯 MITRE ATT&CK Mapping
 
@@ -160,17 +129,7 @@ Fuentes: VirusTotal, Qualys Threat Report
 
 ## 🔬 Herramientas Utilizadas
 
-🛡️ Threat Intelligence
+**Threat Intelligence**
 
-├── VirusTotal → Hash analysis, dropped files, behavior, community
-
-└── Qualys Threat Report → MITRE TID Mapping, APT attribution
-
-## 📊 Lecciones Aprendidas
-
-1. **Supply Chain Awareness**: Validar integridad de instaladores legítimos con hash verification antes de cualquier deployment organizacional.
-  
-2. **APT Attribution Value**: Identificar el grupo responsable (Lazarus) permite anticipar TTPs adicionales y buscar proactivamente IOCs relacionados en la red.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: 3CX Supply Chain (Threat Intel Category)*
+- **VirusTotal**: Hash analysis, dropped files, behavior, community
+- **Qualys Threat Report**: MITRE TID Mapping, APT attribution

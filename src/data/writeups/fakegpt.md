@@ -1,8 +1,11 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Varios empleados reportan comportamiento inusual en sus navegadores tras instalar una extensión llamada "ChatGPT". Cuentas comprometidas y fuga de información sensible activan una alerta en el SOC.  
-**Objetivo**: Analizar los componentes de la extensión maliciosa, identificar mecanismos de robo de datos, técnicas de exfiltración encubierta y anti-análisis.  
-**Herramientas**: ExtAnalysis, CRX Viewer.  
+**Contexto**: Varios empleados reportan comportamiento inusual en sus navegadores tras instalar una extensión llamada "ChatGPT". Cuentas comprometidas y fuga de información sensible activan una alerta en el SOC.
+
+**Objetivo**: Analizar los componentes de la extensión maliciosa, identificar mecanismos de robo de datos, técnicas de exfiltración encubierta y anti-análisis.
+
+**Herramientas**: ExtAnalysis, CRX Viewer.
+
 **Tácticas**: Credential Access | Collection | Command and Control | Exfiltration.
 
 El laboratorio provee los archivos fuente de la extensión (`.js`, `.json`, `.html`, `.gif`) para análisis estático.
@@ -70,7 +73,7 @@ Simplemente leyendo el `manifest.json` en su forma cruda, ya podemos identificar
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Codificación de las URL
 
 **Q1.** Which encoding method does the browser extension use to obscure target URLs, making them more difficult to detect during analysis?
 
@@ -80,7 +83,7 @@ Posterior al análisis del `manifest.json`, nos dirigimos a examinar el archivo 
 
 > **R:** `Base64`
 
-### Pregunta 2
+### 2. Sitio que vigila la extensión
 
 **Q2.** Which website does the extension monitor for data theft, targeting user accounts to steal sensitive information?
 
@@ -90,7 +93,7 @@ Resultado directo de la decodificación Base64 realizada en la pregunta anterior
 
 > **R:** `www.facebook.com`
 
-### Pregunta 3
+### 3. Elemento HTML que envía los datos
 
 **Q3.** Which type of HTML element is utilized by the extension to send stolen data?
 
@@ -106,7 +109,7 @@ Continuando el análisis de `app.js`, podemos identificar el uso de una técnica
   
 > **R:** `<img>`
 
-### Pregunta 4
+### 4. Condición que la desactiva
 
 **Q4.** What is the first specific condition in the code that triggers the extension to deactivate itself?
 
@@ -124,7 +127,7 @@ Adicionalmente, este script es el encargado de cargar dinámicamente el payload 
 
 > **R:** `navigator.plugins.length === 0`
 
-### Pregunta 5
+### 5. Evento que captura formularios
 
 **Q5.** Which event does the extension capture to track user input submitted through forms?
 
@@ -134,7 +137,7 @@ Retornando al análisis de `app.js`, podemos examinar el comportamiento completo
 
 > **R:** `submit`
 
-### Pregunta 6
+### 6. Captura de teclado
 
 **Q6.** Which API or method does the extension use to capture and monitor user keystrokes?
 
@@ -144,7 +147,7 @@ En `app.js` existe un módulo de **keylogger** implementado en pocas líneas per
 
 > **R:** `keydown`
 
-### Pregunta 7
+### 7. Dominio de exfiltración
 
 **Q7.** What is the domain where the extension transmits the exfiltrated data?
 
@@ -154,7 +157,7 @@ Durante el análisis del mecanismo de Image Beacon en `app.js` (Q3), pudimos obs
 
 > **R:** `mo.elshaheedy.com`
 
-### Pregunta 8
+### 8. Función que roba credenciales
 
 **Q8.** Which function in the code is used to exfiltrate user credentials, including the username and password?
 
@@ -164,7 +167,7 @@ En `app.js` podemos identificar la función responsable de orquestar el proceso 
 
 > **R:** `exfiltrateCredentials(username, password)`
 
-### Pregunta 9
+### 9. Cifrado de los datos robados
 
 **Q9.** Which encryption algorithm is applied to secure the data before sending?
 
@@ -174,7 +177,7 @@ En `app.js` podemos localizar la función de cifrado que procesa el payload ante
 
 > **R:** `AES`
 
-### Pregunta 10
+### 10. Acceso a datos de sesión
 
 **Q10.** What does the extension access to store or manipulate session-related data and authentication information?
 
@@ -184,50 +187,6 @@ Retomando el análisis del `manifest.json`, entre los permisos declarados por la
 
 > **R:** `cookies`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Reconocimiento de la Extensión**
-
-manifest.json: MV2, persistent background, <all_urls>
-
-Permisos críticos: webRequestBlocking + cookies + storage
-
-Red flags inmediatas: impersonación OpenAI, versión legacy
-
-### 2. **Análisis de Componentes Maliciosos**
-
-loader.js → Anti-analysis + Dynamic loader
-
-├── Check 1: navigator.plugins.length === 0
-
-└── Check 2: /HeadlessChrome/.test(navigator.userAgent)
-
-app.js → Credential stealer + Keylogger + Image Beacon
-
-├── Target: www.facebook.com (Base64 encoded)
-
-├── Events: submit (forms) + keydown (keylogger)
-
-└── Exfil: exfiltrateCredentials() → AES-CBC → img.src C2
-
-### 3. **Infraestructura C2**
-
-Dominio: mo.elshaheedy.com
-
-Método: Image Beacon (GET request via `<img>` invisible)
-
-Endpoint: /collect?data=[AES-CBC+Base64 payload]
-
-Payload: JSON {user, pass, site}
-
-### 4. **Threat Intelligence**
-
-Técnica evasión análisis: Anti-VM (plugins check + HeadlessChrome)
-
-Cifrado: AES-CBC con IV aleatorio + Base64
-
-Objetivo específico: Facebook session credentials
-
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
@@ -236,25 +195,14 @@ Objetivo específico: Facebook session credentials
 | Collection | Input Capture: Keylogging | T1056.001 | Event listener `keydown` registra todas las teclas presionadas |
 | Defense Evasion | Virtualization/Sandbox Evasion | T1497 | Checks `navigator.plugins` y `HeadlessChrome` en loader.js |
 | Defense Evasion | Obfuscated Files or Information | T1027 | URLs target encodeadas en Base64 |
-| Command and Control | Web Service | T1102 | Exfiltración via Image Beacon a mo.elshaheedy.com |
+| Command and Control | Application Layer Protocol: Web Protocols | T1071.001 | Exfiltración via Image Beacon a mo.elshaheedy.com |
 | Exfiltration | Exfiltration Over C2 Channel | T1041 | Credenciales AES+Base64 enviadas via img.src GET request |
 | Credential Access | Steal Web Session Cookie | T1539 | Permiso `cookies` para secuestro de sesiones activas |
 
 ## 🔬 Herramientas Utilizadas
 
-🔍 Análisis de Extensión
+**Análisis de Extensión**
 
-├── ExtAnalysis → Análisis automático de extensión Chrome
-
-├── CRX Viewer → Inspección de archivos fuente
-
-└── CyberChef → Base64 decode de URLs ofuscadas
-
-## 📊 Lecciones Aprendidas
-
-1. **Manifest Review**: Auditar siempre permisos de extensiones antes de instalar → `webRequestBlocking + cookies + <all_urls>` = Man-in-the-Browser garantizado.
-2. **Image Beacon Awareness**: Exfiltración via `<img>` es difícil de detectar por firewalls tradicionales ya que se disfraza de tráfico web legítimo.
-3. **Anti-Analysis Detection**: Identificar checks de `navigator.plugins` y `HeadlessChrome` en scripts de extensiones es indicador directo de comportamiento malicioso.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: FakeGPT (Malware Analysis Category)*
+- **ExtAnalysis**: Análisis automático de extensión Chrome
+- **CRX Viewer**: Inspección de archivos fuente
+- **CyberChef**: Base64 decode de URLs ofuscadas

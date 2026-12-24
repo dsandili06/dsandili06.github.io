@@ -15,15 +15,14 @@ type CaseStudyPageProps = {
 const GALLERY_ID = "galeria";
 
 const H2_CLASS =
-  "mt-20 pt-8 mb-5 border-t border-border-dim font-display text-3xl md:text-4xl font-bold leading-tight tracking-[-0.03em] text-balance text-foreground scroll-mt-24";
+  "mt-20 pt-8 mb-5 border-t border-border-dim font-display text-3xl md:text-4xl font-bold leading-tight tracking-[-0.03em] text-balance text-foreground scroll-mt-6";
 
 const BODY_CLASS = "mb-6 text-[17px] leading-[1.75] text-foreground/85 md:text-[18px]";
 
-const CAPTION_CLASS =
-  "mt-3 font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]";
+const CAPTION_CLASS = "mt-3 text-sm text-[var(--muted-foreground)]";
 
 const BACK_LINK_CLASS =
-  "inline-flex min-h-[44px] items-center gap-2 font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
+  "inline-flex min-h-[44px] items-center gap-2 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -75,7 +74,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
       lenis.scrollTo(target, { offset: -16 });
       return;
     }
-    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 16);
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - 88);
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   }, []);
 
@@ -92,8 +91,8 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
-      <a href="/#proyectos" className={`mb-8 ${BACK_LINK_CLASS}`}>
-        <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver a proyectos
+      <a href="/#ti-pot" className={`mb-8 ${BACK_LINK_CLASS}`}>
+        <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver al inicio
       </a>
 
       <header className="max-w-5xl">
@@ -110,9 +109,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
         <dl className="mt-10 grid grid-cols-1 gap-x-8 gap-y-5 border-y border-border-dim py-6 sm:grid-cols-2 lg:grid-cols-4">
           {study.facts.map((fact) => (
             <div key={fact.label} className="min-w-0">
-              <dt className="font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
-                {fact.label}
-              </dt>
+              <dt className="text-sm text-[var(--muted-foreground)]">{fact.label}</dt>
               <dd className="mt-1.5 text-[15px] font-medium leading-snug text-foreground">
                 {fact.value}
               </dd>
@@ -208,8 +205,8 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
       </div>
 
       <footer className="mt-20 border-t border-border-dim pt-8">
-        <a href="/#proyectos" className={BACK_LINK_CLASS}>
-          <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver a proyectos
+        <a href="/#ti-pot" className={BACK_LINK_CLASS}>
+          <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver al inicio
         </a>
       </footer>
 

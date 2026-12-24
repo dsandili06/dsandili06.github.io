@@ -1,49 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 
-// Mock IntersectionObserver for useRevealOnView
-class MockIntersectionObserver implements IntersectionObserver {
-  readonly root: Element | Document | null = null;
-  readonly rootMargin: string = "0px";
-  readonly thresholds: ReadonlyArray<number> = [0];
-  private callback: IntersectionObserverCallback;
-
-  constructor(callback: IntersectionObserverCallback, _options?: IntersectionObserverInit) {
-    this.callback = callback;
-  }
-
-  observe(_target: Element): void {
-    // Fire immediately as visible
-    this.callback(
-      [
-        {
-          isIntersecting: true,
-          target: _target,
-          intersectionRatio: 1,
-        } as IntersectionObserverEntry,
-      ],
-      this,
-    );
-  }
-
-  unobserve(_target: Element): void {}
-  disconnect(): void {}
-  takeRecords(): IntersectionObserverEntry[] {
-    return [];
-  }
-}
-
-Object.defineProperty(window, "IntersectionObserver", {
-  writable: true,
-  value: MockIntersectionObserver,
-});
-
-// jsdom doesn't implement scrolling APIs used by embla/YARL — stub them
+// jsdom doesn't implement scrolling APIs used by YARL — stub them
 Object.defineProperty(window, "scrollTo", { writable: true, value: () => {} });
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
 
-// jsdom lacks ResizeObserver — embla-carousel requires it
+// jsdom lacks ResizeObserver — cmdk requires it
 class MockResizeObserver {
   observe() {}
   unobserve() {}

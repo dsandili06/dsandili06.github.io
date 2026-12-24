@@ -49,11 +49,11 @@ describe("CaseStudyPage", () => {
     expect(TI_POT.gallery).toHaveLength(4);
   });
 
-  it("links back to the projects section", () => {
+  it("links back to the ti-pot section of the home page", () => {
     render(<CaseStudyPage study={TI_POT} />);
-    const backLinks = screen.getAllByRole("link", { name: /Volver a proyectos/i });
+    const backLinks = screen.getAllByRole("link", { name: /Volver al inicio/i });
     expect(backLinks.length).toBeGreaterThanOrEqual(1);
-    for (const link of backLinks) expect(link).toHaveAttribute("href", "/#proyectos");
+    for (const link of backLinks) expect(link).toHaveAttribute("href", "/#ti-pot");
   });
 
   it("does not link to any GitHub URL", () => {

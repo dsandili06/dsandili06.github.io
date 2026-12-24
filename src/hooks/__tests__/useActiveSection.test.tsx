@@ -75,6 +75,16 @@ describe("useActiveSection", () => {
     expect(result.current).toBe("about");
   });
 
+  it("should be empty above the first section", () => {
+    links.forEach(({ id }, index) => {
+      vi.spyOn(document.getElementById(id)!, "getBoundingClientRect").mockReturnValue({
+        top: 700 + index * 600,
+      } as DOMRect);
+    });
+    const { result } = renderHook(() => useActiveSection(links));
+    expect(result.current).toBe("");
+  });
+
   it("should update active section on scroll", () => {
     // Mock all getBoundingClientRects so about is above viewport, stack is at top
     const aboutEl = document.getElementById("about")!;

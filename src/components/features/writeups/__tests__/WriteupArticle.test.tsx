@@ -73,20 +73,20 @@ describe("WriteupArticle", () => {
   it("shows author, source and reading time once the markdown is loaded", async () => {
     const inv = await renderArticle(0);
     expect(screen.getByText(/^Por /)).toBeInTheDocument();
-    expect(screen.getByText(`Fuente: ${inv.platform}`)).toBeInTheDocument();
+    expect(screen.getByText(inv.platform)).toBeInTheDocument();
     expect(screen.getByText(/^\d+ min de lectura$/)).toBeInTheDocument();
   });
 
   it("hides reading time while loading", async () => {
     useWriteupMock.mockReturnValue({ markdown: null, loading: true, error: false, retry: vi.fn() });
     await renderArticle(0);
-    expect(screen.queryByText(/min de lectura/)).not.toBeInTheDocument();
+    expect(screen.getByText(/min de lectura/)).not.toBeVisible();
   });
 
   it("announces loading state", async () => {
     useWriteupMock.mockReturnValue({ markdown: null, loading: true, error: false, retry: vi.fn() });
     await renderArticle(0);
-    expect(screen.getByRole("status")).toHaveTextContent("Fetching writeup...");
+    expect(screen.getByRole("status")).toHaveTextContent("Cargando el writeup…");
     expect(screen.getByRole("article")).toHaveAttribute("aria-busy", "true");
   });
 

@@ -14,8 +14,7 @@ export type PageMeta = {
 
 export const WRITEUPS_INDEX_META: PageMeta = {
   title: `Writeups | ${SITE.author}`,
-  description:
-    "Writeups de laboratorios DFIR, threat hunting y análisis de malware: metodología, hallazgos e IOCs.",
+  description: "Writeups de laboratorios de DFIR, threat hunting y análisis de malware.",
   canonical: `${SITE.url}writeups/`,
 };
 

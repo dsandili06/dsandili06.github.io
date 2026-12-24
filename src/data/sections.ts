@@ -1,54 +1,36 @@
 import { INVESTIGATIONS } from "@/data/investigations";
 
+/** Home sections in display order. Feeds the site nav and the search dialog. */
 export const SECTIONS = [
   {
-    id: "about",
-    number: "01",
-    navLabel: "Sobre mí",
-    title: "Sobre Mí",
-    description: "Perfil profesional, trayectoria en Blue Team y enfoque operacional",
-  },
-  {
-    id: "formacion",
-    number: "02",
-    navLabel: "Certificaciones",
-    title: "Certificaciones",
-    description: "Credenciales verificadas de TryHackMe, Google y CompTIA",
-  },
-  {
-    id: "proyectos",
-    number: "03",
-    navLabel: "Proyectos",
-    title: "Proyectos & Repositorios",
-    description: "Artifakt Labs, BlueTeam-Scripts y herramientas defensivas",
+    id: "ti-pot",
+    navLabel: "ti-pot",
+    description: "Honeypot propio con tráfico real de internet",
   },
   {
     id: "investigaciones",
-    number: "04",
     navLabel: "Investigaciones",
-    title: "Labs & Investigaciones DFIR",
-    description: `${INVESTIGATIONS.length} writeups técnicos de CyberDefenders con análisis forense`,
+    description: `${INVESTIGATIONS.length} writeups de CyberDefenders con análisis forense`,
   },
   {
-    id: "stack",
-    number: "05",
-    navLabel: "Stack",
-    title: "Arsenal & Stack Tecnológico",
-    description: "SIEM, EDR, análisis de memoria, network forensics y scripting",
+    id: "proyectos",
+    navLabel: "Scripts",
+    description: "BlueTeam-Scripts, con un detector para probar",
   },
   {
-    id: "cursos",
-    number: "06",
-    navLabel: "Cursos",
-    title: "Cursos & Especializaciones",
-    description: "Formación continua en Cisco, Palo Alto Networks, Infosec y Dojo",
+    id: "formacion",
+    navLabel: "Formación",
+    description: "Certificaciones y cursos con su certificado",
+  },
+  {
+    id: "about",
+    navLabel: "Sobre mí",
+    description: "Perfil y herramientas",
   },
   {
     id: "contacto",
-    number: "07",
     navLabel: "Contacto",
-    title: "Canales de Contacto",
-    description: "Contacto directo, redes profesionales y CV descargable",
+    description: "LinkedIn, correo, GitHub y CV",
   },
 ] as const;
 

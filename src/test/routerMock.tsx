@@ -5,6 +5,7 @@ type MockLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   to: string;
   params?: Record<string, string>;
   search?: unknown;
+  hash?: string;
   replace?: boolean;
   activeOptions?: unknown;
   children?: ReactNode;
@@ -28,12 +29,21 @@ export async function createRouterMock(
   return {
     ...actual,
     useNavigate: () => navigateMock,
-    Link: ({ to, params, search, replace, activeOptions, children, ...rest }: MockLinkProps) => {
+    Link: ({
+      to,
+      params,
+      search,
+      hash,
+      replace,
+      activeOptions,
+      children,
+      ...rest
+    }: MockLinkProps) => {
       void search;
       void replace;
       void activeOptions;
       return (
-        <a href={resolvePath(to, params)} {...rest}>
+        <a href={`${resolvePath(to, params)}${hash ? `#${hash}` : ""}`} {...rest}>
           {children}
         </a>
       );

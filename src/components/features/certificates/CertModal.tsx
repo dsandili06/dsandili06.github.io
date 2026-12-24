@@ -11,7 +11,6 @@ import {
   Clock,
   Target,
   Terminal,
-  ShieldCheck,
 } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import type { ControllerRef } from "yet-another-react-lightbox";
@@ -174,25 +173,6 @@ export function CertModal({
               {/* Header */}
               <div className="flex items-start justify-between p-4 sm:p-5 border-b border-border-dim bg-[var(--surface-2)] shrink-0">
                 <div className="min-w-0 pr-2">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="font-mono text-label uppercase tracking-[0.14em] text-[var(--muted-foreground)] flex items-center gap-1.5">
-                      {isSal1 ? (
-                        <>
-                          <ShieldCheck size={13} className="text-[var(--accent)]" />
-                          TRYHACKME // SAL1-VERIFIED
-                        </>
-                      ) : (
-                        "CERTIFICADO"
-                      )}
-                    </span>
-                    {isSal1 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-mono text-label uppercase tracking-wider bg-[var(--accent-green)]/15 border border-[var(--accent-green)]/40 text-[var(--accent-green)]">
-                        <CheckCircle2 size={10} />
-                        Score Oficial: {SAL1_REVIEW.score} / {SAL1_REVIEW.maxScore} · Aprobado
-                        (Intento {SAL1_REVIEW.attempt})
-                      </span>
-                    )}
-                  </div>
                   <h2
                     id="certificate-title"
                     className="font-display font-bold text-lg sm:text-xl md:text-2xl text-foreground leading-snug truncate"
@@ -214,7 +194,7 @@ export function CertModal({
               {hasReview && (
                 <div
                   role="tablist"
-                  aria-label="Vistas del expediente de certificación"
+                  aria-label="Certificado y reseña"
                   onKeyDown={handleTabKeyDown}
                   className="flex border-b border-border-dim px-4 sm:px-6 bg-[var(--surface-2)] gap-2 shrink-0"
                 >
@@ -226,14 +206,14 @@ export function CertModal({
                     aria-controls="panel-cert"
                     tabIndex={activeTab === "cert" ? 0 : -1}
                     onClick={() => setActiveTab("cert")}
-                    className={`py-3 px-3 sm:px-4 font-mono text-xs uppercase tracking-wider transition-colors border-b-2 cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] ${
+                    className={`py-3 px-3 sm:px-4 min-h-[44px] text-base transition-colors border-b-2 cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] ${
                       activeTab === "cert"
-                        ? "border-[var(--accent)] text-[var(--accent)] font-semibold bg-[var(--surface)]"
+                        ? "border-[var(--accent)] text-[var(--accent)] font-medium"
                         : "border-transparent text-[var(--muted-foreground)] hover:text-foreground"
                     }`}
                   >
                     <Award size={14} />
-                    <span>[ CERTIFICADO OFICIAL ]</span>
+                    <span>Certificado</span>
                   </button>
                   <button
                     type="button"
@@ -243,17 +223,14 @@ export function CertModal({
                     aria-controls="panel-review"
                     tabIndex={activeTab === "review" ? 0 : -1}
                     onClick={() => setActiveTab("review")}
-                    className={`py-3 px-3 sm:px-4 font-mono text-xs uppercase tracking-wider transition-colors border-b-2 cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] ${
+                    className={`py-3 px-3 sm:px-4 min-h-[44px] text-base transition-colors border-b-2 cursor-pointer flex items-center gap-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)] ${
                       activeTab === "review"
-                        ? "border-[var(--accent)] text-[var(--accent)] font-semibold bg-[var(--surface)]"
+                        ? "border-[var(--accent)] text-[var(--accent)] font-medium"
                         : "border-transparent text-[var(--muted-foreground)] hover:text-foreground"
                     }`}
                   >
                     <FileText size={14} />
-                    <span>[ REVIEW TÉCNICA DEL EXAMEN ]</span>
-                    <span className="hidden sm:inline-flex ml-1 px-1.5 py-0.5 rounded-xs text-label bg-[var(--accent-green)]/20 text-[var(--accent-green)] border border-[var(--accent-green)]/40 font-mono font-bold">
-                      {review?.score} PTS
-                    </span>
+                    <span>Reseña del examen</span>
                   </button>
                 </div>
               )}
@@ -295,9 +272,9 @@ export function CertModal({
                           className="w-full h-full object-contain rounded transition-transform duration-300 ease-out group-hover:scale-[1.01] transform-gpu backface-hidden will-change-transform"
                           style={{ maxHeight: isSal1 ? "70dvh" : "78dvh" }}
                         />
-                        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/80 border border-white/10 px-2.5 py-1 rounded font-mono text-label text-white flex items-center gap-1.5 pointer-events-none shadow-md">
+                        <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black/80 border border-white/10 px-2.5 py-1 rounded text-sm text-white flex items-center gap-1.5 pointer-events-none shadow-md">
                           <Maximize2 size={12} className="text-[var(--accent)]" />
-                          Ampliar Certificado
+                          Ampliar
                         </div>
                       </button>
                     )}
@@ -305,28 +282,28 @@ export function CertModal({
 
                   {/* Footer for Cert Tab */}
                   <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 border-t border-border-dim bg-[var(--surface-2)] shrink-0">
-                    <span className="font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                    <span className="text-sm text-[var(--muted-foreground)]">
                       <span className="md:hidden">Tocá fuera para cerrar</span>
-                      <span className="hidden md:inline">ESC para cerrar</span>
+                      <span className="hidden md:inline">Esc para cerrar</span>
                     </span>
                     <div className="flex items-center gap-4">
                       {hasReview && (
                         <button
                           type="button"
                           onClick={() => setActiveTab("review")}
-                          className="font-mono text-label uppercase tracking-[0.12em] text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
+                          className="text-sm text-[var(--accent)] hover:underline inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
                         >
                           <Terminal size={12} />
-                          Ver Review Técnica →
+                          Ver la reseña
                         </button>
                       )}
                       <a
                         href={cert}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-mono text-label uppercase tracking-[0.14em] text-[var(--accent)] hover:underline inline-flex items-center min-h-[44px] py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
+                        className="text-sm text-[var(--accent)] hover:underline inline-flex items-center min-h-[44px] py-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--accent)]"
                       >
-                        Abrir en nueva pestaña →
+                        Abrir en otra pestaña
                       </a>
                     </div>
                   </div>
@@ -347,18 +324,18 @@ export function CertModal({
                     className={`grid grid-cols-2 ${isSal1 ? "lg:grid-cols-4" : "lg:grid-cols-3"} gap-3`}
                   >
                     <div className="p-3.5 sm:p-4 rounded bg-[var(--surface-2)] border border-border-dim flex flex-col justify-between">
-                      <div className="flex items-center justify-between text-label font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
-                        <span>Puntaje Obtenido</span>
+                      <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
+                        <span>Puntaje</span>
                         <Target size={14} className="text-[var(--accent-green)]" />
                       </div>
                       <div className="mt-2">
                         <div className="font-display font-bold text-2xl sm:text-3xl text-[var(--accent-green)]">
                           {review.score}{" "}
-                          <span className="text-xs font-mono text-[var(--muted-foreground)] font-normal">
+                          <span className="text-sm text-[var(--muted-foreground)] font-normal">
                             / {review.maxScore}
                           </span>
                         </div>
-                        <span className="text-meta font-body text-[var(--accent-green)]">
+                        <span className="text-sm text-[var(--accent-green)]">
                           {isSal1
                             ? `+${SAL1_REVIEW.score - SAL1_REVIEW.requiredScore} pts s/ umbral (${SAL1_REVIEW.requiredScore})`
                             : "Primer intento"}
@@ -367,8 +344,8 @@ export function CertModal({
                     </div>
 
                     <div className="p-3.5 sm:p-4 rounded bg-[var(--surface-2)] border border-border-dim flex flex-col justify-between">
-                      <div className="flex items-center justify-between text-label font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
-                        <span>Tiempo de Examen</span>
+                      <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
+                        <span>Tiempo</span>
                         <Clock size={14} className="text-[var(--accent)]" />
                       </div>
                       <div className="mt-2">
@@ -376,7 +353,7 @@ export function CertModal({
                           {review.duration}
                         </div>
                         {isSal1 && (
-                          <span className="text-meta font-body text-[var(--muted-foreground)]">
+                          <span className="text-sm text-[var(--muted-foreground)]">
                             Ventana máx: 24 horas
                           </span>
                         )}
@@ -384,23 +361,23 @@ export function CertModal({
                     </div>
 
                     <div className="p-3.5 sm:p-4 rounded bg-[var(--surface-2)] border border-border-dim flex flex-col justify-between">
-                      <div className="flex items-center justify-between text-label font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
-                        <span>Resultado Oficial</span>
+                      <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
+                        <span>Resultado</span>
                         <CheckCircle2 size={14} className="text-[var(--accent-green)]" />
                       </div>
                       <div className="mt-2">
                         <div className="font-display font-bold text-2xl sm:text-3xl text-[var(--accent-green)]">
                           {review.result}
                         </div>
-                        <span className="text-meta font-body text-[var(--muted-foreground)]">
-                          Intento #{review.attempt} (Primero)
+                        <span className="text-sm text-[var(--muted-foreground)]">
+                          Primer intento
                         </span>
                       </div>
                     </div>
 
                     {isSal1 && (
                       <div className="p-3.5 sm:p-4 rounded bg-[var(--surface-2)] border border-border-dim flex flex-col justify-between">
-                        <div className="flex items-center justify-between text-label font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+                        <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
                           <span>Simulaciones SOC</span>
                           <Terminal size={14} className="text-[var(--accent)]" />
                         </div>
@@ -408,7 +385,7 @@ export function CertModal({
                           <div className="font-display font-bold text-2xl sm:text-3xl text-foreground">
                             2 / 2
                           </div>
-                          <span className="text-meta font-body text-[var(--muted-foreground)]">
+                          <span className="text-sm text-[var(--muted-foreground)]">
                             Fowl Play & Red Alert C2
                           </span>
                         </div>
@@ -422,18 +399,17 @@ export function CertModal({
                       <div className="p-4 sm:p-5 rounded-md bg-[var(--surface-2)] border border-border-dim space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="size-2 rounded-full bg-[var(--accent-green)] shadow-[0_0_8px_var(--accent-green)]" />
-                            <span className="font-mono text-xs uppercase tracking-wider font-semibold text-foreground">
-                              Evidencia Oficial de Resultados (TryHackMe Exam Portal)
+                            <span className="text-base font-medium text-foreground">
+                              Resultado en el portal de TryHackMe
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setLightboxImage(review.evidenceImage)}
-                            className="font-mono text-label uppercase tracking-wider text-[var(--accent)] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+                            className="text-sm text-[var(--accent)] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Maximize2 size={13} />
-                            Ampliar Captura Oficial
+                            Ampliar la captura
                           </button>
                         </div>
 
@@ -453,19 +429,14 @@ export function CertModal({
                             decoding="async"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3 sm:p-4 justify-between pointer-events-none">
-                            <span className="font-mono text-xs text-white flex items-center gap-2 font-medium">
+                            <span className="text-sm text-white flex items-center gap-2 font-medium">
                               <Maximize2 size={14} className="text-[var(--accent)]" />
-                              Clic para ver captura en pantalla completa
-                            </span>
-                            <span className="font-mono text-xs text-[var(--accent-green)] font-bold">
-                              {SAL1_REVIEW.score} / {SAL1_REVIEW.maxScore} · PASS (INTENTO{" "}
-                              {SAL1_REVIEW.attempt})
+                              Ver en pantalla completa
                             </span>
                           </div>
                         </button>
 
-                        <div className="flex items-center justify-between text-meta font-mono text-[var(--muted-foreground)]">
-                          <span>Desglose verificado por telemetría del simulador de TryHackMe</span>
+                        <div className="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
                           <a
                             href={review.evidenceImage}
                             target="_blank"
@@ -473,7 +444,7 @@ export function CertModal({
                             className="text-[var(--accent)] hover:underline inline-flex items-center gap-1 min-h-[44px] py-2"
                           >
                             <ExternalLink size={12} />
-                            Abrir archivo original →
+                            Abrir el archivo original
                           </a>
                         </div>
                       </div>
@@ -487,23 +458,23 @@ export function CertModal({
               {/* Footer for Review Tab */}
               {activeTab === "review" && review && (
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 border-t border-border-dim bg-[var(--surface-2)] shrink-0">
-                  <span className="font-mono text-label uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  <span className="text-sm text-[var(--muted-foreground)]">
                     <span className="md:hidden">Tocá fuera para cerrar</span>
-                    <span className="hidden md:inline">ESC para cerrar</span>
+                    <span className="hidden md:inline">Esc para cerrar</span>
                   </span>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setActiveTab("cert")}
-                      className="font-mono text-label uppercase tracking-[0.12em] px-3 py-1.5 rounded border border-border-dim text-[var(--accent)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5"
+                      className="text-sm px-3 py-1.5 rounded border border-border-dim text-[var(--accent)] hover:border-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5"
                     >
                       <Award size={13} />
-                      Ver Certificado Oficial →
+                      Ver el certificado
                     </button>
                     <button
                       type="button"
                       onClick={handleClose}
-                      className="font-mono text-label uppercase tracking-[0.12em] px-3 py-1.5 rounded border border-border-dim text-[var(--muted-foreground)] hover:text-foreground hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors cursor-pointer min-h-[44px] flex items-center"
+                      className="text-sm px-3 py-1.5 rounded border border-border-dim text-[var(--muted-foreground)] hover:text-foreground hover:border-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors cursor-pointer min-h-[44px] flex items-center"
                     >
                       Cerrar
                     </button>

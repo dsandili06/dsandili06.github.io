@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { COURSES, COURSE_GROUPS, FEATURED_COURSES } from "@/data/courses";
+import {
+  COURSES,
+  COURSES_BY_DATE,
+  COURSE_GROUPS,
+  courseThumb,
+  FEATURED_COURSES,
+} from "@/data/courses";
 
 describe("COURSES data integrity", () => {
   it("should have unique course IDs (n)", () => {
@@ -32,6 +38,18 @@ describe("COURSES data integrity", () => {
     }
   });
 
+  it("each course has a valid date and a small version of its certificate", () => {
+    for (const c of COURSES) {
+      expect(new Date(c.date).toISOString().slice(0, 10)).toBe(c.date);
+      expect(fs.existsSync(path.resolve(process.cwd(), "public", courseThumb(c).slice(1)))).toBe(
+        true,
+      );
+    }
+    const dates = COURSES_BY_DATE.map((c) => c.date);
+    expect(dates).toEqual([...dates].sort());
+    expect(dates).toHaveLength(COURSES.length);
+  });
+
   it("Coursera/Google individual courses should be present", () => {
     const foundations = COURSES.find((c) => c.title === "Foundations of Cybersecurity");
     expect(foundations).toBeDefined();
@@ -43,7 +61,7 @@ describe("FEATURED_COURSES", () => {
   const EXPECTED_TITLES = [
     "SOC L1 Path",
     "Cyber Incident Response and Digital Forensics",
-    "SOC L1 BOOTCAMP",
+    "SOC L1 Bootcamp",
     "Sound the Alarm: Detection and Response",
   ];
 

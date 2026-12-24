@@ -1,13 +1,16 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: El SOC de TechNova Systems detectó tráfico de salida sospechoso proveniente de un servidor IIS, sugestivo del despliegue de un web-shell y conexiones furtivas hacia un host desconocido.  
-**Objetivo**: Reconstituir la intrusión analizando el tráfico PCAP, el dump de memoria y el binario recuperado para contener la brecha y fortalecer las defensas.  
-**Herramientas**: Wireshark, Volatility 3, VirusTotal.  
+**Contexto**: El SOC de TechNova Systems detectó tráfico de salida sospechoso proveniente de un servidor IIS, sugestivo del despliegue de un web-shell y conexiones furtivas hacia un host desconocido.
+
+**Objetivo**: Reconstituir la intrusión analizando el tráfico PCAP, el dump de memoria y el binario recuperado para contener la brecha y fortalecer las defensas.
+
+**Herramientas**: Wireshark, Volatility 3, VirusTotal.
+
 **Tácticas**: Execution | Persistence | Privilege Escalation | Defense Evasion | Discovery | Lateral Movement | Command and Control.
 
 ## 📋 PCAP ANALYSIS: Preguntas & Respuestas
 
-### Pregunta 1
+### 1. IP que hizo el escaneo
 
 **Q1.** After flooding the IIS host with rapid-fire probes, the attacker reveals their origin. Which IP address generated this reconnaissance traffic?
 
@@ -19,7 +22,7 @@ Para el inicio del análisis y comprender la etapa inicial del ataque, nos dirig
 
 > **R:** `10.0.2.4`
 
-### Pregunta 2
+### 2. Técnica de enumeración
 
 **Q2.** Zeroing in on a single open service to gain a foothold, the attacker carries out targeted enumeration. Which MITRE ATT&CK technique ID covers this activity?
 
@@ -29,7 +32,7 @@ Dada la naturaleza del tráfico observado y el comportamiento del atacante, pode
 
 > **R:** `T1046`
 
-### Pregunta 3
+### 3. Recursos SMB accedidos
 
 **Q3.** While reviewing the SMB traffic, you observe two consecutive Tree Connect requests that expose the first shares the intruder probes on the IIS host. Which two full UNC paths are accessed?
 
@@ -39,7 +42,7 @@ El protocolo SMB (Server Message Block) es un protocolo cliente-servidor diseña
 
 > **R:** `\\10.0.2.15\Documents, \\10.0.2.15\IPC$`
 
-### Pregunta 4
+### 4. Webshell subida y su tamaño
 
 **Q4.** Inside the share, the attacker plants a web-accessible payload that will grant remote code execution. What is the filename of the malicious file they uploaded, and what byte length is specified in the corresponding SMB2 Write Request?
 
@@ -49,7 +52,7 @@ Continuando con la revisión del tráfico `smb || smb2`, localizamos una secuenc
 
 > **R:** `shell.aspx, 1015024`
 
-### Pregunta 5
+### 5. Puerto de la reverse shell
 
 **Q5.** The newly planted shell calls back to the attacker over an uncommon but firewall-friendly port. Which listening port did the attacker use for the reverse shell?
 
@@ -61,7 +64,7 @@ Asimilando que el atacante abrió una reverse shell desde el archivo inyectado, 
 
 ## 📋 MEMORY DUMP ANALYSIS: Preguntas & Respuestas
 
-### Pregunta 6
+### 6. Dirección base del kernel
 
 **Q6.** Your memory snapshot captures the system’s kernel in situ, providing vital context for the breach. What is the kernel base address in the dump?
 
@@ -73,7 +76,7 @@ El output nos brinda los detalles del sistema operativo y la dirección base del
 
 > **R:** `0xf80079213000`
 
-### Pregunta 7
+### 7. Ejecutable de persistencia
 
 **Q7.** A trusted service launches an unfamiliar executable residing outside the usual IIS stack, signalling a persistence implant. What is the final full on-disk path of that executable, and which MITRE ATT&CK persistence technique ID corresponds to this behaviour?
 
@@ -92,7 +95,7 @@ Correlacionando esta ruta con la matriz de MITRE ATT&CK bajo la táctica de *Per
 
 > **R:** `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\updatenow.exe, T1547`
 
-### Pregunta 8
+### 8. Proceso que maneja la conexión
 
 **Q8.** The reverse shell’s outbound traffic is handled by a built-in Windows process that also spawns the implanted executable. What is the name of this process, and what PID does it run under?
 
@@ -104,7 +107,7 @@ Aplicamos el plugin `vol -f memory.dmp windows.netscan` para inspeccionar las co
 
 ## 📋 MALWARE SAMPLE ANALYSIS: Preguntas & Respuestas
 
-### Pregunta 9
+### 9. Packer del binario
 
 **Q9.** Static inspection reveals the binary has been packed to hinder analysis. Which packer was used to obfuscate it?
 
@@ -114,7 +117,7 @@ Tras calcular el hash MD5 del archivo (`D797600296DDBED4497725579D814B7E`) y con
 
 > **R:** `UPX`
 
-### Pregunta 10
+### 10. Dominio de comando y control
 
 **Q10.** Threat-intel analysis shows the malware beaconing to its command-and-control host. Which fully qualified domain name (FQDN) does it contact?
 
@@ -124,7 +127,7 @@ En la plataforma VirusTotal, navegamos al apartado **Relations** para inspeccion
 
 > **R:** `cp8nl.hyperhost.ua`
 
-### Pregunta 11
+### 11. Familia del malware
 
 **Q11.** Open-source intel associates that hash with a well-known commodity RAT. To which malware family does the sample belong?
 
@@ -139,26 +142,21 @@ Revisando las *family labels* en la página principal del análisis de VirusTota
 | Táctica | Técnica | ID | Descripción Observada |
 |---------|---------|----|-----------------------|
 | Discovery | Network Service Discovery | T1046 | Escaneo de puertos del atacante contra host IIS |
-| Execution | Server Software Component: Web Shell | T1505.003 | Upload y ejecución de `shell.aspx` |
-| Command and Control | Application Layer Protocol | T1071.001 | Reverse shell sobre puerto TCP 4443 |
+| Persistence | Server Software Component: Web Shell | T1505.003 | Upload y ejecución de `shell.aspx` |
+| Command and Control | Non-Standard Port | T1571 | Reverse shell sobre puerto TCP 4443 |
 | Persistence | Boot or Logon Autostart Execution | T1547.001 | Inyección de `updatenow.exe` en la carpeta Startup |
 | Defense Evasion | Software Packing | T1027.002 | Uso de UPX para ofuscar el ejecutable |
 
 ## 🔬 Herramientas Utilizadas
-🔍 Análisis de Red
-├── Wireshark → Statistics, SMB/TCP filtering, TCP Streams
 
-🧠 Forense de Memoria
-├── Volatility 3 → info, pstree, netscan
+**Análisis de Red**
 
-🛡️ Threat Intel
-└── VirusTotal → Hash inspection, packer identification, family attribution
+- **Wireshark**: Statistics, SMB/TCP filtering, TCP Streams
 
-## 📊 Lecciones Aprendidas
+**Forense de Memoria**
 
-1. **Análisis de SMB2**: La identificación de `Create-Request` y `Write-Request` es vital para detectar el momento preciso de la inyección de webshells.
-2. **Volatilidad y procesos legítimos**: El abuso de `w3wp.exe` (proceso legítimo de IIS) para manejar tráfico C2 es una técnica de evasión altamente efectiva que requiere un análisis detallado de conexiones mediante `netscan`.
-3. **Análisis Estático**: La identificación de packers como UPX es el primer paso crítico en malware analysis; sin desempacar, el análisis estático se ve severamente limitado.
+- **Volatility 3**: info, pstree, netscan
 
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: Lockdown (Network/Memory Forensics Category)*
+**Threat Intel**
+
+- **VirusTotal**: Hash inspection, packer identification, family attribution

@@ -1,8 +1,11 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: Un usuario descargó un archivo ejecutable haciéndose pasar por una herramienta legítima de SysInternals. Las autoridades sospechan que dicho archivo es malware y solicitan al equipo de DFIR un análisis forense completo de la imagen de disco para determinar qué fue descargado, cuándo fue ejecutado, qué infraestructura contactó y qué acciones realizó en el sistema.  
-**Objetivo**: Analizar una imagen forense de disco Windows con Autopsy, AppCompatCacheParser, AmcacheParser y VirusTotal para reconstruir la cadena de infección completa: desde la descarga del malware hasta su persistencia en el sistema.  
-**Herramientas**: Autopsy, AppCompatCacheParser (Eric Zimmerman), AmcacheParser (Eric Zimmerman), Timeline Explorer (Eric Zimmerman), VirusTotal.  
+**Contexto**: Un usuario descargó un archivo ejecutable haciéndose pasar por una herramienta legítima de SysInternals. Las autoridades sospechan que dicho archivo es malware y solicitan al equipo de DFIR un análisis forense completo de la imagen de disco para determinar qué fue descargado, cuándo fue ejecutado, qué infraestructura contactó y qué acciones realizó en el sistema.
+
+**Objetivo**: Analizar una imagen forense de disco Windows con Autopsy, AppCompatCacheParser, AmcacheParser y VirusTotal para reconstruir la cadena de infección completa: desde la descarga del malware hasta su persistencia en el sistema.
+
+**Herramientas**: Autopsy, AppCompatCacheParser (Eric Zimmerman), AmcacheParser (Eric Zimmerman), Timeline Explorer (Eric Zimmerman), VirusTotal.
+
 **Tácticas**: Initial Access | Execution | Persistence | Defense Evasion | Command and Control.
 
 Este laboratorio de dificultad **Medium** requirió investigar y aprender sobre artefactos forenses de Windows que no los conocía realmente: el **Amcache**, el **AppCompatCache** y el **historial de comandos de PowerShell**. A continuación se detalla tanto el proceso de análisis como los conceptos aprendidos durante la resolución.
@@ -22,7 +25,7 @@ Archivo ubicado en `C:\\Users\\<USER>\\AppData\\Roaming\\Microsoft\\Windows\\Pow
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Ejecutable descargado
 
 **Q1.** What was the malicious executable file name that the user downloaded?
 
@@ -32,7 +35,7 @@ En Autopsy, navegando a la ruta `Users/Public/Downloads`, encontramos el archivo
 
 > **R:** `SysInternals.exe`
 
-### Pregunta 2
+### 2. Última modificación
 
 **Q2.** When was the last time the malicious executable file was modified? 12-hour format?
 
@@ -46,7 +49,7 @@ El output '.csv' fue cargado en **Timeline Explorer** para su análisis. Filtran
 
 > **R:** `11/15/2022 6:18:51 PM`
 
-### Pregunta 3
+### 3. SHA1 del malware
 
 **Q3.** What is the SHA1 hash value of the malware?
 
@@ -60,17 +63,17 @@ Cargando el CSV generado por `AmcacheParser.exe` en Timeline Explorer y filtrand
 
 > **R:** `fa1002b02fc5551e075ec44bb4ff9cc13d563dcf`
 
-### Pregunta 4
+### 4. Familia del malware
 
 **Q4.** What is the malware's family?
 
-Buscando el hash MD5 del ejecutable `72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac33b0dd2e354087c1ad26ef48` en **VirusTotal**, el análisis muestra que **51 de 70** vendors lo clasifican como malicioso. En la sección **Detection** el vendor **Alibaba** lo detecta como `Downloader:Win32/Rozena.cadb0acb`.
+Buscando el hash SHA256 del ejecutable `72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac33b0dd2e354087c1ad26ef48` en **VirusTotal**, el análisis muestra que **51 de 70** vendors lo clasifican como malicioso. En la sección **Detection** el vendor **Alibaba** lo detecta como `Downloader:Win32/Rozena.cadb0acb`.
 
 <img width="1919" height="838" alt="Resultado de VirusTotal con 51 de 70 detecciones y la etiqueta de Alibaba" src="https://github.com/user-attachments/assets/d941a351-1af6-430b-8691-73a7cdf0cbb0" />
 
 > **R:** `Rozena`
 
-### Pregunta 5
+### 5. Primer dominio en el archivo hosts
 
 **Q5.** What is the first mapped domain's Fully Qualified Domain Name (FQDN)?
 
@@ -80,7 +83,7 @@ El análisis se realizó en dos niveles complementarios. Primero, en **VirusTota
 
 > **R:** `www.malware430.com`
 
-### Pregunta 6
+### 6. IP asociada al dominio
 
 **Q6.** The mapped domain is linked to an IP address. What is that IP address?
 Desde el punto de vista forense del host, en **Autopsy** navegamos al archivo `ConsoleHost_history.txt` ubicado en `IEUser\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\`. Este historial de PowerShell contiene el comando: `Add-Content -Path $env:windir\\System32\\drivers\\etc\\hosts -Value "192.168.15.10 www.malware430.com" -Force`, revelando que el malware **modificó el archivo hosts** para mapear el dominio malicioso a una IP interna, técnica de DNS hijacking local para redirigir tráfico o evadir detección.
@@ -91,7 +94,7 @@ El mismo comando `Add-Content` que mapea el dominio en el archivo `hosts` especi
 
 > **R:** `192.168.15.10`
 
-### Pregunta 7
+### 7. Ejecutable de la segunda etapa
 
 **Q7.** What is the name of the executable dropped by the first-stage executable?
 
@@ -101,7 +104,7 @@ En **VirusTotal**, sección **Behavior** (Process Tree), observamos la cadena de
 
 > **R:** `vmtoolsIO.exe`
 
-### Pregunta 8
+### 8. Servicio instalado
 
 **Q8.** What is the name of the service installed by 2nd stage executable?
 
@@ -109,84 +112,29 @@ Continuando el análisis del árbol de procesos de la captura anterior, el mismo
 
 > **R:** `VMwareIOHelperService`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Descarga e Identificación del Malware**
-
-Autopsy → Users/Public/Downloads → SysInternals.exe (deleted/unallocated)
-
-└── Técnica: Masquerading (T1036) — nombre imita suite legítima de Microsoft
-
-### 2. **Timeline del Ejecutable**
-
-AppCompatCacheParser → SYSTEM hive → Last Modified: 2022-11-15 21:18:51 UTC
-
-AmcacheParser → Amcache.hve → SHA1: fa1002b02fc5551e075ec44bb4ff9cc13d563dcf
-
-└── Amcache confirma ejecución real; AppCompatCache confirma presencia en disco
-
-### 3. **Análisis de Reputación**
-
-VirusTotal (MD5: 72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac33b0dd2e354087c1ad26ef48)
-
-├── 51/70 vendors: malicious
-
-├── Family: deyma / jaik
-
-└── Categoría: Trojan + Downloader
-
-### 4. **Infraestructura C2 y DNS Hijacking**
-
-PSReadLine history → ConsoleHost_history.txt
-
-├── hosts modification: 192.168.15.10 → www.malware430.com
-
-└── hosts modification: 192.168.15.10 → www.sysinternals.com
-
-### 5. **Cadena de Infección Completa**
-
-SysInternals.exe (1st stage)
-
-└── Drops: C:\\Windows\\vmtoolsIO.exe (2nd stage)
-
-└── Instala servicio: VMwareIOHelperService (start=auto → persistencia)
-
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
 |---------|---------|----|-----------------------|
-| Initial Access | User Execution: Malicious File | T1204.002 | Usuario descarga y ejecuta SysInternals.exe desde C:\\Users\\Public\\Downloads |
+| Execution | User Execution: Malicious File | T1204.002 | Usuario descarga y ejecuta SysInternals.exe desde C:\\Users\\Public\\Downloads |
 | Defense Evasion | Masquerading | T1036 | Ejecutable nombrado SysInternals.exe para imitar herramienta legítima de Microsoft |
-| Defense Evasion | Modify Hosts File | T1565.001 | PowerShell modifica hosts para mapear www.malware430.com y www.sysinternals.com a 192.168.15.10 |
+| Impact | Data Manipulation: Stored Data Manipulation | T1565.001 | PowerShell modifica hosts para mapear www.malware430.com y www.sysinternals.com a 192.168.15.10 |
 | Execution | Command and Scripting Interpreter: PowerShell | T1059.001 | Comandos maliciosos ejecutados via PowerShell, registrados en ConsoleHost_history.txt |
 | Persistence | Create or Modify System Process: Windows Service | T1543.003 | vmtoolsIO.exe instala VMwareIOHelperService con start=auto para sobrevivir reinicios |
 | Command and Control | Application Layer Protocol: Web Protocols | T1071.001 | Malware contacta http://www.malware430.com/html/VMwareUpdate.exe para descarga de 2nd stage |
 
 ## 🔬 Herramientas Utilizadas
 
-  Análisis de Imagen Forense
+**Análisis de Imagen Forense**
 
-├── Autopsy → File system browsing y PSReadLine history extraction
+- **Autopsy**: File system browsing y PSReadLine history extraction
 
-  Parseo de Artefactos de Registro (Eric Zimmerman Tools)
+**Parseo de Artefactos de Registro (Eric Zimmerman Tools)**
 
-├── AppCompatCacheParser.exe → Parseo de ShimCache desde hive SYSTEM
+- **AppCompatCacheParser.exe**: Parseo de ShimCache desde hive SYSTEM
+- **AmcacheParser.exe**: Parseo de Amcache.hve para SHA1 y evidencia de ejecución
+- **Timeline Explorer**: Visualización y filtrado de CSVs generados
 
-├── AmcacheParser.exe → Parseo de Amcache.hve para SHA1 y evidencia de ejecución
+**Análisis de Malware**
 
-└── Timeline Explorer → Visualización y filtrado de CSVs generados
-
-  Análisis de Malware
-
-└── VirusTotal → Reputación por hash, Process Tree, Contacted URLs, Family labels
-
-## 📊 Lecciones Aprendidas
-
-1. **Amcache vs AppCompatCache**: Son dos artefactos distintos y complementarios. El **AppCompatCache** (ShimCache) registra archivos que existieron en el disco pero **no garantiza ejecución**. El **Amcache** sí confirma ejecución real y además almacena el **SHA1** del binario, lo que lo convierte en fuente directa de inteligencia de amenazas sin necesidad de tener el archivo físico.
-
-2. **PSReadLine como artefacto forense**: El archivo `ConsoleHost_history.txt` es el equivalente Windows del `.bash_history` de Linux. En entornos donde los logs de PowerShell están deshabilitados (ScriptBlock Logging, Module Logging), este archivo puede ser la **única evidencia** de comandos maliciosos ejecutados manualmente por el atacante o por scripts de primer stage.
-
-3. **Masquerading con nombres de herramientas legítimas**: Nombrar malware como `SysInternals.exe` o `vmtoolsIO.exe` es una táctica deliberada para evadir sospechas visuales y potencialmente bypassear reglas de detección que excluyen nombres de herramientas de administración conocidas. La modificación del archivo `hosts` para apuntar `www.sysinternals.com` a una IP controlada por el atacante demuestra un entendimiento profundo de cómo los administradores interactúan con esas herramientas.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: SysInternals (Endpoint Forensics Category)*
+- **VirusTotal**: Reputación por hash, Process Tree, Contacted URLs, Family labels

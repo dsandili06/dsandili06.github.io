@@ -1,15 +1,18 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: BookWorld (e-commerce libros) reporta spike en queries DB y uso de recursos. Alerta automatizada indica actividad maliciosa en tráfico de red.  
-**Objetivo**: Analizar PCAP con Wireshark para identificar SQLi, credenciales atacante, malware subido y directorios expuestos.  
-**Herramientas**: Wireshark, NetworkMiner.  
+**Contexto**: BookWorld (e-commerce libros) reporta spike en queries DB y uso de recursos. Alerta automatizada indica actividad maliciosa en tráfico de red.
+
+**Objetivo**: Analizar PCAP con Wireshark para identificar SQLi, credenciales atacante, malware subido y directorios expuestos.
+
+**Herramientas**: Wireshark, NetworkMiner.
+
 **Tácticas**: Initial Access | Persistence | Command and Control.
 
 En el laboratorio nos entregan un PCAP para análisis de compromiso web server.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. IP del atacante
 
 **Q1.** By knowing the attacker's IP, we can analyze all logs and actions related to that IP. Can you provide the attacker's IP?
 Siguiendo el nombre "Web Investigation" filtramos HTTP conversations. Observamos volumen masivo de GET requests desde **111.224.250.131**.
@@ -18,7 +21,7 @@ Siguiendo el nombre "Web Investigation" filtramos HTTP conversations. Observamos
 
 > **R:** `111.224.250.131`
 
-### Pregunta 2
+### 2. Ciudad de origen
 
 **Q2.** If the geographical origin of an IP address is known to be from a region that has no business traffic, this can be an indicator of a targeted attack. Can you determine the origin city of the attacker?
 Usando WhatIsMyIPAddress con la IP maliciosa identificamos origen geográfico.  
@@ -27,7 +30,7 @@ Usando WhatIsMyIPAddress con la IP maliciosa identificamos origen geográfico.
 
 > **R:** `Shijiazhuang`
 
-### Pregunta 3
+### 3. Script vulnerable
 
 **Q3.** Identifying the exploited script allows security teams to understand exactly which vulnerability was used. Can you provide the vulnerable PHP script name?
 
@@ -37,7 +40,7 @@ En las primeras interacciones de la IP maliciosa con el servidor web, podemos ve
 
 > **R:** `search.php`
 
-### Pregunta 4
+### 4. Primer intento de SQLi
 
 **Q4.** Establishing the timeline of an attack, what is the complete request URI of the first SQLi attempt by the attacker?
 
@@ -47,7 +50,7 @@ Viendo las peticiones posteriores a la petición del script vulnerable, se hace 
 
 > **R:** `/search.php?search=book and 1=1; -- -`
 
-### Pregunta 5
+### 5. Lectura de las bases de datos
 
 **Q5.** Can you provide the complete request URI that was used to read the web server's available databases?
 
@@ -60,7 +63,7 @@ Aplicando dichos filtros en la búsqueda de paquetes encontramos que en el paque
 
 > **R:** `/search.php?search=book' UNION ALL SELECT NULL,CONCAT(0x7178766271,JSON_ARRAYAGG(CONCAT_WS(0x7a76676a636b,schema_name)),0x7176706a71) FROM INFORMATION_SCHEMA.SCHEMATA-- -`
 
-### Pregunta 6
+### 6. Tabla con datos de usuarios
 
 **Q6.** What's the table name containing the website users data?
 
@@ -73,7 +76,7 @@ Haciendo un follow HTTP stream del segundo paquete que encontramos, podemos ver 
 
 > **R:** `customers`
 
-### Pregunta 7
+### 7. Directorio descubierto
 
 **Q7.** The website directories hidden from the public could serve as unauthorized access. Can you provide the name of the directory discovered by the attacker?
 Si nos vamos al apartado de "Statistics" - "HTTP" - "Requests" podemos encontrar una cantidad exorbitante de requests solicitadas por el atacante. Claramente un intento de enumeración de directorios web, y viendo el User-Agent se trata de la conocida herramienta "GoBuster".
@@ -85,7 +88,7 @@ Teniendo en cuenta la respuesta de la pregunta anterior podemos aplicar un "http
 
 > **R:** `/admin/`
 
-### Pregunta 8
+### 8. Credenciales usadas
 
 **Q8.** Knowing which credentials were used allows us to determine the extent of account compromise. What are the credentials used by the attacker for logging in?
 
@@ -95,7 +98,7 @@ Después de buscar el timeline para correlacionar la respuesta de la pregunta an
 
 > **R:** `admin:admin123!`
 
-### Pregunta 9
+### 9. Webshell subida
 
 **Q9.** We need to determine if the attacker gained further access. What's the name of the malicious script uploaded by the attacker?
 
@@ -105,43 +108,9 @@ Después de que el atacante inició sesión mandó un POST request en el paquete
 
 > **R:** `NVri2vhp.php`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Identificación Inicial del Atacante**
-Filtro: Statistics - Conversations - (Packets)
-IP sospechosa: 111.224.250.131 (Shijiazhuang, China)
-Volumen: ~1000+ requests en minutos
-
-### 2. **Análisis SQL Injection Timeline**
-Paq. inicial → /search.php?search=book and 1=1; -- -
-Paq. 1525 → DB enumeration (information_schema)
-Tabla target: customers (user data)
-
-### 3. **Enumeración y Acceso Administrativo**
-Herramienta: GoBuster (User-Agent detectado)
-Directorio: /admin/ (200 OK)
-Credenciales: admin:admin123!
-
-### 4. **Persistence via Webshell**
-Upload: NVri2vhp.php (paq. 88757)
-Ubicación: /admin/index.php probable
-MITRE: T1505.003 - Web Shell
-
 ## 🔬 Herramientas Utilizadas
 
-Análisis de Red
+**Análisis de Red**
 
-├── Wireshark → PCAP dissection, HTTP streams
-
-└── WhatIsMyIPAddress → IP geolocation
-
-## 📊 Lecciones Aprendidas
-
-1. **SQLi Detection**: Monitorear `UNION SELECT`, `information_schema` en web logs.
-   
-2. **Directory Enumeration**: Bloquear GoBuster User-Agents + rate limiting.
-  
-3. **Webshell Hunting**: Regex para nombres randomizados PHP (`^[A-Z]{8}\.php$`).
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: Web Investigation (Network Forensics Category)*
+- **Wireshark**: PCAP dissection, HTTP streams
+- **WhatIsMyIPAddress**: IP geolocation

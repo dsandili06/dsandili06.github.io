@@ -11,10 +11,14 @@ export function useActiveSection(links: NavLink[]) {
         .map((l) => ({ id: l.id, el: document.getElementById(l.id) }))
         .filter((s): s is { id: string; el: HTMLElement } => Boolean(s.el));
 
-      if (sections.length === 0) return;
+      if (sections.length === 0) {
+        setActive("");
+        return;
+      }
 
       const probe = 120;
-      let current = sections[0].id;
+      // Empty above the first section (the hero): no link should look active there.
+      let current = "";
       for (const s of sections) {
         const top = s.el.getBoundingClientRect().top;
         if (top - probe <= 0) current = s.id;

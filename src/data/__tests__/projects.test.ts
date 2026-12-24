@@ -1,31 +1,12 @@
-import { describe, it, expect } from "vitest";
-import { PROJECTS } from "@/data/projects";
+import { describe, expect, it } from "vitest";
+import { ARTIFAKT_LABS_URL, BLUETEAM_SCRIPTS } from "@/data/projects";
 
-describe("PROJECTS data integrity", () => {
-  it("should have at least 2 projects", () => {
-    expect(PROJECTS.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("each project should have required fields", () => {
-    for (const p of PROJECTS) {
-      expect(p.id).toBeTruthy();
-      expect(p.title).toBeTruthy();
-      expect(p.description).toBeTruthy();
-      expect(p.label).toBeTruthy();
-      if (p.href !== undefined) expect(p.href).toMatch(/^https?:\/\//);
-    }
-  });
-
-  it("public project links should point to GitHub", () => {
-    for (const p of PROJECTS.filter((project) => project.href)) {
-      expect(p.href).toContain("github.com/dsandili06");
-    }
-  });
-
-  it("private projects have a case study and no repository link", () => {
-    for (const p of PROJECTS.filter((project) => project.visibility === "private")) {
-      expect(p.href).toBeUndefined();
-      expect(p.caseHref).toMatch(/^\/proyectos\/[a-z0-9-]+$/);
+describe("public repositories", () => {
+  it("points every link to a public repository", () => {
+    const { href, detector, scripts } = BLUETEAM_SCRIPTS;
+    for (const url of [ARTIFAKT_LABS_URL, href, detector.href, ...scripts.map((s) => s.href)]) {
+      expect(url).toMatch(/^https:\/\/github\.com\/dsandili06\//);
+      expect(url).not.toMatch(/ti-pot/i);
     }
   });
 });

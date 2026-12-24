@@ -6,9 +6,8 @@ import { CONTACT } from "@/data/site";
 describe("Footer", () => {
   it("shows identity, role and copyright", () => {
     render(<Footer />);
-    expect(screen.getByText("Analista de Seguridad L1 · Blue Team · DFIR")).toBeInTheDocument();
-    expect(screen.getAllByText(/Santiago Daniel Sandili/).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/© 2026/)).toBeInTheDocument();
+    expect(screen.getByText("Santiago Daniel Sandili")).toBeInTheDocument();
+    expect(screen.getByText(/Analista de seguridad L1, Blue Team.*© 2026/)).toBeInTheDocument();
   });
 
   it("links to profiles, email, CV and top with safe attributes", () => {
@@ -32,5 +31,11 @@ describe("Footer", () => {
     expect(cv).toHaveAttribute("href", CONTACT.cv);
     expect(cv).toHaveAttribute("download");
     expect(screen.getByRole("link", { name: "Volver arriba" })).toHaveAttribute("href", "#top");
+  });
+
+  it("leaves out the contact links when the page already ends with them", () => {
+    render(<Footer compact />);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Volver arriba" })).toBeInTheDocument();
   });
 });

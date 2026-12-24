@@ -1,15 +1,18 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: La IMF sufre un ciberataque que compromete datos sensibles. Ethan descarga información de un servidor comprometido que posteriormente se vuelve ilegible. Para recuperarla, crea una imagen forense y solicita ayuda para decodificar los archivos afectados.  
-**Objetivo**: Analizar la imagen forense para extraer artefactos de comunicación, identificar comportamiento malicioso y descifrar archivos encriptados por un ransomware dirigido.  
-**Herramientas**: FTK Imager, Text Editor, SQLite Viewer, Strings, CyberChef.  
+**Contexto**: La IMF sufre un ciberataque que compromete datos sensibles. Ethan descarga información de un servidor comprometido que posteriormente se vuelve ilegible. Para recuperarla, crea una imagen forense y solicita ayuda para decodificar los archivos afectados.
+
+**Objetivo**: Analizar la imagen forense para extraer artefactos de comunicación, identificar comportamiento malicioso y descifrar archivos encriptados por un ransomware dirigido.
+
+**Herramientas**: FTK Imager, Text Editor, SQLite Viewer, Strings, CyberChef.
+
 **Táctica**: Execution.
 
 El laboratorio provee un archivo `.ad1` (imagen forense del host de Ethan) para análisis con FTK Imager.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. MD5 del ejecutable
 
 **Q1.** What is the MD5 hash of the potentially malicious EXE file the user downloaded?
 
@@ -19,7 +22,7 @@ Una vez inyectado el archivo `.ad1` en FTK Imager, navegamos directamente a la c
 
 > **R:** `336a7cf476ebc7548c93507339196abb`
 
-### Pregunta 2
+### 2. URL de descarga
 
 **Q2.** What is the URL from which the file was downloaded?
 
@@ -29,7 +32,7 @@ La URL de descarga del archivo malicioso se encuentra en el archivo `Zone.Identi
 
 > **R:** `http://192.168.16.128:8000/IMF-Info.pdf.exe`
 
-### Pregunta 3
+### 3. Navegador usado en la descarga
 
 **Q3.** What application did the user use to download this file?
 
@@ -45,7 +48,7 @@ Al abrir el historial de **Chrome** con DB Browser for SQLite, la única descarg
 
 > **R:** `Microsoft Edge`
 
-### Pregunta 4
+### 4. IP mencionadas en el correo
 
 **Q4.** By examining Windows Mail artifacts, we found an email address mentioning three IP addresses of servers that are at risk or compromised. What are the IP addresses?
 
@@ -68,7 +71,7 @@ Una vez exportado, lo introducimos en **CyberChef** mediante la opción `Open fi
 
 > **R:** `145.67.29.88, 212.33.10.112, 192.168.16.128`
 
-### Pregunta 5
+### 5. Contraseña de cifrado del script
 
 **Q5.** By examining the malicious executable, we found that it uses an obfuscated PowerShell script to decrypt specific files. What predefined password does the script use for encryption?
 
@@ -82,7 +85,7 @@ Introducimos dicho payload en CyberChef para identificar el método de ofuscaci�
 
 > **R:** `Imf!nfo#2025Sec$`
 
-### Pregunta 6
+### 6. Descifrado de los archivos
 
 **Q6.** After identifying how the script works, decrypt the files and submit the secret string.
 
@@ -98,48 +101,6 @@ Al ejecutar el proceso de descifrado sobre los archivos encriptados, podemos cor
 
 *(Flag: visible al final del archivo IMF-Mission.pdf descifrado)*
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Identificación del Artefacto Malicioso**
-
-Ruta: C:\Users\ethan\Downloads\IMF-Info.pdf.exe
-
-MD5: 336a7cf476ebc7548c93507339196abb
-
-Red flag: Doble extensión .pdf.exe (filename spoofing)
-
-Origen: Zone.Identifier → ZoneId=3 → Internet
-
-URL: http://192.168.16.128:8000/IMF-Info.pdf.exe
-
-### 2. **Análisis de Artefactos del Navegador**
-
-Chrome History (SQLite) → Descarga de TeamViewer únicamente
-
-Edge History (SQLite) → Descarga confirmada de IMF-Info.pdf.exe
-
-Conclusión: Microsoft Edge utilizado para descarga maliciosa
-
-### 3. **Análisis de Artefactos de Correo (Windows Mail)**
-NTUSER.DAT → UserAssist:
-
-└── WindowsMail ejecutado 16 veces (último: 2025-02-09 22:26:14Z)
-
-HxStore.hxd → CyberChef Extract IPs:
-
-└── 145.67.29.88, 212.33.10.112, 192.168.16.128
-
-### 4. **Análisis Estático del Payload**
-CyberChef Strings → PowerShell payload ofuscado encontrado
-
-Deofuscación: Reverse + From Base64
-
-Tipo: Ransomware dirigido (2 archivos específicos)
-
-Password hardcodeada: Imf!nfo#2025Sec$
-
-Indicador de reconocimiento previo del endpoint
-
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
@@ -149,29 +110,16 @@ Indicador de reconocimiento previo del endpoint
 | Defense Evasion | Obfuscated Files or Information | T1027 | Payload PowerShell ofuscado con Reverse+Base64 |
 | Execution | Command and Scripting Interpreter: PowerShell | T1059.001 | Script PowerShell embebido en ejecutable para cifrado de archivos |
 | Impact | Data Encrypted for Impact | T1486 | Ransomware dirigido cifra archivos específicos del endpoint |
-| Collection | Email Collection: Local Email Collection | T1114.001 | IPs de servidores comprometidos encontradas en caché de Windows Mail |
 
 ## 🔬 Herramientas Utilizadas
 
-🔍 Forense de Disco
+**Forense de Disco**
 
-├── FTK Imager → Análisis imagen .ad1, extracción de artefactos y hashes
+- **FTK Imager**: Análisis imagen .ad1, extracción de artefactos y hashes
+- **RegRipper**: Extracción y análisis de NTUSER.DAT
 
-└── RegRipper → Extracción y análisis de NTUSER.DAT
+**Análisis de Artefactos**
 
-📊 Análisis de Artefactos
-
-├── DB Browser for SQLite → Análisis históricos Chrome y Edge
-
-├── CyberChef → Extracción de IPs (HxStore.hxd) + deofuscación payload
-
-└── Strings → Extracción de cadenas del binario malicioso
-
-## 📊 Lecciones Aprendidas
-
-1. **Doble Extensión como Red Flag**: Implementar reglas de detección para archivos con extensiones compuestas (`.pdf.exe`, `.doc.exe`) en soluciones EDR y filtros de email gateway.
-2. **Zone.Identifier como Evidencia Forense**: El archivo `Zone.Identifier` es frecuentemente ignorado pero constituye evidencia forense directa sobre el origen de archivos descargados desde Internet, incluyendo la URL exacta de descarga.
-3. **Análisis de HxStore.hxd**: Los artefactos de Windows Mail cacheados localmente (`HxStore.hxd`) pueden contener información crítica sobre comunicaciones internas y C2 incluso cuando los correos originales son eliminados del servidor.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: Silent Breach (Endpoint Forensics Category)*
+- **DB Browser for SQLite**: Análisis históricos Chrome y Edge
+- **CyberChef**: Extracción de IPs (HxStore.hxd) + deofuscación payload
+- **Strings**: Extracción de cadenas del binario malicioso

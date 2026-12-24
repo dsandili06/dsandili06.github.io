@@ -1,7 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { SECTIONS } from "@/data/sections";
 import { CONTACT } from "@/data/site";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { Nav } from "@/components/layout/Nav";
+
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+  const { createRouterMock } = await import("@/test/routerMock");
+  return createRouterMock(() => importOriginal<typeof import("@tanstack/react-router")>());
+});
+
+/** Container of the desktop links. */
+const DESKTOP = "div.hidden.lg\\:flex";
 
 const originalInnerWidth = window.innerWidth;
 
@@ -16,41 +25,29 @@ describe("Nav component", () => {
     delete (window as unknown as Record<string, unknown>).__lenis;
   });
 
-  it("renders navigation brand and desktop links", () => {
-    render(<Nav />);
+  it("links the brand and every section, in order", () => {
+    const { container } = render(<Nav />);
     expect(screen.getByRole("navigation", { name: "Navegación principal" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Inicio")).toBeInTheDocument();
-    expect(screen.getAllByText("Sobre mí").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Proyectos").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Santiago Sandili, inicio" })).toHaveAttribute(
+      "href",
+      "#top",
+    );
+    const links = [...container.querySelectorAll(`${DESKTOP} > a:not([download])`)];
+    expect(links.map((a) => [a.getAttribute("href"), a.textContent])).toEqual(
+      SECTIONS.map(({ id, navLabel }) => [`#${id}`, navLabel]),
+    );
+    expect(container.querySelector("[aria-current]")).toBeNull();
   });
 
-  it("renders navigation links in the updated order", () => {
-    const { container } = render(<Nav />);
-    const desktopLinks = Array.from(
-      container.querySelectorAll('div.hidden.xl\\:flex > a[href^="#"]'),
-    ).map((a) => a.getAttribute("href"));
-    expect(desktopLinks).toEqual([
-      "#about",
-      "#formacion",
-      "#proyectos",
-      "#investigaciones",
-      "#stack",
-      "#cursos",
-      "#contacto",
-    ]);
-    expect(
-      Array.from(container.querySelectorAll('div.hidden.xl\\:flex > a[href^="#"]')).map((a) =>
-        a.textContent?.trim(),
-      ),
-    ).toEqual([
-      "Sobre mí",
-      "Certificaciones",
-      "Proyectos",
-      "Investigaciones",
-      "Stack",
-      "Cursos",
-      "Contacto",
-    ]);
+  it("points to the home sections and marks the current one on inner pages", () => {
+    const { container } = render(<Nav onHome={false} currentSection="investigaciones" />);
+    const links = [...container.querySelectorAll(`${DESKTOP} > a:not([download])`)];
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(SECTIONS.map(({ id }) => `/#${id}`));
+    expect(container.querySelector("[aria-current]")).toHaveTextContent("Investigaciones");
+    expect(screen.getByRole("link", { name: "Santiago Sandili, inicio" })).toHaveAttribute(
+      "href",
+      "/",
+    );
   });
 
   it("toggles mobile menu on hamburger button click and manages body scroll lock", async () => {
@@ -192,14 +189,14 @@ describe("Nav component", () => {
     await waitFor(() => expect(document.body.style.overflow).toBe(""));
   });
 
-  it("keeps the drawer open and scroll locked at tablet widths below 1280px", () => {
+  it("keeps the drawer open and scroll locked at tablet widths below 1024px", () => {
     window.innerWidth = 375;
     render(<Nav />);
     const menuBtn = screen.getByRole("button", { name: /Abrir menú/i });
     fireEvent.click(menuBtn);
     expect(document.body.style.overflow).toBe("hidden");
 
-    for (const width of [1024, 1279]) {
+    for (const width of [768, 1023]) {
       window.innerWidth = width;
       fireEvent(window, new Event("resize"));
       expect(screen.getByRole("button", { name: /^Cerrar menú$/i })).toHaveAttribute(
@@ -210,23 +207,23 @@ describe("Nav component", () => {
     }
   });
 
-  it("moves focus to the first desktop link after a 1280px resize exit", async () => {
+  it("moves focus to the first desktop link after a 1024px resize exit", async () => {
     window.innerWidth = 375;
     const { container } = render(<Nav />);
     const menuBtn = screen.getByRole("button", { name: /Abrir menú/i });
-    const firstDesktopLink = container.querySelector<HTMLElement>("div.hidden.xl\\:flex > a")!;
+    const firstDesktopLink = container.querySelector<HTMLElement>(`${DESKTOP} > a`)!;
     const desktopLinkFocus = vi.spyOn(firstDesktopLink, "focus");
     menuBtn.focus();
     fireEvent.click(menuBtn);
 
-    window.innerWidth = 1279;
+    window.innerWidth = 1023;
     fireEvent(window, new Event("resize"));
     expect(screen.getByRole("button", { name: /^Cerrar menú$/i })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
 
-    window.innerWidth = 1280;
+    window.innerWidth = 1024;
     fireEvent(window, new Event("resize"));
 
     expect(screen.getByRole("button", { name: /Abrir menú/i })).toHaveAttribute(
@@ -241,21 +238,21 @@ describe("Nav component", () => {
     desktopLinkFocus.mockRestore();
   });
 
-  it("does not focus the hidden desktop navigation if the viewport returns below 1280px before exit", async () => {
+  it("does not focus the hidden desktop navigation if the viewport returns below 1024px before exit", async () => {
     window.innerWidth = 375;
     render(<Nav />);
     const menuBtn = screen.getByRole("button", { name: /Abrir menú/i });
     menuBtn.focus();
     fireEvent.click(menuBtn);
 
-    window.innerWidth = 1280;
+    window.innerWidth = 1024;
     fireEvent(window, new Event("resize"));
     expect(screen.getByRole("button", { name: /Abrir menú/i })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
 
-    window.innerWidth = 1279;
+    window.innerWidth = 1023;
     await waitFor(() => expect(document.body.style.overflow).toBe(""));
     expect(document.activeElement).toBe(menuBtn);
   });

@@ -1,8 +1,11 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: El IDS alertó actividad sospechosa de lateral movement mediante PsExec. El objetivo es rastrear las actividades del atacante, identificar el punto de entrada, las máquinas comprometidas y los indicadores clave de sus tácticas.  
-**Objetivo**: Analizar archivo PCAP con Wireshark para identificar movimiento lateral via PsExec, sistemas comprometidos, credenciales y shares administrativos utilizados.  
-**Herramientas**: Wireshark.  
+**Contexto**: El IDS alertó actividad sospechosa de lateral movement mediante PsExec. El objetivo es rastrear las actividades del atacante, identificar el punto de entrada, las máquinas comprometidas y los indicadores clave de sus tácticas.
+
+**Objetivo**: Analizar archivo PCAP con Wireshark para identificar movimiento lateral via PsExec, sistemas comprometidos, credenciales y shares administrativos utilizados.
+
+**Herramientas**: Wireshark.
+
 **Tácticas**: Execution | Defense Evasion | Discovery | Lateral Movement.
 
 El escenario nos presenta un archivo `.PCAP` el cual analizaremos para dar con las respuestas del laboratorio.
@@ -17,7 +20,7 @@ Antes de iniciar cualquier tipo de análisis, es importante comprender qué es *
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. IP de origen del ataque
 
 **Q1.** To effectively trace the attacker's activities within our network, can you identify the IP address of the machine from which the attacker initially gained access?
 
@@ -35,7 +38,7 @@ Podemos ver claramente el inicio de la conversación: **Create Request**, **File
 
 > **R:** `10.0.0.130`
 
-### Pregunta 2
+### 2. Primer equipo comprometido
 
 **Q2.** To fully understand the extent of the breach, can you determine the machine's hostname to which the attacker first pivoted?
 
@@ -45,7 +48,7 @@ Siguiendo la conversación identificada previamente, podemos visualizar directam
 
 > **R:** `Sales-PC`
 
-### Pregunta 3
+### 3. Cuenta utilizada
 
 **Q3.** What is the username utilized by the attacker for authentication?
 
@@ -55,7 +58,7 @@ En el mismo TCP Stream de la respuesta anterior, podemos ver claramente el usuar
 
 > **R:** `ssales`
 
-### Pregunta 4
+### 4. Servicio instalado
 
 **Q4.** What's the name of the service executable the attacker set up on the target?
 
@@ -65,7 +68,7 @@ Como mencionamos al inicio del laboratorio en el análisis del funcionamiento de
 
 > **R:** `PSEXESVC`
 
-### Pregunta 5
+### 5. Recurso usado para instalarlo
 
 **Q5.** Which network share was used by PsExec to install the service on the target machine?
 
@@ -75,7 +78,7 @@ En la misma conversación inicial entre atacante y objetivo, dentro del **Create
 
 > **R:** `ADMIN$`
 
-### Pregunta 6
+### 6. Recurso usado para comunicarse
 
 **Q6.** Which network share did PsExec use for communication?
 
@@ -85,7 +88,7 @@ Previo a la conexión con el share **ADMIN$**, podemos observar claramente en el
 
 > **R:** `IPC$`
 
-### Pregunta 7
+### 7. Segundo equipo objetivo
 
 **Q7.** What is the hostname of the second machine the attacker targeted to pivot within our network?
 
@@ -95,68 +98,20 @@ Para identificar el segundo objetivo del atacante, podemos filtrar directamente 
 
 > **R:** `Marketing-PC`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. **Reconocimiento del Tráfico de Red**
-
-Wireshark → Statistics → Conversations
-
-→ Volume de datos anómalo entre 10.0.0.130 y hosts internos
-
-Filtro aplicado: ip.src == 10.0.0.130 && smb2
-
-### 2. **Identificación del Movimiento Lateral**
-
-PsExec Execution Flow observado:
-
-10.0.0.130 → Sales-PC (ADMIN$) → PSEXESVC.exe instalado
-
-10.0.0.130 → Marketing-PC → Mismo método replicado
-
-Autenticación: NTLM con credenciales ssales
-
-### 3. **Shares y Canales de Comunicación**
-
-IPC$ → Canal inicial (Named Pipes / MSRPC / SVCCTL)
-
-ADMIN$ → Instalación de PSEXESVC.exe
-
-Protocolo: SMB2 sobre TCP 445
-
-### 4. **Lateral Movement Timeline**
-
-Pivot 1: 10.0.0.130 → Sales-PC (user: ssales)
-
-Pivot 2: 10.0.0.130 → Marketing-PC (mismo método)
-
-IOC: PSEXESVC.exe en ADMIN$ de ambos hosts
-
 ## 🔬 Herramientas Utilizadas
 
-🔍 Análisis de Red
+**Análisis de Red**
 
-├── Wireshark → PCAP analysis, SMB2 filtering
-
-├── Statistics → Conversations (traffic overview)
-
-└── Follow TCP Stream → Cleartext credential extraction
+- **Wireshark**: PCAP analysis, SMB2 filtering
+- **Statistics**: Conversations (traffic overview)
+- **Follow TCP Stream**: Cleartext credential extraction
 
 ## 🎯 MITRE ATT&CK Mapping
 
 | Táctica | Técnica | ID | Descripción Observada |
 |---------|---------|----|-----------------------|
-| Execution | Remote Services: SMB/Windows Admin Shares | T1021.002 | PsExec ejecuta comandos remotos via SMB/ADMIN$ |
-| Lateral Movement | Remote Services: SMB/Windows Admin Shares | T1021.002 | Pivoting de Sales-PC a Marketing-PC |
-| Defense Evasion | Use Alternate Authentication Material | T1550 | Reutilización de credenciales NTLM (ssales) |
+| Lateral Movement | Remote Services: SMB/Windows Admin Shares | T1021.002 | Pivoting de 10.0.0.130 a Sales-PC y Marketing-PC |
 | Discovery | Network Share Discovery | T1135 | Enumeración de shares IPC$ y ADMIN$ |
 | Execution | System Services: Service Execution | T1569.002 | PSEXESVC.exe instalado como servicio remoto |
-| Credential Access | Brute Force: Password Spraying | T1110.003 | Autenticación NTLM con credenciales comprometidas |
+| Defense Evasion | Valid Accounts | T1078 | Autenticación NTLM con credenciales comprometidas |
 
-## 📊 Lecciones Aprendidas
-
-1. **Statistics → Conversations** es el primer paso para identificar hosts con volumen de tráfico anómalo en cualquier PCAP.
-2. **PsExec Detection**: Monitorear creación de `PSEXESVC.exe` en `ADMIN$` + tráfico SMB2 sobre TCP 445 entre hosts internos.
-3. **NTLM Challenges**: Seguir TCP Streams de autenticación NTLM para extraer credenciales y hostnames comprometidos.
-
-> **Santiago Daniel Sandili** – SOC Analyst L1 Portfolio  
-> *CyberDefenders Blue Team Lab: PsExec Hunt (Network Forensics Category)*

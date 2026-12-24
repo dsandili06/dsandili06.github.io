@@ -25,11 +25,27 @@ export const TI_POT: CaseStudy = {
     width: 1440,
     height: 900,
   },
-  metrics: [
-    { label: "Trampas", value: "5 protocolos" },
-    { label: "MITRE ATT&CK", value: "44 técnicas" },
-    { label: "CVEs reconocidos", value: "~30" },
-    { label: "Riesgo por IP", value: "0–100 explicable" },
+  highlights: [
+    {
+      term: "Proxy SOCKS",
+      detail:
+        "Una campaña atacó por Redis y por Docker a la vez para usar la víctima como nodo de una red de proxies.",
+    },
+    {
+      term: "Escape al host",
+      detail:
+        "Un ataque vía Docker que coincide con la campaña de cryptojacking Kiss-a-dog. ti-pot decodificó la descarga oculta.",
+    },
+    {
+      term: "Mirai",
+      detail:
+        "Variantes que parten la IP de su servidor de control en cuatro argumentos para esquivar extractores.",
+    },
+    {
+      term: "Key de AWS",
+      detail:
+        "Bots que leyeron el /.env falso y, minutos después, probaron la key en 16 regiones. Todo denegado.",
+    },
   ],
   sections: [
     {
@@ -38,6 +54,32 @@ export const TI_POT: CaseStudy = {
       paragraphs: [
         "La mayoría de los honeypots se quedan en el log. Para un SOC, lo útil viene después: qué ejecutó el atacante, si es la misma campaña que ayer, qué indicadores se pueden bloquear sin riesgo y qué se le puede pasar al equipo.",
         "ti-pot cubre ese ciclo completo: captura, clasifica, explica y exporta.",
+      ],
+    },
+    {
+      id: "hallazgos",
+      title: "Hallazgos",
+      items: [
+        {
+          term: "Proxy SOCKS",
+          detail:
+            "Una campaña que atacó por Redis y por Docker a la vez para instalar un proxy SOCKS persistente (no un minero): usa la víctima como nodo de una red de proxies.",
+        },
+        {
+          term: "Escape al host",
+          detail:
+            'Escape al host vía Docker que coincide con la campaña de cryptojacking conocida públicamente como "Kiss-a-dog": monta el disco del host, escribe un cron, y esconde la descarga en base64 y con barras invertidas en el dominio. ti-pot decodifica ambos y extrae los indicadores.',
+        },
+        {
+          term: "Mirai",
+          detail:
+            "Variantes de Mirai que pasan la IP de su servidor de control como cuatro argumentos sueltos (./bot 1 2 3 4 puerto) para esquivar extractores; ti-pot la reconstruye.",
+        },
+        {
+          term: "Key de AWS",
+          detail:
+            "Bots que, minutos después de leer el /.env falso, prueban la key de AWS en 16 regiones buscando cuentas para mandar spam por SES, y uno que intentó crear un usuario IAM para persistir. Todo denegado.",
+        },
       ],
     },
     {
@@ -181,7 +223,7 @@ export const TI_POT: CaseStudy = {
     },
     {
       id: "inteligencia",
-      title: "Inteligencia accionable",
+      title: "Qué exporta",
       intro: "La salida está pensada para el equipo y para el firewall.",
       items: [
         {
@@ -216,32 +258,6 @@ export const TI_POT: CaseStudy = {
         "Evaluar el clasificador con datos reales y publicar lo aprendido.",
         "Claves de ingesta por sensor o mTLS.",
         "Autenticación multiusuario, RBAC y log de auditoría.",
-      ],
-    },
-    {
-      id: "hallazgos",
-      title: "Hallazgos",
-      items: [
-        {
-          term: "Proxy SOCKS",
-          detail:
-            "Una campaña que atacó por Redis y por Docker a la vez para instalar un proxy SOCKS persistente (no un minero): usa la víctima como nodo de una red de proxies.",
-        },
-        {
-          term: "Escape al host",
-          detail:
-            'Escape al host vía Docker que coincide con la campaña de cryptojacking conocida públicamente como "Kiss-a-dog": monta el disco del host, escribe un cron, y esconde la descarga en base64 y con barras invertidas en el dominio. ti-pot decodifica ambos y extrae los indicadores.',
-        },
-        {
-          term: "Mirai",
-          detail:
-            "Variantes de Mirai que pasan la IP de su servidor de control como cuatro argumentos sueltos (./bot 1 2 3 4 puerto) para esquivar extractores; ti-pot la reconstruye.",
-        },
-        {
-          term: "Key de AWS",
-          detail:
-            "Bots que, minutos después de leer el /.env falso, prueban la key de AWS en 16 regiones buscando cuentas para mandar spam por SES, y uno que intentó crear un usuario IAM para persistir. Todo denegado.",
-        },
       ],
     },
   ],

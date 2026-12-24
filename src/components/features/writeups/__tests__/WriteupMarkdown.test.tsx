@@ -59,6 +59,19 @@ describe("WriteupMarkdown", () => {
     expect(screen.getByText("whoami")).toBeInTheDocument();
   });
 
+  it("keeps bare URLs as plain text so indicators are never clickable", () => {
+    render(
+      <WriteupMarkdown
+        markdown={"Contacta www.c2.example y http://c2.example/payload.exe desde el host"}
+        investigationHref={HREF}
+        onOpenImage={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByText("http://c2.example/payload.exe")).toBeInTheDocument();
+  });
+
   it("opens external links safely and drops untrusted image hosts", () => {
     render(
       <WriteupMarkdown
@@ -211,6 +224,27 @@ describe("WriteupMarkdown", () => {
     );
     const region = screen.getByRole("region", { name: "Tabla (desplazable horizontalmente)" });
     expect(region).toHaveAttribute("tabindex", "0");
+  });
+
+  it("marks only ATT&CK tables for the stacked mobile layout", () => {
+    render(
+      <WriteupMarkdown
+        markdown={[
+          "| Táctica | Técnica | ID | Descripción Observada |",
+          "| - | - | - | - |",
+          "| Execution | Mshta | T1218.005 | x |",
+          "",
+          "| a | b |",
+          "| - | - |",
+          "| 1 | 2 |",
+        ].join("\n")}
+        investigationHref={HREF}
+        onOpenImage={vi.fn()}
+      />,
+    );
+    const [attack, plain] = screen.getAllByRole("table");
+    expect(attack).toHaveClass("attack-table");
+    expect(plain).not.toHaveClass("attack-table");
   });
 
   it("renders h4 headings", () => {

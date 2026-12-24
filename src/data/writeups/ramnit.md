@@ -1,15 +1,18 @@
 ## 🧩 Escenario del Laboratorio
 
-**Contexto**: IDS alerta comportamiento sospechoso en workstation. Memory dump disponible para análisis forense.  
-**Objetivo**: Identificar proceso malicioso, extraer IOCs de red, hash del ejecutable y timestamp de compilación correlacionando con Threat Intelligence externa.  
-**Herramientas**: Volatility 3, VirusTotal.  
+**Contexto**: IDS alerta comportamiento sospechoso en workstation. Memory dump disponible para análisis forense.
+
+**Objetivo**: Identificar proceso malicioso, extraer IOCs de red, hash del ejecutable y timestamp de compilación correlacionando con Threat Intelligence externa.
+
+**Herramientas**: Volatility 3, VirusTotal.
+
 **Tácticas**: Execution | Defense Evasion | Command and Control.
 
 El escenario presenta un dump de memoria para realizar análisis forense y aplicar técnicas Volatility para detectar actividad maliciosa.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
-### Pregunta 1
+### 1. Proceso sospechoso
 
 **Q1.** What is the name of the process responsible for the suspicious activity?
 
@@ -27,7 +30,7 @@ Aquí podemos observar claramente una línea de comando sospechosa: **ChromeSetu
 
 > **R:** `ChromeSetup.exe`
 
-### Pregunta 2
+### 2. Ruta del ejecutable
 
 **Q2.** What is the exact path of the executable for the malicious process?
 
@@ -35,7 +38,7 @@ Path del proceso malicioso confirmado desde los flags de cmdline en Volatility.
 
 > **R:** `C:\Users\alex\Downloads\ChromeSetup.exe`
 
-### Pregunta 3
+### 3. IP contactada
 
 **Q3.** Identifying network connections is crucial for understanding the malware's communication strategy. What IP address did the malware attempt to connect to?
 
@@ -47,7 +50,7 @@ Path del proceso malicioso confirmado desde los flags de cmdline en Volatility.
 
 > **R:** `58.64.204.181`
 
-### Pregunta 4
+### 4. Ubicación de la IP
 
 **Q4.** To determine the specific geographical origin of the attack, Which city is associated with the IP address the malware communicated with?
 
@@ -57,7 +60,7 @@ Path del proceso malicioso confirmado desde los flags de cmdline en Volatility.
 
 > **R:** `Hong Kong`
 
-### Pregunta 5
+### 5. SHA1 del ejecutable
 
 **Q5.** Hashes serve as unique identifiers for files, assisting in the detection of similar threats across different machines. What is the SHA1 hash of the malware executable?
 
@@ -73,7 +76,7 @@ Tras el dumpeo exitoso del ejecutable, calculamos el hash SHA1:
 
 > **R:** `280c9d36039f9432433893dee6126d72b9112ad2`
 
-### Pregunta 6
+### 6. Fecha de compilación
 
 **Q6.** Examining the malware's development timeline can provide insights into its deployment. What is the compilation timestamp for the malware?
 
@@ -83,7 +86,7 @@ Tras el dumpeo exitoso del ejecutable, calculamos el hash SHA1:
 
 > **R:** `2019-12-01 08:36`
 
-### Pregunta 7
+### 7. Dominio asociado
 
 **Q7.** Identifying the domains associated with this malware is crucial for blocking future malicious communications and detecting any ongoing interactions with those domains within our network. Can you provide the domain connected to the malware?
 
@@ -93,60 +96,14 @@ Tras el dumpeo exitoso del ejecutable, calculamos el hash SHA1:
 
 > **R:** `dnsnb8.net`
 
-## 🔬 Resumen del Proceso de Análisis
-
-### 1. Process Enumeration y Behavioral Analysis
-
-```
-python3 vol.py -f dump.mem Windows.pslist   → Process baseline
-python3 vol.py -f dump.mem Windows.cmdline  → ChromeSetup.exe (PID 4628) persistente
-Razón: Installers legítimos auto-cierran post-instalación
-```
-
-### 2. Network IOC Extraction
-
-```
-python3 vol.py -f dump.mem Windows.netscan | grep 4628
-→ C2 IP: 58.64.204.181 (Hong Kong)
-Geolocalizáción confirmada via GeoDataTool
-```
-
-### 3. Malware Sample Recovery
-
-```
-python3 vol.py -f dump.mem Windows.dumpfiles --pid 4628
-→ ChromeSetup.exe.img extraído exitosamente
-SHA1: 280c9d36039f9432433893dee6126d72b9112ad2
-```
-
-### 4. Threat Intelligence Enrichment
-
-```
-VirusTotal Analysis:
-├── Compilation: 2019-12-01 08:36
-├── C2 Domain: dnsnb8.net (Relations → Contacted Domains)
-└── Family: Ramnit (comportamiento + IOCs)
-```
-
 ## 🔬 Herramientas Utilizadas
 
 **Memoria Forense**
-```
-├── Volatility 3 → pslist, cmdline, netscan, dumpfiles
-└── sha1sum → Hash calculation
-```
+
+- **Volatility 3**: pslist, cmdline, netscan, dumpfiles
+- **sha1sum**: Hash calculation
 
 **Threat Intelligence**
-```
-├── VirusTotal → Sample analysis, timestamps, domains
-└── WhatIsMyIPAddress → IP geolocation
-```
 
-## 📊 Lecciones Aprendidas
-
-1. **Process Hunting**: `Windows.cmdline` > `pslist` para detectar persistence anómalo.
-2. **PID Correlation**: Siempre filtrar netscan por PID sospechoso (`grep -i "PID"`).
-3. **Memory Forensics Workflow**: Dump → Hash → VT Enrichment = IOCs accionables.
-
-> **Santiago Daniel Sandili** – SOC Analyst Jr. | Blue Team · DFIR  
-> *CyberDefenders Blue Team Lab: Ramnit (Endpoint Forensics Category)*
+- **VirusTotal**: Sample analysis, timestamps, domains
+- **WhatIsMyIPAddress**: IP geolocation

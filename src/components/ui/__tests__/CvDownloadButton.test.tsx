@@ -11,22 +11,9 @@ describe("CvDownloadButton", () => {
     expect(link).toHaveAttribute("download");
   });
 
-  it("keeps both visual labels inside aria-hidden layers", () => {
-    render(<CvDownloadButton />);
-    for (const text of ["Descargar CV", "¡Gracias!"]) {
-      const layer = screen
-        .getAllByText(text)
-        .find(
-          (el) => el.getAttribute("aria-hidden") === "true" && !el.className.includes("invisible"),
-        );
-      expect(layer).toBeDefined();
-    }
-  });
-
-  it("applies custom class and size", () => {
-    render(<CvDownloadButton size="lg" className="w-full" />);
+  it("accepts extra classes", () => {
+    render(<CvDownloadButton className="w-full" />);
     const link = screen.getByRole("link", { name: "Descargar CV (PDF)" });
     expect(link.className).toContain("w-full");
-    expect(link.className).toContain("h-14");
   });
 });

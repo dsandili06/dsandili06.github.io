@@ -1,185 +1,81 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+/// <reference types="node" />
+import { existsSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Investigaciones } from "@/components/sections/Investigaciones";
-import { INVESTIGATIONS, FEATURED_INVESTIGATIONS } from "@/data/investigations";
+import { FEATURED_INVESTIGATIONS, INVESTIGATIONS } from "@/data/investigations";
+import { ARTIFAKT_LABS_URL } from "@/data/projects";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
   const { createRouterMock } = await import("@/test/routerMock");
   return createRouterMock(() => importOriginal<typeof import("@tanstack/react-router")>());
 });
 
-const expandLog = () =>
-  fireEvent.click(screen.getByRole("button", { name: `Ver los ${INVESTIGATIONS.length} casos` }));
-
-const slugByTitle = (title: string) => INVESTIGATIONS.find((i) => i.title.includes(title))?.slug;
-
-/**
- * Smoke tests for the Full case log view toggle: switching between the
- * autoplay carousel and the table must mount/unmount embla cleanly
- * (autoplay plugin stops on unmount — regression guard).
- */
 describe("Investigaciones", () => {
-  it("renders the section header with number 04 and case log kicker", () => {
+  it("links every featured case to its writeup, with its summary visible", () => {
     render(<Investigaciones />);
-    expect(screen.getByText(/SECTION_04 \/\/ CASE_LOG/i)).toBeInTheDocument();
+    for (const { title, slug, summary } of FEATURED_INVESTIGATIONS) {
+      expect(screen.getByRole("link", { name: title })).toHaveAttribute(
+        "href",
+        `/writeups/${slug}`,
+      );
+      expect(screen.getByText(summary)).toBeInTheDocument();
+    }
   });
 
-  it("renders featured cases and the view toggle", () => {
+  it("offers a single way to the full index, with the real count", () => {
     render(<Investigaciones />);
-    expandLog();
-
-    expect(screen.getByText("FEATURED_CASES")).toBeInTheDocument();
-    expect(screen.getByText("FULL_CASE_LOG")).toBeInTheDocument();
-    // The toggle buttons use LayoutGrid icon for "Carrusel" and Table icon for "Tabla"
-    const carouselBtns = screen.getAllByRole("button", { name: /carrusel/i });
-    expect(carouselBtns.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("button", { name: /tabla/i })).toBeInTheDocument();
+    const links = screen
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href") === "/writeups");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent(`Ver los ${INVESTIGATIONS.length} writeups`);
   });
 
-  it("keeps the full case log collapsed until the disclosure is opened", () => {
+  it("links the public repository of the writeups", () => {
     render(<Investigaciones />);
-
-    const toggle = screen.getByRole("button", { name: `Ver los ${INVESTIGATIONS.length} casos` });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveAttribute("aria-controls", "investigaciones-case-log");
-    expect(screen.queryByText("FULL_CASE_LOG")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /tabla/i })).not.toBeInTheDocument();
-
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAccessibleName("Ocultar casos");
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("FULL_CASE_LOG")).toBeInTheDocument();
-
-    fireEvent.click(toggle);
-    expect(screen.queryByText("FULL_CASE_LOG")).not.toBeInTheDocument();
+    const link = screen.getByRole("link", { name: /Repositorio Artifakt Labs/ });
+    expect(link).toHaveAttribute("href", ARTIFAKT_LABS_URL);
+    expect(link).toHaveAttribute("rel", "noreferrer");
   });
 
-  it("renders a captioned conceptual illustration for the lead investigation", () => {
+  it("describes the lead screenshot", () => {
     render(<Investigaciones />);
+    expect(screen.getByAltText(FEATURED_INVESTIGATIONS[0].visual!.alt)).toBeInTheDocument();
+  });
 
-    const illustration = screen.getByRole("img", {
-      name: /ilustración conceptual.*extensión falsa/i,
+  describe("captures next to the mouse", () => {
+    const rows = FEATURED_INVESTIGATIONS.slice(1);
+    const card = () => document.querySelector(".cursor-card");
+    const shown = () =>
+      card()?.hasAttribute("data-visible")
+        ? card()!.querySelector("[data-current]")?.getAttribute("src")
+        : null;
+    const row = (title: string) => screen.getByRole("link", { name: title }).closest("li")!;
+
+    it.each(rows.map((item) => [item.title, item.preview!]))(
+      "shows the one of %s while the mouse is over its row",
+      (title, preview) => {
+        render(<Investigaciones />);
+        expect(existsSync(`public${preview}`)).toBe(true);
+        fireEvent.pointerMove(row(title), { pointerType: "mouse", clientX: 10, clientY: 10 });
+        expect(shown()).toBe(preview);
+        fireEvent.pointerLeave(row(title).parentElement!, { pointerType: "mouse" });
+        expect(shown()).toBeNull();
+      },
+    );
+
+    it("closes with Escape", () => {
+      render(<Investigaciones />);
+      fireEvent.pointerMove(row(rows[0].title), { pointerType: "mouse" });
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(shown()).toBeNull();
     });
-    expect(illustration).toHaveAttribute("src", "/investigations/fakegpt-concept.svg");
-    expect(screen.getByText(/Ilustración conceptual.*Image Beacon/i)).toBeInTheDocument();
-    expect(screen.getByText("CONCEPTUAL")).toBeInTheDocument();
-    expect(screen.getAllByRole("img")).toHaveLength(1);
-  });
 
-  it("toggles between carousel and table views without errors", () => {
-    render(<Investigaciones />);
-    expandLog();
-
-    // Carousel is the default view (desktop jsdom mock)
-    const tableBtn = screen.getByRole("button", { name: /tabla/i });
-    const carouselBtns = screen.getAllByRole("button", { name: /carrusel/i });
-    // The first carousel button is the view toggle (has aria-pressed)
-    const carouselToggle = carouselBtns.find((b) => b.hasAttribute("aria-pressed"));
-    expect(carouselToggle).toBeTruthy();
-    expect(carouselToggle).toHaveAttribute("aria-pressed", "true");
-
-    // Switch to table — embla (with autoplay) unmounts cleanly
-    fireEvent.click(tableBtn);
-    expect(tableBtn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.queryByText(/Próximo writeup/i)).not.toBeInTheDocument();
-
-    // Switch back — carousel remounts, autoplay restarts
-    fireEvent.click(carouselToggle!);
-    expect(carouselToggle).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("displays the carousel counter matching the exact number of investigations", () => {
-    render(<Investigaciones />);
-    expandLog();
-
-    const total = String(INVESTIGATIONS.length).padStart(2, "0");
-    const offByOne = String(INVESTIGATIONS.length + 1).padStart(2, "0");
-    const counter = screen.getByText(
-      (_, el) => el?.tagName === "SPAN" && el.textContent === `CASO 01 / ${total}`,
-    );
-    expect(counter).toBeInTheDocument();
-    expect(counter.textContent).not.toContain(`/ ${offByOne}`);
-  });
-
-  it("table lab rows show click affordance (cursor + hover styles)", () => {
-    render(<Investigaciones />);
-    expandLog();
-
-    fireEvent.click(screen.getByRole("button", { name: /tabla/i }));
-    const allLinks = screen.getAllByRole("link");
-    const labRows = allLinks.filter(
-      (b) => b.className.includes("cursor-pointer") && b.className.includes("grid"),
-    );
-    expect(labRows.length).toBeGreaterThanOrEqual(15);
-    for (const row of labRows) {
-      expect(row.className).toContain("group");
-    }
-  });
-
-  it("shows lab title, category and a bullet summary in table view without case numbers", () => {
-    render(<Investigaciones />);
-    expandLog();
-    fireEvent.click(screen.getByRole("button", { name: /tabla/i }));
-
-    expect(screen.getByText("SOBRE EL LAB")).toBeInTheDocument();
-    const labRows = screen
-      .getAllByRole("link")
-      .filter((link) => link.textContent?.includes("Análisis de malware en extensión"));
-
-    expect(labRows.length).toBeGreaterThan(0);
-    for (const row of labRows) {
-      expect(row.textContent).toContain("FakeGPT");
-      expect(row.textContent).toContain("Malware Analysis");
-      expect(row.textContent).not.toContain("LAB_001");
-    }
-  });
-
-  it("featured cases show cursor affordance and can be clicked", () => {
-    render(<Investigaciones />);
-
-    const spotlightButtons = screen
-      .getAllByRole("link")
-      .filter((b) => b.textContent?.includes("SPOTLIGHT_0"));
-
-    expect(spotlightButtons).toHaveLength(FEATURED_INVESTIGATIONS.length);
-    for (const btn of spotlightButtons) {
-      expect(btn.className).toContain("cursor-pointer");
-    }
-  });
-
-  it("renders forensic watermark elements in featured cases", () => {
-    render(<Investigaciones />);
-
-    expect(screen.getAllByText("LAB_001").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("LAB_012").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("LAB_003").length).toBeGreaterThanOrEqual(1);
-  });
-
-  it("links the lead featured card to its writeup page", () => {
-    render(<Investigaciones />);
-
-    const featuredCard = screen.getByRole("link", { name: "Abrir investigación: FakeGPT" });
-    expect(featuredCard.className).toContain("absolute inset-0");
-    expect(featuredCard).toHaveAttribute("href", `/writeups/${slugByTitle("FakeGPT")}`);
-  });
-
-  it("links a secondary featured case to its writeup page", () => {
-    render(<Investigaciones />);
-
-    const secondaryCard = screen.getByRole("link", { name: "Abrir caso: Brave" });
-    expect(secondaryCard.className).toContain("absolute inset-0");
-    expect(secondaryCard).toHaveAttribute("href", `/writeups/${slugByTitle("Brave")}`);
-  });
-
-  it("links every case in the expanded log and offers the full writeups index", () => {
-    render(<Investigaciones />);
-    expect(screen.getByRole("link", { name: "Ver todos los writeups" })).toHaveAttribute(
-      "href",
-      "/writeups",
-    );
-
-    expandLog();
-    const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
-    for (const i of INVESTIGATIONS) expect(hrefs).toContain(`/writeups/${i.slug}`);
+    it("does nothing on touch", () => {
+      render(<Investigaciones />);
+      fireEvent.pointerMove(row(rows[0].title), { pointerType: "touch" });
+      expect(card()).toBeNull();
+    });
   });
 });
