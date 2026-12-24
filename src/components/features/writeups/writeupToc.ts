@@ -5,9 +5,6 @@ export type TocEntry = { depth: number; text: string; id: string };
 /** Avoid collisions with application IDs and named DOM properties. */
 export const WRITEUP_HEADING_ID_PREFIX = "writeup-content-";
 
-/** Minimum number of headings before the writeup index becomes visible. */
-export const TOC_VISIBLE_THRESHOLD = 4;
-
 const LEADING_EMOJI_RE =
   /^(?:\p{Extended_Pictographic}[️‍\p{Emoji_Modifier}\p{Extended_Pictographic}]*)+\s*/u;
 

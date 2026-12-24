@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
+import { EXAM_REVIEWS, examReviewMeta } from "../src/data/examReviews";
 import { INVESTIGATIONS } from "../src/data/investigations";
 import { SITE } from "../src/data/site";
 import { TI_POT_META } from "../src/data/projectMeta";
@@ -135,6 +136,10 @@ export function listPrerenderPages(): { file: string; meta: RouteMeta }[] {
       meta: toRouteMeta(writeupMeta(investigation)),
     })),
     { file: "proyectos/ti-pot/index.html", meta: toRouteMeta(TI_POT_META) },
+    ...EXAM_REVIEWS.flatMap(({ slug }) => {
+      const meta = examReviewMeta(slug);
+      return meta ? [{ file: `certificaciones/${slug}/index.html`, meta: toRouteMeta(meta) }] : [];
+    }),
   ];
 }
 

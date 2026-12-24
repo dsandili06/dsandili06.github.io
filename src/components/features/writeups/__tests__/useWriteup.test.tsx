@@ -17,6 +17,7 @@ const INVESTIGATION: Investigation = {
   platform: "CyberDefenders",
   summary: "Resumen",
   categories: ["Malware Analysis"],
+  proof: { before: "a", right: "b", after: "." },
   href: "https://github.com/dsandili06/Artifakt-Labs/blob/main/Writeups/CyberDefenders/FakeGPT.md",
 };
 

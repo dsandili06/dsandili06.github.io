@@ -15,6 +15,7 @@ En el laboratorio nos entregan un PCAP para análisis de compromiso web server.
 ### 1. IP del atacante
 
 **Q1.** By knowing the attacker's IP, we can analyze all logs and actions related to that IP. Can you provide the attacker's IP?
+
 Siguiendo el nombre "Web Investigation" filtramos HTTP conversations. Observamos volumen masivo de GET requests desde **111.224.250.131**.
 
 <img width="1355" height="608" alt="Conversaciones HTTP en Wireshark con un volumen masivo de GET requests desde una única IP" src="https://github.com/user-attachments/assets/dbe31eed-9a78-4ae2-a788-40298f3654fc" />
@@ -24,6 +25,7 @@ Siguiendo el nombre "Web Investigation" filtramos HTTP conversations. Observamos
 ### 2. Ciudad de origen
 
 **Q2.** If the geographical origin of an IP address is known to be from a region that has no business traffic, this can be an indicator of a targeted attack. Can you determine the origin city of the attacker?
+
 Usando WhatIsMyIPAddress con la IP maliciosa identificamos origen geográfico.  
 
 <img width="1358" height="570" alt="Resultado de geolocalización de la IP maliciosa en WhatIsMyIPAddress" src="https://github.com/user-attachments/assets/bfc43e89-8e5d-4ffb-beb3-318f481611bf" />
@@ -79,6 +81,7 @@ Haciendo un follow HTTP stream del segundo paquete que encontramos, podemos ver 
 ### 7. Directorio descubierto
 
 **Q7.** The website directories hidden from the public could serve as unauthorized access. Can you provide the name of the directory discovered by the attacker?
+
 Si nos vamos al apartado de "Statistics" - "HTTP" - "Requests" podemos encontrar una cantidad exorbitante de requests solicitadas por el atacante. Claramente un intento de enumeración de directorios web, y viendo el User-Agent se trata de la conocida herramienta "GoBuster".
 Teniendo en cuenta la respuesta de la pregunta anterior podemos aplicar un "http.request.method==POST" y podemos ver el atacante interactuando con el directorio "/admin/".
 

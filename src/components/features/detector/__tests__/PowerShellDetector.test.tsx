@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { detectPowerShell } from "@/components/features/detector/detectPowerShell";
 import { PowerShellDetector } from "@/components/features/detector/PowerShellDetector";
 import { POWERSHELL_EXAMPLES, POWERSHELL_RULES } from "@/data/powershellRules";
@@ -27,58 +27,124 @@ describe("detectPowerShell", () => {
   });
 
   it("handles an empty command", () => {
-    expect(detectPowerShell("")).toEqual({ hits: [], max: null, segments: [] });
+    expect(detectPowerShell("")).toEqual({
+      hits: [],
+      max: null,
+      matches: [],
+      segments: [],
+    });
   });
 });
 
 describe("PowerShellDetector", () => {
-  const field = () => screen.getByRole("textbox", { name: /comando de PowerShell/ });
+  const field = () => screen.getByRole("textbox", { name: "Comando de PowerShell" });
+  const type = (value: string) => fireEvent.change(field(), { target: { value } });
+  /** The layer with the glosses. The other one has the plain command. */
+  const glossed = (container: HTMLElement) => container.querySelector(".glossed")!;
 
-  it("analyzes what the visitor types", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("translates and analyzes what the visitor types", () => {
     const { container } = render(<PowerShellDetector />);
     expect(screen.getByText("HIGH")).toBeInTheDocument();
+    expect(screen.getByText(/^Abre PowerShell sin mostrar la ventana/)).toHaveTextContent(
+      'y corre algo escondido. Lo escondido dice: Write-Output "hola"',
+    );
 
-    fireEvent.change(field(), { target: { value: "Get-Date" } });
+    type("Get-Date");
     expect(screen.getByText("Limpio")).toBeInTheDocument();
-    expect(container.querySelectorAll("[data-lit]")).toHaveLength(0);
+    expect(screen.getByText("Ninguna de las 12 reglas saltó")).toBeInTheDocument();
+    expect(screen.getByText("Da la fecha y la hora.")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Reglas que saltaron" })).toBeNull();
 
-    fireEvent.change(field(), { target: { value: "reg add\nHKCU" } });
+    type("reg add\nHKCU");
     expect(field()).toHaveValue("reg add HKCU");
     expect(screen.getByText("MEDIUM")).toBeInTheDocument();
-    expect(screen.getByText(/Saltó 1 regla de 12/)).toHaveTextContent(
-      "Saltó 1 regla de 12: Registry Modification.",
+    expect(screen.getByText("Saltó 1 regla de 12")).toBeInTheDocument();
+    expect(glossed(container).querySelector(".gloss-text")).toHaveTextContent(
+      "escribe en el registro de Windows1",
     );
+    const fired = within(screen.getByRole("list", { name: "Reglas que saltaron" }));
+    expect(fired.getByRole("listitem")).toHaveTextContent(/^1 Registry Modification/);
   });
 
-  it("loads the examples and lists every rule with its expression", () => {
-    render(<PowerShellDetector />);
+  it("shows the plain command while the visitor writes, and the glosses after Enter", () => {
+    const { container } = render(<PowerShellDetector />);
+    expect(glossed(container)).not.toHaveClass("invisible");
+
+    fireEvent.focus(field());
+    expect(glossed(container)).toHaveClass("invisible");
+    type("whoami");
+    expect(glossed(container)).toHaveClass("invisible");
+
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(glossed(container)).not.toHaveClass("invisible");
+    expect(field()).toHaveValue("whoami");
+
+    fireEvent.keyDown(field(), { key: "a" });
+    expect(glossed(container)).toHaveClass("invisible");
+    fireEvent.blur(field());
+    expect(glossed(container)).not.toHaveClass("invisible");
+  });
+
+  it("types the example that the visitor picks", () => {
+    vi.useFakeTimers();
+    const { container } = render(<PowerShellDetector />);
     fireEvent.click(screen.getByRole("button", { name: "Descarga" }));
     expect(field()).toHaveValue(DOWNLOAD);
-    const rules = within(screen.getByRole("list", { name: "Reglas del detector" }));
-    expect(rules.getAllByRole("listitem")).toHaveLength(POWERSHELL_RULES.length);
-  });
-
-  it("keeps the rules that did not fire behind a button on narrow screens", () => {
-    render(<PowerShellDetector />);
-    fireEvent.change(field(), { target: { value: "reg add HKCU" } });
-    const rules = screen.getByRole("list", { name: "Reglas del detector" });
-    const hidden = () => rules.querySelectorAll("li.max-sm\\:hidden").length;
-    expect(hidden()).toBe(POWERSHELL_RULES.length - 1);
-
-    const toggle = screen.getByRole("button", { name: "Ver las 12 reglas" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveAttribute("aria-controls", rules.id);
-    fireEvent.click(toggle);
-    expect(hidden()).toBe(0);
-    expect(screen.getByRole("button", { name: "Ver solo las que saltaron" })).toHaveAttribute(
-      "aria-expanded",
+    expect(screen.getByRole("button", { name: "Descarga" })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
+    expect(glossed(container)).toHaveClass("invisible");
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(glossed(container)).not.toHaveClass("invisible");
+  });
+
+  it("does not type the example with reduced motion", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
+    const { container } = render(<PowerShellDetector />);
+    fireEvent.click(screen.getByRole("button", { name: "Descarga" }));
+    expect(glossed(container)).not.toHaveClass("invisible");
+  });
+
+  it("empties the field to write another command, and keeps the one in progress", () => {
+    render(<PowerShellDetector />);
+    const own = screen.getByRole("button", { name: "Escribí el tuyo" });
+    fireEvent.click(own);
+    expect(field()).toHaveValue("");
+    expect(field()).toHaveFocus();
+    expect(screen.getByText("Escribí un comando y acá aparece qué hace.")).toBeInTheDocument();
+    expect(screen.queryByText("Limpio")).toBeNull();
+
+    type("foo bar");
+    expect(screen.getByText("No tengo traducción para este comando.")).toBeInTheDocument();
+    fireEvent.click(own);
+    expect(field()).toHaveValue("foo bar");
+  });
+
+  it("keeps the rules that did not fire behind a button", () => {
+    render(<PowerShellDetector />);
+    type("reg add HKCU");
+    const toggle = screen.getByRole("button", { name: "Ver las reglas que no saltaron" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("list", { name: "Reglas que no saltaron" })).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const quiet = screen.getByRole("list", { name: "Reglas que no saltaron" });
+    expect(toggle).toHaveAttribute("aria-controls", quiet.id);
+    expect(within(quiet).getAllByRole("listitem")).toHaveLength(POWERSHELL_RULES.length - 1);
   });
 
   it("shows markup as text", () => {
     const { container } = render(<PowerShellDetector />);
-    fireEvent.change(field(), { target: { value: "<img src=x onerror=alert(1)>" } });
+    type("<img src=x onerror=alert(1)>");
     expect(container.querySelector("img")).toBeNull();
   });
 });

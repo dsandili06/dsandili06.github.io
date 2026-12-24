@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  parseToc,
-  TOC_VISIBLE_THRESHOLD,
-  WRITEUP_HEADING_ID_PREFIX,
-} from "@/components/features/writeups/writeupToc";
+import { parseToc, WRITEUP_HEADING_ID_PREFIX } from "@/components/features/writeups/writeupToc";
 
 describe("parseToc", () => {
   it("strips leading emoji from text but keeps the original slug", () => {
@@ -46,9 +42,5 @@ describe("parseToc", () => {
       `${WRITEUP_HEADING_ID_PREFIX}análisis-1`,
       `${WRITEUP_HEADING_ID_PREFIX}análisis-2`,
     ]);
-  });
-
-  it("exposes the visibility threshold used by the index", () => {
-    expect(TOC_VISIBLE_THRESHOLD).toBe(4);
   });
 });

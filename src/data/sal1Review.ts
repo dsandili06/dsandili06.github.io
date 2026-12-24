@@ -1,35 +1,28 @@
-import type { ReviewSection } from "@/types";
+import type { ExamReview } from "@/types";
 
-export interface Sal1ReviewData {
-  title: string;
-  certCode: string;
-  org: string;
-  officialDate: string;
-  score: number;
-  maxScore: number;
-  requiredScore: number;
-  result: "Pass";
-  attempt: number;
-  duration: string;
-  evidenceImage: string;
-  certImage: string;
-  executiveSummary: ReviewSection[];
-}
-
-export const SAL1_REVIEW: Sal1ReviewData = {
-  title: "Security Analyst Level 1 (SAL1)",
-  certCode: "SAL1",
-  org: "TryHackMe",
-  officialDate: "19/03/2026",
+export const SAL1_REVIEW: ExamReview = {
+  slug: "sal1",
   score: 948,
+  minScore: 0,
+  passScore: 750,
   maxScore: 1000,
-  requiredScore: 750,
-  result: "Pass",
-  attempt: 1,
   duration: "4h 7m 55s",
-  evidenceImage: "/Puntaje.png",
-  certImage: "/certs/THM-SAL1-Certificate.webp",
-  executiveSummary: [
+  timeLimit: "24 horas",
+  certificate: {
+    src: "/certs/THM-SAL1-Certificate.webp",
+    alt: "Certificado SAL1 de Santiago Daniel Sandili",
+    caption: "Certificado de TryHackMe.",
+    width: 3425,
+    height: 2204,
+  },
+  evidence: {
+    src: "/Puntaje.png",
+    alt: "Resultado de SAL1 en el portal de TryHackMe: 948 puntos sobre 1000, aprobado en 4h 7m 55s",
+    caption: "Resultado en el portal de TryHackMe.",
+    width: 578,
+    height: 558,
+  },
+  sections: [
     {
       heading: "Formato",
       paragraphs: [

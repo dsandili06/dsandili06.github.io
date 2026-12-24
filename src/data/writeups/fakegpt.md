@@ -40,8 +40,8 @@ Antes de iniciar con las preguntas del laboratorio, realizamos un análisis del 
 | Permiso | Capacidad | Nivel de Riesgo |
 |---------|-----------|-----------------|
 | tabs | Ver URLs y títulos de todas las pestañas abiertas | 🟡 Medio |
-| http://*/* | Acceso completo a toda web HTTP | 🔴 Crítico |
-| https://*/* | Acceso completo a toda web HTTPS | 🔴 Crítico |
+| `http://*/*` | Acceso completo a toda web HTTP | 🔴 Crítico |
+| `https://*/*` | Acceso completo a toda web HTTPS | 🔴 Crítico |
 | storage | Persistir datos localmente en el navegador | 🟡 Medio |
 | webRequest | Interceptar y monitorear todas las peticiones de red | 🔴 Crítico |
 | webRequestBlocking | Modificar o bloquear peticiones en tiempo real | 🔴 Crítico |

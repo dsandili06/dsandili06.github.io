@@ -146,6 +146,14 @@ export function CommandPalette() {
     [navigate],
   );
 
+  const handleSelectReview = useCallback(
+    (slug: string) => {
+      setIsOpen(false);
+      void navigate({ to: "/certificaciones/$slug", params: { slug } });
+    },
+    [navigate],
+  );
+
   const handleSelectCert = useCallback(
     (certHref: string) => {
       setIsOpen(false);
@@ -409,7 +417,9 @@ export function CommandPalette() {
                         key={cert.code}
                         value={`${cert.code} ${cert.title} ${cert.org} ${cert.status}`}
                         onSelect={() => {
-                          if (cert.href) {
+                          if (cert.review) {
+                            handleSelectReview(cert.review);
+                          } else if (cert.href) {
                             handleSelectCert(cert.href);
                           } else {
                             goToSection("formacion");

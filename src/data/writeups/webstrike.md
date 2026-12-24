@@ -15,6 +15,7 @@ En el laboratorio nos entregan un PCAP para análisis de compromiso de servidor 
 ### 1. Ciudad de origen
 
 **Q1.** Understanding the geographical origin of an attack helps in assessing its severity and urgency. Can you identify the city from which the attack originated?
+
 Observando el tráfico HTTP en Wireshark, identificamos la IP atacante como **117.11.88.124**. Realizando una consulta de geolocalización con la herramienta IP Geolocation Lookup, confirmamos el origen geográfico del atacante.
 
 <img width="1274" height="467" alt="Resultado de geolocalización de la IP atacante 117.11.88.124" src="https://github.com/user-attachments/assets/99b3da02-8266-4d79-831c-f7594a3254f1" />
@@ -24,6 +25,7 @@ Observando el tráfico HTTP en Wireshark, identificamos la IP atacante como **11
 ### 2. User-Agent del atacante
 
 **Q2.** Knowing the attacker's user-agent assists in creating accurate filtering rules. What's the attacker's user-agent?
+
 Analizando las peticiones HTTP generadas desde la IP atacante hacia el servidor shoporoma.com, podemos leer directamente el campo User-Agent en los headers de cada request.
 
 <img width="1919" height="707" alt="Peticiones HTTP del atacante con el campo User-Agent visible" src="https://github.com/user-attachments/assets/5ecd67c4-128e-445b-8b2d-f275414897f5" />
@@ -33,6 +35,7 @@ Analizando las peticiones HTTP generadas desde la IP atacante hacia el servidor 
 ### 3. Archivo malicioso subido
 
 **Q3.** We need to identify if there were multiple attempts to exploit the file upload vulnerability. What is the name of the malicious file used in the first upload attempt?
+
 Filtrando por peticiones POST al endpoint `/reviews/upload.php` y revisando los uploads en orden cronológico, encontramos que en el primer intento el atacante subió un archivo bajo el nombre `image.php`. El servidor respondió con **"Invalid file format"**, indicando que fue rechazado por no cumplir con la validación de extensión esperada.
 
 <img width="1919" height="697" alt="Primer upload de image.php rechazado con Invalid file format" src="https://github.com/user-attachments/assets/cfdd25ea-6696-4f0b-b343-9d6b0aaa7cad" />
@@ -46,6 +49,7 @@ Posterior a esto, podemos corroborar que el atacante aplicó una ofuscación del
 ### 4. Directorio de subidas
 
 **Q4.** Knowing the directory where files are uploaded is important for locating malicious files and understanding the server's file structure. What is the path of the directory used by the attacker to store the uploaded files?
+
 Después de los intentos de upload, el atacante realizó un GET request al path `/reviews/uploads` que recibió una redirección `301 Moved Permanently` hacia `/reviews/uploads/`. La segunda solicitud devolvió `200 OK`, confirmando la existencia y accesibilidad pública del directorio de uploads.
 
 <img width="1919" height="687" alt="GET a /reviews/uploads con redirección 301 y respuesta 200 OK" src="https://github.com/user-attachments/assets/38647344-e3d4-4122-991e-0faf5d2c0db8" />
@@ -55,6 +59,7 @@ Después de los intentos de upload, el atacante realizó un GET request al path 
 ### 5. Puerto de la reverse shell
 
 **Q5.** Identifying the port utilized by the web shell helps improve firewall configurations for blocking unauthorized outbound traffic. What port was used by the malicious web shell?
+
 Una vez confirmado el upload exitoso, analizamos el contenido del webshell embebido en el archivo. El payload PHP ejecuta un reverse shell utilizando Netcat, conectándose de vuelta al servidor del atacante (117.11.88.124) en el puerto **8080**.
 
 <img width="947" height="596" alt="Contenido del webshell PHP con el reverse shell de Netcat" src="https://github.com/user-attachments/assets/981fc5fc-df23-4700-a18d-212ddb5ce93a" />
@@ -64,6 +69,7 @@ Una vez confirmado el upload exitoso, analizamos el contenido del webshell embeb
 ### 6. Archivo exfiltrado
 
 **Q6.** Understanding the value of compromised data assists in prioritizing incident response actions. What file was the attacker trying to exfiltrate?
+
 Siguiendo el tráfico posterior al establecimiento de la reverse shell, observamos que el atacante ejecutó un comando `curl` realizando un POST request con la ruta `/etc/passwd` hacia su servidor de comando y control. Sin `@` delante, `curl -d` envía ese texto y no el archivo: el contenido salió por la propia reverse shell, como se ve en la captura. Este archivo contiene información de todos los usuarios del sistema comprometido.
 
 <img width="1589" height="763" alt="Tráfico de exfiltración con curl enviando /etc/passwd al servidor del atacante" src="https://github.com/user-attachments/assets/fcf6f3e5-5f0e-4c11-abde-e95acb8d5630" />

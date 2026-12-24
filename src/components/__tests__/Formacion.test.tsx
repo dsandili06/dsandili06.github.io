@@ -1,10 +1,15 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Formacion } from "@/components/sections/Formacion";
 import { STACK_GROUPS } from "@/data/stack";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { COURSES } from "@/data/courses";
 import { captureModalRequests } from "@/test/modalRequests";
+
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+  const { createRouterMock } = await import("@/test/routerMock");
+  return createRouterMock(() => importOriginal<typeof import("@tanstack/react-router")>());
+});
 
 describe("Formacion", () => {
   let capture: ReturnType<typeof captureModalRequests>;
@@ -21,13 +26,22 @@ describe("Formacion", () => {
     }
   });
 
-  it.each([
-    ["Ver certificado y reseña de CompTIA Security+", "sy0-701"],
-    ["Ver certificado de Google Cybersecurity", "google"],
-  ])("opens the certificate from %s", (name, id) => {
+  it("opens the certificate of a certification without a review", () => {
     render(<Formacion />);
-    fireEvent.click(screen.getByRole("button", { name }));
-    expect(capture.requests).toEqual([{ type: "cert", id }]);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Ver certificado de Google Cybersecurity" }),
+    );
+    expect(capture.requests).toEqual([{ type: "cert", id: "google" }]);
+  });
+
+  it.each([
+    ["CompTIA Security+", "security-plus"],
+    ["SAL1 (Security Analyst L1)", "sal1"],
+  ])("links %s to the page of its review", (title, slug) => {
+    render(<Formacion />);
+    expect(
+      screen.getByRole("link", { name: `Ver certificado y reseña de ${title}` }),
+    ).toHaveAttribute("href", `/certificaciones/${slug}`);
   });
 
   it("marks the certification in progress and offers no certificate for it", () => {

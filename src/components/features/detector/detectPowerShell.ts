@@ -5,6 +5,8 @@ export type Segment = { text: string; severity: Severity | null };
 export type Detection = {
   hits: PowerShellRule[];
   max: Severity | null;
+  /** Where each rule fired. */
+  matches: { rule: PowerShellRule; start: number; end: number }[];
   /** The command split where the severity of the match changes. Joined, it is the input. */
   segments: Segment[];
 };
@@ -15,10 +17,11 @@ const LEVELS: (Severity | null)[] = [null, "LOW", "MEDIUM", "HIGH"];
 export function detectPowerShell(command: string): Detection {
   const levels = new Array<number>(command.length).fill(0);
   let max = 0;
-  const hits = POWERSHELL_RULES.filter(({ pattern, severity }) => {
-    const level = LEVELS.indexOf(severity);
-    const matches = [...command.matchAll(new RegExp(pattern, "gi"))];
-    for (const match of matches) {
+  const matches: Detection["matches"] = [];
+  const hits = POWERSHELL_RULES.filter((rule) => {
+    const level = LEVELS.indexOf(rule.severity);
+    const found = [...command.matchAll(new RegExp(rule.pattern, "gi"))];
+    for (const match of found) {
       max = Math.max(max, level);
       let end = match.index + match[0].length;
       // Some rules match only the start of a word: mark the whole word.
@@ -26,8 +29,9 @@ export function detectPowerShell(command: string): Detection {
       for (let i = match.index; i < end; i++) {
         levels[i] = Math.max(levels[i], level);
       }
+      matches.push({ rule, start: match.index, end });
     }
-    return matches.length > 0;
+    return found.length > 0;
   });
 
   const segments: Segment[] = [];
@@ -37,5 +41,5 @@ export function detectPowerShell(command: string): Detection {
     segments.push({ text: command.slice(start, end), severity: LEVELS[levels[start]] });
     start = end;
   }
-  return { hits, max: LEVELS[max], segments };
+  return { hits, max: LEVELS[max], matches, segments };
 }

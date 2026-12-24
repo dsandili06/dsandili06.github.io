@@ -1,10 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WriteupsIndex } from "@/components/features/writeups/WriteupsIndex";
-import { validateWriteupsSearch } from "@/components/features/writeups/writeupCategories";
 import { WRITEUPS_INDEX_META } from "@/data/writeupMeta";
 
 export const Route = createFileRoute("/writeups/")({
-  validateSearch: validateWriteupsSearch,
   head: () => ({
     meta: [
       { title: WRITEUPS_INDEX_META.title },
@@ -15,10 +13,5 @@ export const Route = createFileRoute("/writeups/")({
     ],
     links: [{ rel: "canonical", href: WRITEUPS_INDEX_META.canonical }],
   }),
-  component: WriteupsIndexPage,
+  component: WriteupsIndex,
 });
-
-function WriteupsIndexPage() {
-  const { cat } = Route.useSearch();
-  return <WriteupsIndex cat={cat} />;
-}

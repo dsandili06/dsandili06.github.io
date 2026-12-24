@@ -4,6 +4,7 @@ import {
   listPrerenderPages,
   renderRouteHtml,
 } from "../../../scripts/prerenderRoutes";
+import { EXAM_REVIEWS } from "@/data/examReviews";
 import { INVESTIGATIONS } from "@/data/investigations";
 
 const BASE = `<!doctype html>
@@ -69,7 +70,16 @@ describe("listPrerenderPages", () => {
     const files = listPrerenderPages().map((p) => p.file);
     expect(files).toContain("writeups/index.html");
     for (const i of INVESTIGATIONS) expect(files).toContain(`writeups/${i.slug}/index.html`);
-    expect(files).toHaveLength(INVESTIGATIONS.length + 2);
+    expect(files).toHaveLength(INVESTIGATIONS.length + 2 + EXAM_REVIEWS.length);
+  });
+
+  it("includes a page per exam review, with its score in the description", () => {
+    const pages = listPrerenderPages();
+    for (const { slug, score } of EXAM_REVIEWS) {
+      const page = pages.find((p) => p.file === `certificaciones/${slug}/index.html`);
+      expect(page?.meta.canonical).toMatch(new RegExp(`/certificaciones/${slug}/$`));
+      expect(page?.meta.description).toContain(`${score} de `);
+    }
   });
 
   it("includes the ti-pot case study page", () => {

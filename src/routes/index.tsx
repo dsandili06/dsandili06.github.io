@@ -12,7 +12,10 @@ import { Investigaciones } from "@/components/sections/Investigaciones";
 import { Proyectos } from "@/components/sections/Proyectos";
 import { TiPot } from "@/components/sections/TiPot";
 import { ModalHost } from "@/components/features/modals/ModalHost";
-import { validateModalSearch } from "@/components/features/modals/modalSearch";
+import {
+  legacyReviewRedirectSlug,
+  validateModalSearch,
+} from "@/components/features/modals/modalSearch";
 import { legacyWriteupRedirectSlug } from "@/components/features/writeups/writeupSource";
 import { useKonamiCode } from "@/hooks/useKonamiCode";
 import { SITE } from "@/data/site";
@@ -36,6 +39,11 @@ export const Route = createFileRoute("/")({
     if (slug) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router control-flow helper
       throw redirect({ to: "/writeups/$slug", params: { slug }, replace: true });
+    }
+    const review = legacyReviewRedirectSlug(search);
+    if (review) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router control-flow helper
+      throw redirect({ to: "/certificaciones/$slug", params: { slug: review }, replace: true });
     }
   },
   component: Portfolio,

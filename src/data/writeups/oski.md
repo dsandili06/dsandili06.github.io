@@ -55,6 +55,7 @@ Como podemos ver en la parte de "Malware Configuration" del reporte de Any.Run p
 ### 5. Técnica de robo de contraseñas
 
 **Q5.** By examining the MITRE ATT&CK techniques displayed in the Any.run sandbox report, identify the main MITRE technique (not sub-techniques) the malware uses to steal the user’s password.
+
 En Any.Run podemos ver un mapeo de las TTPs de MITRE ATT&CK, en la parte de robo de credenciales encontramos dos posibles opciones:
 
 1- T1552 `Unsecured Credentials`

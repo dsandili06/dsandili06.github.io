@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type CSSProperties } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { Section } from "@/components/primitives/Section";
 import { CourseDeck } from "@/components/features/courses/CourseDeck";
@@ -40,19 +41,26 @@ function CertificationRow({ certification: c }: { certification: Certification }
                 {c.score}
               </p>
             )}
-            {href && (
-              <button
-                type="button"
-                onClick={() => openCertificateBySrc(href)}
-                aria-label={
-                  c.review
-                    ? `Ver certificado y reseña de ${c.title}`
-                    : `Ver certificado de ${c.title}`
-                }
-                className={`${ACTION_TEXT_CLASS} cursor-pointer ${STRETCHED_LINK_CLASS}`}
+            {c.review ? (
+              <Link
+                to="/certificaciones/$slug"
+                params={{ slug: c.review }}
+                aria-label={`Ver certificado y reseña de ${c.title}`}
+                className={`${ACTION_TEXT_CLASS} ${STRETCHED_LINK_CLASS}`}
               >
-                {c.review ? "Ver certificado y reseña" : "Ver certificado"}
-              </button>
+                Ver certificado y reseña
+              </Link>
+            ) : (
+              href && (
+                <button
+                  type="button"
+                  onClick={() => openCertificateBySrc(href)}
+                  aria-label={`Ver certificado de ${c.title}`}
+                  className={`${ACTION_TEXT_CLASS} cursor-pointer ${STRETCHED_LINK_CLASS}`}
+                >
+                  Ver certificado
+                </button>
+              )
             )}
           </div>
         </div>

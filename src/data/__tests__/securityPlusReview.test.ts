@@ -5,19 +5,19 @@ describe("Security+ personal review", () => {
   it("records the first-attempt score and the reported preparation experience", () => {
     expect(SECURITY_PLUS_REVIEW.score).toBe(791);
     expect(SECURITY_PLUS_REVIEW.maxScore).toBe(900);
-    expect(SECURITY_PLUS_REVIEW.attempt).toBe(1);
-    expect(SECURITY_PLUS_REVIEW.result).toBe("Pass");
+    expect(SECURITY_PLUS_REVIEW.minScore).toBe(100);
+    expect(SECURITY_PLUS_REVIEW.passScore).toBe(750);
     expect(SECURITY_PLUS_REVIEW.duration).toBe("90 min");
-    expect(SECURITY_PLUS_REVIEW.evidenceImage).toBeNull();
-    expect(SECURITY_PLUS_REVIEW.executiveSummary.map(({ heading }) => heading)).toEqual([
+    expect(SECURITY_PLUS_REVIEW.evidence).toBeUndefined();
+    expect(SECURITY_PLUS_REVIEW.sections.map(({ heading }) => heading)).toEqual([
       "Preparación",
       "El examen",
       "Lo que recomiendo",
     ]);
-    expect(
-      SECURITY_PLUS_REVIEW.executiveSummary.map(({ paragraphs }) => paragraphs.length),
-    ).toEqual([2, 1, 2]);
-    const narrative = SECURITY_PLUS_REVIEW.executiveSummary
+    expect(SECURITY_PLUS_REVIEW.sections.map(({ paragraphs }) => paragraphs.length)).toEqual([
+      2, 1, 2,
+    ]);
+    const narrative = SECURITY_PLUS_REVIEW.sections
       .flatMap((section) => section.paragraphs)
       .join(" ");
     expect(narrative).toMatch(/Professor Messer/);

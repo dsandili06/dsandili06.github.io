@@ -14,12 +14,12 @@ export const POWERSHELL_RULES: PowerShellRule[] = [
   {
     name: "Encoded Command",
     severity: "HIGH",
-    pattern: String.raw`-[Ee]nc(odedCommand)?\s+[A-Za-z0-9+/=]{20,}`,
+    pattern: String.raw`-e(c|n|nc[a-z]*)?\s+[A-Za-z0-9+/=]{20,}`,
   },
   {
     name: "Bypass Execution Policy",
     severity: "HIGH",
-    pattern: String.raw`-[Ee]xec(utionPolicy)?\s+(bypass|unrestricted|remotesigned)`,
+    pattern: String.raw`-(ep|exe?|exec[a-z]*)\s+(bypass|unrestricted|remotesigned)`,
   },
   {
     name: "Invoke Expression",
@@ -29,7 +29,7 @@ export const POWERSHELL_RULES: PowerShellRule[] = [
   {
     name: "DownloadString",
     severity: "MEDIUM",
-    pattern: String.raw`(DownloadString|DownloadFile|WebClient|Invoke-WebRequest|iwr|curl|wget)`,
+    pattern: String.raw`(DownloadString|DownloadFile|WebClient|Invoke-WebRequest|Invoke-RestMethod|iwr|\birm\b|curl|wget)`,
   },
   {
     name: "Net Download",
@@ -54,7 +54,7 @@ export const POWERSHELL_RULES: PowerShellRule[] = [
   {
     name: "Hidden Window",
     severity: "LOW",
-    pattern: String.raw`-(W|Window)\s*(H|Hidden)|(-NonInteractive)`,
+    pattern: String.raw`-W(in[a-z]*)?\s+(H(idden)?|1)\b|-NonI[a-z]*`,
   },
   {
     name: "Compression / Expand",
@@ -76,7 +76,7 @@ export const POWERSHELL_RULES: PowerShellRule[] = [
 /** Harmless commands: the encoded text is `Write-Output "hola"` and the address is reserved. */
 export const POWERSHELL_EXAMPLES = [
   {
-    label: "Comando codificado",
+    label: "Codificado",
     command:
       "powershell.exe -W Hidden -Exec Bypass -Enc VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAGgAbwBsAGEAIgA=",
   },

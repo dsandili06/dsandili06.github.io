@@ -70,6 +70,71 @@ describe("WriteupArticle", () => {
     expect(screen.getByText("Contenido de prueba del writeup.")).toBeInTheDocument();
   });
 
+  it("lists the answers and uncovers the ones above the reader", async () => {
+    const questions = [1, 2, 3].map(
+      (n) => `### ${n}. Pregunta ${n}\n\n**Q${n}.** What?\n\n> **R:** \`dato-${n}\`\n`,
+    );
+    useWriteupMock.mockReturnValue({
+      markdown: `## Preguntas\n\n${questions.join("\n")}`,
+      loading: false,
+      error: false,
+      retry: vi.fn(),
+    });
+    const observers: { margin?: string; see: (elements: Element[]) => void }[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(
+          callback: (entries: { isIntersecting: boolean; target: Element }[]) => void,
+          options: IntersectionObserverInit,
+        ) {
+          const see = (elements: Element[]) =>
+            act(() => callback(elements.map((target) => ({ isIntersecting: true, target }))));
+          observers.push({ margin: options.rootMargin, see });
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    await renderArticle(0);
+    const covered = () => document.querySelectorAll("nav.sticky .finding[data-covered]").length;
+    expect(covered()).toBe(3);
+    // A jump to the second answer also leaves the first one known.
+    const answers = document.querySelectorAll("[data-answer]");
+    const above = observers.filter(({ margin }) => margin?.startsWith("1000000px")).at(-1)!;
+    above.see([answers[0], answers[1]]);
+    expect(covered()).toBe(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("shows every answer from the start without IntersectionObserver", async () => {
+    useWriteupMock.mockReturnValue({
+      markdown: "### 1. IP\n\n**Q1.** Which?\n\n> **R:** `10.0.2.4`\n",
+      loading: false,
+      error: false,
+      retry: vi.fn(),
+    });
+    await renderArticle(0);
+    expect(document.querySelector(".finding")).toHaveTextContent("10.0.2.4");
+    expect(document.querySelector("[data-covered]")).toBeNull();
+    expect(document.querySelector("[data-redacted]")).toBeNull();
+  });
+
+  it("moves the focus to the section chosen in the list", async () => {
+    useWriteupMock.mockReturnValue({
+      markdown: "### 1. IP\n\n**Q1.** Which?\n\n> **R:** `10.0.2.4`\n",
+      loading: false,
+      error: false,
+      retry: vi.fn(),
+    });
+    vi.stubGlobal("scrollTo", vi.fn());
+    await renderArticle(0);
+    fireEvent.click(document.querySelector("#respuestas-halladas a")!);
+    expect(screen.getByRole("heading", { level: 3, name: "1. IP" })).toHaveFocus();
+    vi.unstubAllGlobals();
+  });
+
   it("shows author, source and reading time once the markdown is loaded", async () => {
     const inv = await renderArticle(0);
     expect(screen.getByText(/^Por /)).toBeInTheDocument();

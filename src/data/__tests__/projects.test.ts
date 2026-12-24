@@ -9,4 +9,14 @@ describe("public repositories", () => {
       expect(url).not.toMatch(/ti-pot/i);
     }
   });
+
+  it("lists the scripts that the description counts, each one with its own command", () => {
+    const { description, detector, scripts } = BLUETEAM_SCRIPTS;
+    const names = [detector.name, ...scripts.map((script) => script.name)];
+    expect(new Set(names).size).toBe(Number.parseInt(description, 10));
+    for (const { name, command, href } of scripts) {
+      expect(command).toContain(name);
+      expect(href.endsWith(`/${name}`)).toBe(true);
+    }
+  });
 });

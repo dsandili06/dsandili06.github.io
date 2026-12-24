@@ -1,4 +1,4 @@
-import { Component, useState } from "react";
+import { Component, memo, useMemo, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -6,6 +6,13 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import { AlertTriangle, Check, Copy } from "lucide-react";
+import { WRITEUP_MARKS } from "@/data/writeupMarks";
+import { EvidenceCamera } from "@/components/features/writeups/EvidenceCamera";
+import {
+  isAnswer,
+  questionNumber,
+  rehypeQuestions,
+} from "@/components/features/writeups/rehypeQuestions";
 import { stripLeadingEmoji } from "@/components/features/writeups/writeupToc";
 import {
   resolveWriteupImageUri,
@@ -110,28 +117,36 @@ type WriteupMarkdownProps = {
   onOpenImage: (src: string) => void;
 };
 
-/** Renders writeup markdown with the project's safe URL and image policies. */
-export function WriteupMarkdown({
-  markdown,
-  investigationHref,
-  onOpenImage,
-}: WriteupMarkdownProps) {
-  // The modal header already shows the writeup title: hide a leading H1 visually (kept in the DOM).
-  const firstBlockOffset = markdown.length - markdown.trimStart().length;
-  const startsWithH1 = /^#\s+\S/.test(markdown.slice(firstBlockOffset));
+type RenderOptions = Pick<WriteupMarkdownProps, "investigationHref" | "onOpenImage"> & {
+  firstBlockOffset: number;
+  startsWithH1: boolean;
+};
 
-  const components: MarkdownComponents = {
+function writeupComponents(options: RenderOptions): MarkdownComponents {
+  const { investigationHref, onOpenImage, firstBlockOffset, startsWithH1 } = options;
+  return {
     img: ({ node, src, alt, title, ...props }) => {
       void node;
       const resolved = src ? resolveWriteupImageUri(src, investigationHref) : src;
       if (!resolved) return null;
+      const marked = WRITEUP_MARKS[resolved.slice(resolved.lastIndexOf("/") + 1)];
+      if (marked && !title) {
+        return (
+          <EvidenceCamera
+            src={resolved}
+            alt={alt ?? ""}
+            capture={marked}
+            onOpen={() => onOpenImage(resolved)}
+          />
+        );
+      }
       return (
         <figure className="my-10">
           <button
             type="button"
             aria-label={alt ? `Ampliar imagen: ${alt}` : "Ampliar imagen"}
             onClick={() => onOpenImage(resolved)}
-            className="block w-full cursor-zoom-in rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="block max-w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             <img
               src={resolved}
@@ -139,7 +154,7 @@ export function WriteupMarkdown({
               loading="lazy"
               decoding="async"
               referrerPolicy="no-referrer"
-              className="writeup-img max-w-full h-auto rounded border border-border-dim"
+              className="writeup-img max-w-full h-auto border border-border-dim"
               {...props}
             />
           </button>
@@ -228,17 +243,10 @@ export function WriteupMarkdown({
         return <div {...props}>{children}</div>;
       }
       // Original lab question ("**Qn.** ..."): English, so mark the language and set it apart.
-      const first = meaningful[0];
-      if (
-        first?.type === "element" &&
-        first.tagName === "strong" &&
-        /^Q\d+\.$/.test(
-          first.children.map((child) => (child.type === "text" ? child.value : "")).join(""),
-        )
-      ) {
+      if (questionNumber(node)) {
         return (
           <p
-            className="mb-6 border-l-2 border-[var(--accent)] pl-4 font-mono text-sm leading-relaxed text-foreground/90"
+            className="font-mono text-sm leading-relaxed text-[var(--muted-foreground)]"
             lang="en"
             {...props}
           >
@@ -253,27 +261,9 @@ export function WriteupMarkdown({
       );
     },
     blockquote: ({ node, children, ...props }) => {
-      const firstElement = node?.children.find((child) => child.type === "element");
-      const firstInner =
-        firstElement?.type === "element" && firstElement.tagName === "p"
-          ? firstElement.children.find((child) => child.type === "element")
-          : undefined;
-      const innerText =
-        firstInner?.type === "element"
-          ? firstInner.children.map((child) => (child.type === "text" ? child.value : "")).join("")
-          : "";
-      const isAnswer =
-        firstInner?.type === "element" &&
-        firstInner.tagName === "strong" &&
-        /^(Respuesta\b|R:)/.test(innerText.trimStart());
-      if (isAnswer) {
+      if (isAnswer(node)) {
         return (
-          <aside
-            role="note"
-            aria-label="Respuesta del laboratorio"
-            className="my-6 border-l-2 border-[var(--accent-green)] bg-[color-mix(in_oklab,var(--accent-green)_6%,transparent)] px-5 py-4 font-mono text-sm [&_p]:mb-0 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:text-foreground"
-            {...props}
-          >
+          <aside role="note" aria-label="Respuesta del laboratorio" className="answer" {...props}>
             {children}
           </aside>
         );
@@ -384,6 +374,22 @@ export function WriteupMarkdown({
     // already returns a <pre> inside a <div>, so we strip the outer <pre>
     pre: ({ children }) => <>{children}</>,
   };
+}
+
+/** Renders writeup markdown with the project's safe URL and image policies. */
+export const WriteupMarkdown = memo(function WriteupMarkdown({
+  markdown,
+  investigationHref,
+  onOpenImage,
+}: WriteupMarkdownProps) {
+  // The page header already shows the writeup title: hide a leading H1 visually (kept in the DOM).
+  const firstBlockOffset = markdown.length - markdown.trimStart().length;
+  const startsWithH1 = /^#\s+\S/.test(markdown.slice(firstBlockOffset));
+  // Stable, so that the captures and the code blocks keep their state between renders.
+  const components = useMemo(
+    () => writeupComponents({ investigationHref, onOpenImage, firstBlockOffset, startsWithH1 }),
+    [investigationHref, onOpenImage, firstBlockOffset, startsWithH1],
+  );
 
   return (
     <MarkdownErrorBoundary>
@@ -394,6 +400,7 @@ export function WriteupMarkdown({
             rehypeRaw,
             [rehypeSanitize, writeupSanitizeSchema],
             [rehypeSlug, { prefix: "writeup-content-" }],
+            rehypeQuestions,
           ]}
           urlTransform={safeMarkdownUrl}
           components={components}
@@ -403,4 +410,4 @@ export function WriteupMarkdown({
       </div>
     </MarkdownErrorBoundary>
   );
-}
+});

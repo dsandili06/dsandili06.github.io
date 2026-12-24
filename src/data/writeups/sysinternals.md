@@ -86,6 +86,7 @@ El análisis se realizó en dos niveles complementarios. Primero, en **VirusTota
 ### 6. IP asociada al dominio
 
 **Q6.** The mapped domain is linked to an IP address. What is that IP address?
+
 Desde el punto de vista forense del host, en **Autopsy** navegamos al archivo `ConsoleHost_history.txt` ubicado en `IEUser\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\`. Este historial de PowerShell contiene el comando: `Add-Content -Path $env:windir\\System32\\drivers\\etc\\hosts -Value "192.168.15.10 www.malware430.com" -Force`, revelando que el malware **modificó el archivo hosts** para mapear el dominio malicioso a una IP interna, técnica de DNS hijacking local para redirigir tráfico o evadir detección.
 
 <img width="1919" height="813" alt="Historial de PowerShell en Autopsy con el comando Add-Content sobre el archivo hosts" src="https://github.com/user-attachments/assets/82684056-3481-4042-ac34-e722ba27cb83" />

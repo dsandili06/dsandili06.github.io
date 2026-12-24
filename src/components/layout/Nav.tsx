@@ -122,7 +122,7 @@ export function Nav({ currentSection, onHome = true }: NavProps) {
   return (
     <nav
       aria-label="Navegación principal"
-      className={`sticky top-0 z-50 border-b border-border-dim pt-[env(safe-area-inset-top)] transition-colors ${
+      className={`sticky top-0 z-50 print:static border-b border-border-dim pt-[env(safe-area-inset-top)] transition-colors ${
         menuOpen ? "bg-[var(--background)]" : "bg-[var(--background)]/95 backdrop-blur-xl"
       }`}
     >

@@ -491,9 +491,13 @@ html {
     color: transparent;
     -webkit-text-stroke: var(--outline) color-mix(in srgb, var(--foreground) 42%, transparent);
   }
-  .cert-row[data-roll][data-pending] .cert-name,
-  .cert-row[data-roll] .cert-meta {
+  .cert-row[data-roll][data-pending] .cert-name {
     animation-name: cert-uncover;
+  }
+  /* A mask and not a clip: a clip would also cut the link that covers the row. */
+  .cert-row[data-roll] .cert-meta {
+    animation-name: cert-uncover-meta;
+    mask: linear-gradient(#000 0 0) left / 100% 100% no-repeat no-clip;
   }
   .cert-row[data-roll]:not([data-pending]) .cert-image {
     animation: cert-land 0.55s ease-out var(--land) both;
@@ -511,6 +515,7 @@ html {
   /* Reached with the keyboard before being seen: show the data at once. */
   .cert-row[data-roll]:focus-within .cert-meta {
     animation: none;
+    mask: none;
   }
 
   /* The whole row opens the certificate: the badge answers with one more turn. */
@@ -616,6 +621,229 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   }
 }
 
+/*
+ * Writeups index: each case is a sentence corrected like a printer's proof. The rules describe
+ * the corrected sentence. What hides the corrections comes after, only for the screen.
+ */
+.proof {
+  --wait: 0ms;
+  padding-block: 1.75rem;
+}
+.proof-text {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 7.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.85;
+  letter-spacing: -0.03em;
+  color: var(--foreground);
+}
+.proof-mark {
+  position: relative;
+  color: color-mix(in srgb, var(--muted-foreground) 62%, transparent);
+  white-space: nowrap;
+}
+.proof-mark path,
+.proof-sign path {
+  fill: none;
+  stroke: var(--accent-amber);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.proof-mark svg {
+  position: absolute;
+  overflow: visible;
+}
+.proof-strike {
+  top: 0.53em;
+  left: -2%;
+  width: 104%;
+  height: 0.42em;
+}
+.proof-caret {
+  top: 1.04em;
+  left: -0.21em;
+  width: 0.42em;
+  height: 0.32em;
+}
+/* Between the lines, over its mark. `--shift` moves it back when it does not fit. */
+.proof-right {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: -0.36em;
+  font-size: 0.58em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--accent-amber);
+  translate: var(--shift, 0) 0;
+}
+.proof-sign {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .proof {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) 1.75rem;
+    column-gap: 2rem;
+    align-items: baseline;
+    padding-block: 3.25rem 2rem;
+  }
+  .proof-text {
+    margin-top: 0;
+    font-size: clamp(2.5rem, 4.1vw, 3.3rem);
+    line-height: 1.75;
+  }
+  .proof-mark path {
+    stroke-width: 4;
+  }
+  .proof-sign {
+    display: block;
+    align-self: center;
+    width: 1.75rem;
+  }
+  .proof-sign path {
+    stroke-width: 2;
+  }
+}
+/* The pen strikes the words out, and then writes over them. */
+@media screen {
+  .proof-mark {
+    transition: color 0.35s ease-out calc(var(--wait) + 0.2s);
+  }
+  .proof-strike {
+    clip-path: inset(-1em -0.5em);
+    transition: clip-path 0.45s var(--ease) var(--wait);
+  }
+  .proof-caret {
+    transition: opacity 0.2s linear var(--wait);
+  }
+  .proof-right {
+    clip-path: inset(-0.5em -0.5em -0.7em);
+    transition: clip-path 0.7s var(--ease) calc(var(--wait) + 0.35s);
+  }
+  .proof-sign {
+    transition: opacity 0.3s linear calc(var(--wait) + 0.8s);
+  }
+
+  .proofs[data-view="seemed"] {
+    .proof-mark {
+      color: inherit;
+    }
+    .proof-strike {
+      clip-path: inset(-1em 104% -1em -0.5em);
+    }
+    .proof-right {
+      clip-path: inset(-0.5em 104% -0.7em -0.5em);
+    }
+    .proof-caret,
+    .proof-sign {
+      opacity: 0;
+    }
+    /* Taken off at once, without the pauses of the pen. */
+    .proof-mark,
+    .proof-strike,
+    .proof-right,
+    .proof-caret,
+    .proof-sign {
+      transition-duration: 0.3s;
+      transition-delay: var(--wait);
+    }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .proof:not([data-seen]) {
+    .proof-mark {
+      color: inherit;
+    }
+    .proof-strike {
+      clip-path: inset(-1em 104% -1em -0.5em);
+    }
+    .proof-right {
+      clip-path: inset(-0.5em 104% -0.7em -0.5em);
+    }
+    .proof-caret,
+    .proof-sign {
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proof * {
+    transition: none !important;
+  }
+}
+
+/*
+ * Score of an exam on its scale: blue up to the passing mark, amber above it. The mark travels
+ * once when the page opens, and the points light up behind it.
+ */
+.score-track {
+  position: relative;
+  height: 1.25rem;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--muted-foreground) 45%, transparent) 1.5px,
+      transparent 2px
+    )
+    0 50% / 9px 9px repeat-x;
+}
+.score-fill,
+.score-mark {
+  position: absolute;
+  inset: 0;
+}
+.score-fill {
+  background: linear-gradient(to right, var(--accent) var(--pass), var(--accent-amber) var(--pass));
+  mask: radial-gradient(circle, #000 1.9px, transparent 2.4px) 0 50% / 9px 9px repeat-x;
+  clip-path: inset(0 calc(100% - var(--score)) 0 0);
+}
+/* As wide as the track, so that moving it by a percentage moves it along the scale. */
+.score-mark {
+  transform: translateX(calc(var(--score) - 100%));
+}
+.score-mark > span {
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent-amber) 22%, transparent);
+}
+.score-pass {
+  position: absolute;
+  top: 0;
+  left: var(--pass);
+  width: 1px;
+  height: 2.75rem;
+  background: var(--foreground);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .score-fill,
+  .score-mark {
+    animation: score-fill 1.5s cubic-bezier(0.3, 0.1, 0.2, 1) 0.35s both;
+  }
+  .score-mark {
+    animation-name: score-mark;
+  }
+}
+@keyframes score-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@keyframes score-mark {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 /* Course deck: every sheet keeps its place, only the order in depth changes, so the
    chosen one is always under the pointer. `--d` is the distance to it, `--far` its size. */
 .course-deck {
@@ -694,6 +922,14 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
     clip-path: inset(-0.5rem calc(100% - 100cqw + var(--badge) / 2) -0.5rem -0.5rem);
   }
 }
+@keyframes cert-uncover-meta {
+  from {
+    mask-size: calc(var(--badge) / 2) 100%;
+  }
+  to {
+    mask-size: calc(100cqw - var(--badge) / 2) 100%;
+  }
+}
 @keyframes cert-land {
   30% {
     transform: rotate(7deg) scale(1.07);
@@ -721,5 +957,467 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   to {
     opacity: 0;
     transform: scale(1.4) rotate(18deg);
+  }
+}
+
+/*
+ * PowerShell detector: what each part of the command does, written under it. The rules describe
+ * the complete translation. The animation comes after.
+ */
+.gloss {
+  display: inline-grid;
+  max-width: 100%;
+  padding-bottom: 1.5rem;
+}
+.gloss-text {
+  max-width: max(100%, 15em);
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* The bracket that joins the part and its gloss. */
+.gloss-text::before {
+  content: "";
+  display: block;
+  height: 0.5rem;
+  margin-bottom: 0.45rem;
+  border: 2px solid currentColor;
+  border-top: 0;
+}
+.gloss-note {
+  margin-left: 0.3em;
+  font-family: var(--font-body);
+  font-size: 0.66em;
+}
+@media (min-width: 768px) {
+  .gloss {
+    padding-bottom: 2.1rem;
+  }
+  .gloss-text {
+    font-size: 1.3rem;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .glossed[data-play] .gloss-text {
+    animation: gloss-write 0.6s var(--ease) var(--wait) both;
+  }
+  .verdict {
+    transition:
+      opacity 0.6s var(--ease) var(--wait),
+      translate 0.6s var(--ease) var(--wait);
+  }
+  .verdict[data-typing] {
+    opacity: 0;
+    translate: 0 0.8rem;
+    transition: none;
+  }
+}
+@keyframes gloss-write {
+  from {
+    clip-path: inset(-0.2rem 100% -0.4rem -0.2rem);
+  }
+  to {
+    clip-path: inset(-0.2rem -0.2rem -0.4rem);
+  }
+}
+
+/* Scripts: a question that opens its answer. It is still and complete without `data-ask`. */
+.ask-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  align-items: center;
+  padding-block: 1.1rem;
+}
+.ask-question {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 7vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--foreground);
+  transition: color 0.3s;
+}
+.ask-name {
+  grid-row: 2;
+  grid-column: 1;
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+.ask-sign {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--muted-foreground);
+  transition:
+    rotate 0.35s var(--ease),
+    color 0.3s;
+}
+.ask-row:hover .ask-question,
+.ask-row:hover .ask-sign {
+  color: var(--accent);
+}
+.ask[data-open] .ask-question,
+.ask[data-open] .ask-sign {
+  color: var(--accent-amber);
+}
+.ask[data-open] .ask-sign {
+  rotate: 45deg;
+}
+.ask-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s var(--ease),
+    visibility 0s 0.5s;
+}
+.ask[data-open] .ask-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+@media (min-width: 768px) {
+  .ask-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 2rem;
+    padding-block: 1.15rem 1.25rem;
+  }
+  .ask-question {
+    grid-row: 1;
+    grid-column: 1;
+    font-size: clamp(1.9rem, 3.7vw, 3rem);
+  }
+  .ask-name {
+    grid-row: 1;
+    grid-column: 2;
+    margin-top: 0;
+    font-size: 1.05rem;
+  }
+  .ask-sign {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask * {
+    transition: none;
+  }
+}
+/* `text-fill-color` and not `color`: that one has a transition, and the text would blink. */
+@media screen {
+  .ask[data-ask="ready"] .ask-question {
+    -webkit-text-fill-color: color-mix(in srgb, var(--muted-foreground) 45%, var(--background));
+  }
+  .ask[data-ask="ready"] .ask-name {
+    clip-path: inset(0 100% 0 0);
+  }
+  .ask[data-ask="run"] .ask-question {
+    --ink: var(--foreground);
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(
+        90deg,
+        var(--ink) 50%,
+        color-mix(in srgb, var(--muted-foreground) 45%, var(--background)) 50%
+      )
+      100% 0 / 200% 100%;
+    background-clip: text;
+    animation: ask-read 0.8s var(--ease) var(--wait) both;
+  }
+  .ask[data-ask="run"][data-open] .ask-question {
+    --ink: var(--accent-amber);
+  }
+  .ask[data-ask="run"] .ask-name {
+    animation: ask-answer 0.5s steps(18) calc(var(--wait) + 0.5s) both;
+  }
+}
+@keyframes ask-read {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes ask-answer {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/*
+ * Page of a writeup. `rehypeQuestions` puts each question of the lab in its own section:
+ * heading, question with its explanation at the side, captures and answer.
+ */
+.writeup-prose > :is(p, ul, ol) {
+  max-width: 68ch;
+}
+.question {
+  margin-top: 5rem;
+}
+.question > h3 {
+  margin: 0 0 1.25rem;
+  max-width: 24ch;
+  font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.question-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.question-lead > div > :last-child {
+  margin-bottom: 0;
+}
+.question > :is(p, ul, ol),
+.question-lead > * {
+  max-width: 68ch;
+}
+.question > figure {
+  margin-block: 2rem 0;
+}
+.question > figure + :is(p, ul, ol) {
+  margin-top: 2rem;
+}
+.question > .answer {
+  margin-top: 1.5rem;
+}
+.question > .answer + p {
+  margin-top: 1.25rem;
+}
+@media (min-width: 80rem) {
+  .question-lead {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 2.75rem;
+  }
+  .question > :is(p, ul, ol) {
+    margin-left: 16.75rem;
+  }
+}
+
+/* The answer, in the size that its length allows. It starts under a bar (`.redacted`). */
+.answer p {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0;
+  color: var(--accent-amber);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4.4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+/* Hashes, paths and addresses: in this font no character looks like another. */
+.answer[data-length="long"] p {
+  font-family: var(--font-mono);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.answer[data-length="very-long"] p {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.answer strong {
+  flex: none;
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.answer .redacted {
+  overflow-wrap: anywhere;
+}
+.answer code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+
+/* A capture seen through a frame. The capture keeps its own pixels and only its transform moves. */
+.camera-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  max-width: calc(var(--w) * 1px);
+  /* A very tall capture is seen in parts, and a strip of one line keeps some air. */
+  aspect-ratio: clamp(1.6, var(--w) / var(--h), 8);
+  border: 1px solid var(--border-dim);
+  background: var(--surface);
+  cursor: zoom-in;
+}
+.camera-frame:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.camera-capture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  transform-origin: 0 0;
+}
+.camera-capture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.camera-light {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgb(8 10 14 / 0);
+}
+.camera-capture[data-mark] .camera-light {
+  box-shadow: 0 0 0 9999px rgb(8 10 14 / 0.6);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .camera-capture[data-travels] {
+    transition: transform 1.4s cubic-bezier(0.5, 0.05, 0.15, 1);
+  }
+  .camera-capture[data-travels="along"] {
+    transition: transform 2.6s cubic-bezier(0.4, 0, 0.4, 1);
+  }
+  .camera-capture[data-travels] .camera-light {
+    transition:
+      box-shadow 0.8s 0.4s,
+      left 1.1s var(--ease),
+      top 1.1s var(--ease),
+      width 1.1s var(--ease),
+      height 1.1s var(--ease);
+  }
+}
+.camera-views {
+  display: flex;
+  flex-wrap: wrap;
+}
+@media (max-width: 39.99rem) {
+  .camera {
+    margin-inline: -1rem;
+  }
+  .camera-frame {
+    max-width: none;
+    aspect-ratio: max(1.35, min(var(--w) / var(--h) / 4, 4));
+    border-inline: 0;
+  }
+  .camera-views {
+    padding-inline: 1rem;
+  }
+}
+
+/* The answers that are already known, at the side or in the bar of small screens. */
+.finding {
+  display: -webkit-box;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--accent-amber);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  background: linear-gradient(#262d38, #262d38) right / 0% 100% no-repeat;
+}
+.finding[data-covered] {
+  color: transparent;
+  background-size: 100% 100%;
+}
+.finding-flight {
+  position: fixed;
+  z-index: 45;
+  color: var(--accent-amber);
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.findings-bar {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border-dim);
+  background: var(--surface);
+}
+.findings-bar:not([data-reading]) {
+  transform: translateY(100%);
+  visibility: hidden;
+}
+.findings-sheet {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 100%;
+  border-top: 1px solid var(--border-dim);
+  background: var(--surface);
+}
+.findings-sheet:not([data-open]) {
+  transform: translateY(100%);
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finding {
+    transition:
+      background-size 0.6s var(--ease),
+      color 0.15s;
+  }
+  .findings-last {
+    animation: ask-answer 0.5s steps(18) both;
+  }
+  .findings-bar,
+  .findings-sheet {
+    transition:
+      transform 0.35s var(--ease),
+      visibility 0.35s;
+  }
+}
+
+/* On paper a writeup is complete: every answer in sight, whole captures and no controls. */
+@media print {
+  .redacted[data-redacted] {
+    animation: none;
+    background: none;
+  }
+  .finding[data-covered] {
+    color: var(--accent-amber);
+    background: none;
+  }
+  .findings-bar,
+  .camera-views,
+  .camera-light {
+    display: none;
+  }
+  .camera-frame {
+    aspect-ratio: auto;
+  }
+  .camera-capture {
+    position: static;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+  .camera-capture img {
+    height: auto;
   }
 }

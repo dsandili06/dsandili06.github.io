@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CertificacionesRouteRouteImport } from './routes/certificaciones/route'
 import { Route as ProyectosRouteRouteImport } from './routes/proyectos/route'
 import { Route as WriteupsRouteRouteImport } from './routes/writeups/route'
+import { Route as CertificacionesSlugRouteImport } from './routes/certificaciones/$slug'
 import { Route as ProyectosTiPotRouteImport } from './routes/proyectos/ti-pot'
 import { Route as WriteupsIndexRouteImport } from './routes/writeups/index'
 import { Route as WriteupsSlugRouteImport } from './routes/writeups/$slug'
@@ -19,6 +21,11 @@ import { Route as WriteupsSlugRouteImport } from './routes/writeups/$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertificacionesRouteRoute = CertificacionesRouteRouteImport.update({
+  id: '/certificaciones',
+  path: '/certificaciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProyectosRouteRoute = ProyectosRouteRouteImport.update({
@@ -30,6 +37,11 @@ const WriteupsRouteRoute = WriteupsRouteRouteImport.update({
   id: '/writeups',
   path: '/writeups',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CertificacionesSlugRoute = CertificacionesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CertificacionesRouteRoute,
 } as any)
 const ProyectosTiPotRoute = ProyectosTiPotRouteImport.update({
   id: '/ti-pot',
@@ -49,15 +61,19 @@ const WriteupsSlugRoute = WriteupsSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/certificaciones': typeof CertificacionesRouteRouteWithChildren
   '/proyectos': typeof ProyectosRouteRouteWithChildren
   '/writeups': typeof WriteupsRouteRouteWithChildren
+  '/certificaciones/$slug': typeof CertificacionesSlugRoute
   '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups/': typeof WriteupsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/certificaciones': typeof CertificacionesRouteRouteWithChildren
   '/proyectos': typeof ProyectosRouteRouteWithChildren
+  '/certificaciones/$slug': typeof CertificacionesSlugRoute
   '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups': typeof WriteupsIndexRoute
@@ -65,8 +81,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/certificaciones': typeof CertificacionesRouteRouteWithChildren
   '/proyectos': typeof ProyectosRouteRouteWithChildren
   '/writeups': typeof WriteupsRouteRouteWithChildren
+  '/certificaciones/$slug': typeof CertificacionesSlugRoute
   '/proyectos/ti-pot': typeof ProyectosTiPotRoute
   '/writeups/$slug': typeof WriteupsSlugRoute
   '/writeups/': typeof WriteupsIndexRoute
@@ -75,18 +93,29 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/certificaciones'
     | '/proyectos'
     | '/writeups'
+    | '/certificaciones/$slug'
     | '/proyectos/ti-pot'
     | '/writeups/$slug'
     | '/writeups/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/proyectos' | '/proyectos/ti-pot' | '/writeups/$slug' | '/writeups'
+  to:
+    | '/'
+    | '/certificaciones'
+    | '/proyectos'
+    | '/certificaciones/$slug'
+    | '/proyectos/ti-pot'
+    | '/writeups/$slug'
+    | '/writeups'
   id:
     | '__root__'
     | '/'
+    | '/certificaciones'
     | '/proyectos'
     | '/writeups'
+    | '/certificaciones/$slug'
     | '/proyectos/ti-pot'
     | '/writeups/$slug'
     | '/writeups/'
@@ -94,6 +123,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CertificacionesRouteRoute: typeof CertificacionesRouteRouteWithChildren
   ProyectosRouteRoute: typeof ProyectosRouteRouteWithChildren
   WriteupsRouteRoute: typeof WriteupsRouteRouteWithChildren
 }
@@ -105,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certificaciones': {
+      id: '/certificaciones'
+      path: '/certificaciones'
+      fullPath: '/certificaciones'
+      preLoaderRoute: typeof CertificacionesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/proyectos': {
@@ -120,6 +157,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/writeups'
       preLoaderRoute: typeof WriteupsRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/certificaciones/$slug': {
+      id: '/certificaciones/$slug'
+      path: '/$slug'
+      fullPath: '/certificaciones/$slug'
+      preLoaderRoute: typeof CertificacionesSlugRouteImport
+      parentRoute: typeof CertificacionesRouteRoute
     }
     '/proyectos/ti-pot': {
       id: '/proyectos/ti-pot'
@@ -144,6 +188,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface CertificacionesRouteRouteChildren {
+  CertificacionesSlugRoute: typeof CertificacionesSlugRoute
+}
+
+const CertificacionesRouteRouteChildren: CertificacionesRouteRouteChildren = {
+  CertificacionesSlugRoute: CertificacionesSlugRoute,
+}
+
+const CertificacionesRouteRouteWithChildren =
+  CertificacionesRouteRoute._addFileChildren(CertificacionesRouteRouteChildren)
 
 interface ProyectosRouteRouteChildren {
   ProyectosTiPotRoute: typeof ProyectosTiPotRoute
@@ -173,6 +228,7 @@ const WriteupsRouteRouteWithChildren = WriteupsRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CertificacionesRouteRoute: CertificacionesRouteRouteWithChildren,
   ProyectosRouteRoute: ProyectosRouteRouteWithChildren,
   WriteupsRouteRoute: WriteupsRouteRouteWithChildren,
 }

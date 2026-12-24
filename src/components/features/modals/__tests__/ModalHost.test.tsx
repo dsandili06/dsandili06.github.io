@@ -9,7 +9,10 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { ModalHost } from "@/components/features/modals/ModalHost";
-import { validateModalSearch } from "@/components/features/modals/modalSearch";
+import {
+  legacyReviewRedirectSlug,
+  validateModalSearch,
+} from "@/components/features/modals/modalSearch";
 import { requestModal } from "@/components/features/modals/modalRequests";
 
 type MockModalProps = {
@@ -54,18 +57,30 @@ async function renderHost(initialEntry = "/") {
   return { router, history };
 }
 
+describe("legacyReviewRedirectSlug", () => {
+  it("sends old links of a reviewed certificate to its page", () => {
+    expect(legacyReviewRedirectSlug({ cert: "sal1" })).toBe("sal1");
+    expect(legacyReviewRedirectSlug({ cert: "sy0-701" })).toBe("security-plus");
+  });
+
+  it("leaves the other certificates in the window", () => {
+    expect(legacyReviewRedirectSlug({ cert: "google" })).toBeUndefined();
+    expect(legacyReviewRedirectSlug({})).toBeUndefined();
+  });
+});
+
 describe("ModalHost", () => {
   afterEach(() => {
     cleanup();
   });
 
   it("opens the certificate named by ?cert= on load", async () => {
-    await renderHost("/?cert=sal1");
+    await renderHost("/?cert=google");
 
     const modal = await screen.findByTestId("cert-modal");
     expect(modal).toHaveAttribute("data-open", "true");
-    expect(modal).toHaveAttribute("data-src", "/certs/THM-SAL1-Certificate.webp");
-    expect(screen.getByText("SAL1 (Security Analyst L1)")).toBeInTheDocument();
+    expect(modal).toHaveAttribute("data-src", "/certs/Google Cybersecurity Certificate.webp");
+    expect(screen.getByText("Google Cybersecurity")).toBeInTheDocument();
   });
 
   it("ignores unknown ids from the URL", async () => {
@@ -100,7 +115,7 @@ describe("ModalHost", () => {
   });
 
   it("replaces the URL when closing a modal reached by a shared link", async () => {
-    const { router, history } = await renderHost("/?cert=sal1");
+    const { router, history } = await renderHost("/?cert=google");
     await screen.findByTestId("cert-modal");
 
     await act(() => {

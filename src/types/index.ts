@@ -5,7 +5,29 @@ export type ScriptProject = {
   href: string;
   /** Script that the site runs live. */
   detector: { name: string; href: string };
-  scripts: { name: string; desc: string; href: string }[];
+  scripts: ScriptAnswer[];
+};
+
+/** A script as the answer to a question of an investigation. */
+export type ScriptAnswer = {
+  question: string;
+  name: string;
+  /** What the script does to answer. */
+  answer: string;
+  /** An example from the usage notes of the script. */
+  command: string;
+  /** Fields of the output, with the words of the script. */
+  output: string[];
+  href: string;
+};
+
+/** A sentence corrected like a printer's proof: what the case seemed, and what it was. */
+export type Proof = {
+  before: string;
+  /** Words that are struck out. Without them, `right` is inserted, with its own space or comma. */
+  wrong?: string;
+  right: string;
+  after: string;
 };
 
 export type Investigation = {
@@ -16,6 +38,8 @@ export type Investigation = {
   platform: string;
   summary: string;
   categories: string[];
+  /** Its entry in the writeups index. */
+  proof: Proof;
   href: string;
   visual?: {
     src: string;
@@ -54,7 +78,7 @@ export type Certification = {
   logo?: string;
   /** Main color of the badge, for its animation. */
   tint?: string;
-  /** Technical exam review shown in the certificate modal, if any. */
+  /** Exam review, if there is one. It has its own page. */
   review?: CertificateReviewId;
 };
 
@@ -73,8 +97,25 @@ export type ReviewSection = {
   paragraphs: string[];
 };
 
-/** Identifies which exam review a certificate modal renders. */
+/** Identifies an exam review: it is the slug of /certificaciones/<slug>. */
 export type CertificateReviewId = "sal1" | "security-plus";
+
+/** Personal review of a passed exam. */
+export type ExamReview = {
+  slug: CertificateReviewId;
+  score: number;
+  /** Ends of the scale of the exam, and the lowest score that passes. */
+  minScore: number;
+  passScore: number;
+  maxScore: number;
+  /** Time used, as the exam reported it. */
+  duration: string;
+  timeLimit?: string;
+  certificate: CaseStudyImage;
+  /** Screenshot of the result, when the platform gives one. */
+  evidence?: CaseStudyImage;
+  sections: ReviewSection[];
+};
 
 /** A certificate image that can be opened in the certificate modal. */
 export type CertificateEntry = {

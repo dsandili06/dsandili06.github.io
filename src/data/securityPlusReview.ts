@@ -1,23 +1,21 @@
-import type { ReviewSection } from "@/types";
+import type { ExamReview } from "@/types";
 
-interface SecurityPlusReviewData {
-  score: number;
-  maxScore: number;
-  attempt: number;
-  result: "Pass";
-  duration: string;
-  evidenceImage: null;
-  executiveSummary: ReviewSection[];
-}
-
-export const SECURITY_PLUS_REVIEW: SecurityPlusReviewData = {
+export const SECURITY_PLUS_REVIEW: ExamReview = {
+  slug: "security-plus",
   score: 791,
+  // Scale and passing score published by CompTIA for SY0-701.
+  minScore: 100,
+  passScore: 750,
   maxScore: 900,
-  attempt: 1,
-  result: "Pass",
   duration: "90 min",
-  evidenceImage: null,
-  executiveSummary: [
+  certificate: {
+    src: "/certs/comptia-security-plus-sy0-701.webp",
+    alt: "Certificado CompTIA Security+ de Santiago Daniel Sandili",
+    caption: "Certificado de CompTIA.",
+    width: 1584,
+    height: 1224,
+  },
+  sections: [
     {
       heading: "Preparación",
       paragraphs: [

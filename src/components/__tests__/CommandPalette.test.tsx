@@ -116,7 +116,7 @@ describe("CommandPalette", () => {
     expect(screen.getByText("3CX Supply Chain")).toBeInTheDocument();
   });
 
-  it("finds the obtained CompTIA Security+ credential and requests its certificate", () => {
+  it("finds the obtained CompTIA Security+ credential and opens its review", () => {
     render(<CommandPalette />);
     act(() => openCommandPalette());
 
@@ -128,7 +128,18 @@ describe("CommandPalette", () => {
     expect(screen.getByText("791 / 900")).toBeInTheDocument();
     fireEvent.click(screen.getByText("CompTIA Security+"));
 
-    expect(capture.requests).toEqual([{ type: "cert", id: "sy0-701" }]);
+    expect(navigateMock).toHaveBeenCalledWith({
+      to: "/certificaciones/$slug",
+      params: { slug: "security-plus" },
+    });
+    expect(capture.requests).toEqual([]);
+  });
+
+  it("requests the certificate of a certification without a review", () => {
+    render(<CommandPalette />);
+    act(() => openCommandPalette());
+    fireEvent.click(screen.getByText("Google Cybersecurity"));
+    expect(capture.requests).toEqual([{ type: "cert", id: "google" }]);
   });
 
   it("provides 44px touch targets for compact actions and every command item", () => {
@@ -281,8 +292,8 @@ describe("CommandPalette", () => {
     it("opens a certificate through the home page, which hosts the dialog", () => {
       render(<CommandPalette />);
       act(() => openCommandPalette());
-      fireEvent.click(screen.getByText("CompTIA Security+"));
-      expect(navigateMock).toHaveBeenCalledWith({ to: "/", search: { cert: "sy0-701" } });
+      fireEvent.click(screen.getByText("Google Cybersecurity"));
+      expect(navigateMock).toHaveBeenCalledWith({ to: "/", search: { cert: "google" } });
       expect(capture.requests).toEqual([]);
     });
   });

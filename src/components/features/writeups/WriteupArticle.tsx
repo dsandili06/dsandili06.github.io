@@ -8,9 +8,11 @@ import { SITE } from "@/data/site";
 import { useActiveHeading } from "@/hooks/useActiveHeading";
 import { getLenis } from "@/lib/lenis";
 import type { Investigation } from "@/types";
-import { parseToc, TOC_VISIBLE_THRESHOLD } from "@/components/features/writeups/writeupToc";
+import { parseToc } from "@/components/features/writeups/writeupToc";
+import { parseFindings } from "@/components/features/writeups/writeupFindings";
+import { FindingsPanel } from "@/components/features/writeups/FindingsPanel";
 import { WriteupMarkdown } from "@/components/features/writeups/WriteupMarkdown";
-import { WriteupTocPanel } from "@/components/features/writeups/WriteupTocPanel";
+import { useKnownFindings } from "@/components/features/writeups/useKnownFindings";
 import { useWriteup } from "@/components/features/writeups/useWriteup";
 import { readingMinutes } from "@/components/features/writeups/writeupContent";
 
@@ -38,9 +40,11 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const proseRef = useRef<HTMLDivElement>(null);
 
   const toc = useMemo(() => (md ? parseToc(md) : []), [md]);
-  const showToc = toc.length >= TOC_VISIBLE_THRESHOLD;
+  const { findings, rest } = useMemo(() => parseFindings(md ?? ""), [md]);
+  const known = useKnownFindings(proseRef, findings);
   const activeId = useActiveHeading(useMemo(() => toc.map((e) => e.id), [toc]));
 
   const index = INVESTIGATIONS.findIndex((i) => i.id === investigation.id);
@@ -79,6 +83,9 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
   const scrollToHeading = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+    // The link that was used can be gone, as in the sheet of small screens: go on from the heading.
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
     const reduced = prefersReducedMotion();
     const lenis = getLenis();
     if (lenis && !reduced) {
@@ -99,7 +106,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
         />
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
         <Link
           to="/writeups"
           className="mb-8 inline-flex min-h-[44px] items-center gap-2 text-sm text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
@@ -160,10 +167,11 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
         )}
 
         <div
-          className={`mt-12 ${showToc ? "lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16" : ""}`}
+          className={`mt-12 ${findings.length > 0 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-16" : ""}`}
         >
           <div
-            className={`min-w-0 max-w-[68ch] [&>.writeup-prose>:first-child]:mt-0 [&>.writeup-prose>:first-child]:border-t-0 [&>.writeup-prose>:first-child]:pt-0 ${loading ? "min-h-dvh" : "min-h-[200px]"}`}
+            ref={proseRef}
+            className={`min-w-0 [&>.writeup-prose>:first-child]:mt-0 [&>.writeup-prose>:first-child]:border-t-0 [&>.writeup-prose>:first-child]:pt-0 ${loading ? "min-h-dvh" : "min-h-[200px]"}`}
           >
             {loading && (
               <div aria-hidden="true" className="space-y-4 py-4">
@@ -209,8 +217,16 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
             )}
           </div>
 
-          {showToc && (
-            <WriteupTocPanel entries={toc} onSelect={scrollToHeading} activeId={activeId} />
+          {findings.length > 0 && (
+            <FindingsPanel
+              key={investigation.slug}
+              findings={findings}
+              rest={rest}
+              known={known}
+              activeId={activeId}
+              onSelect={scrollToHeading}
+              article={proseRef}
+            />
           )}
         </div>
 
