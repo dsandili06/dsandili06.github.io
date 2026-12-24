@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { About } from "@/components/sections/About";
-import { STACK_GROUPS } from "@/data/stack";
 
 describe("About", () => {
   it("shows the bio and the role sought", () => {
@@ -16,14 +15,5 @@ describe("About", () => {
       "src",
       "/profile.webp",
     );
-  });
-
-  it("lists every tool of a group together", () => {
-    render(<About />);
-    for (const { title, tools } of STACK_GROUPS) {
-      expect(screen.getByText(title)).toBeInTheDocument();
-      expect(screen.getByText(tools.join(", "))).toBeInTheDocument();
-    }
-    expect(screen.queryByText(/También/)).not.toBeInTheDocument();
   });
 });

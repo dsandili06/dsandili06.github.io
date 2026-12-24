@@ -12,9 +12,9 @@ Honeypot propio expuesto a internet. Emula cinco servicios, clasifica los ataque
 
 <sub>La captura usa tráfico sintético con IPs de documentación (RFC 5737).</sub>
 
-| ~40.000 | 44 | ~30 |
+| 10.000 a 20.000 | 44 | ~30 |
 | :---: | :---: | :---: |
-| eventos en un día típico | técnicas de MITRE ATT&CK | CVEs reconocidos |
+| eventos por día | técnicas de MITRE ATT&CK | CVEs reconocidos |
 
 **Lo que ya capturó**
 

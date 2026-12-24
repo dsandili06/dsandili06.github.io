@@ -2,12 +2,13 @@ import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { SignalField } from "@/components/fx/SignalField";
-import { SWIPE_SHAPES } from "@/components/fx/signalShapes";
+import { TI_POT_SHAPES } from "@/components/fx/signalShapes";
 import { ACTION_PRIMARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { TI_POT } from "@/data/tiPot";
 
 const STEP_CLASS = "lg:flex lg:w-5/12 lg:flex-col lg:justify-center lg:pr-10";
-const SLIDE_CLASS = `signal-slide ${STEP_CLASS} lg:min-h-[62vh]`;
+/** The height of the last one is also the `lastStep` of the story, in the home route. */
+const SLIDE_CLASS = `signal-slide ${STEP_CLASS} lg:min-h-[62svh]`;
 const STEP_TITLE_CLASS =
   "font-display text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors duration-500 md:text-4xl";
 const STEP_BODY_CLASS =
@@ -20,7 +21,7 @@ const SLIDE_TITLES = [
 ];
 
 /**
- * On wide screens each block is a step of `SignalStory`, in the order of STORY_SHAPES.
+ * On wide screens each block is a step of `SignalStory`, in the order of TI_POT_SHAPES.
  * On narrow ones the list is swiped sideways, and the swipe itself reshapes the drawing.
  */
 export function TiPot() {
@@ -39,8 +40,12 @@ export function TiPot() {
   };
 
   return (
-    <section id="ti-pot" aria-labelledby="ti-pot-titulo" className="relative pb-14 pt-6 lg:py-0">
-      <header data-signal-step className={`${STEP_CLASS} lg:min-h-[78vh]`}>
+    <section
+      id="ti-pot"
+      aria-labelledby="ti-pot-titulo"
+      className="section-rule relative pb-14 pt-16 md:pt-24 lg:py-0"
+    >
+      <header data-signal-step className={`${STEP_CLASS} lg:min-h-[calc(100svh-4rem)]`}>
         <h2
           id="ti-pot-titulo"
           className="font-display text-5xl font-bold leading-none tracking-[-0.035em] text-foreground transition-colors duration-500 md:text-7xl"
@@ -49,18 +54,18 @@ export function TiPot() {
         </h2>
         <p className={`${STEP_BODY_CLASS} mt-4`}>{TI_POT.summary}</p>
         <p className={`${STEP_BODY_CLASS} hidden lg:block`}>
-          Recibe unos 40.000 eventos en un día típico. Entre ellos aparecieron estos cuatro casos.
+          Recibe entre 10.000 y 20.000 eventos por día. Entre ellos aparecieron estos cuatro casos.
         </p>
       </header>
 
       <div className="signal-drawing mt-4 lg:hidden">
-        <SignalField storyRef={listRef} shapes={SWIPE_SHAPES} drive="swipe" onStep={setSlide} />
+        <SignalField storyRef={listRef} shapes={TI_POT_SHAPES} drive="swipe" onStep={setSlide} />
       </div>
       <ol ref={listRef} className="signal-swipe">
         <li data-signal-slide className="signal-slide lg:hidden">
           <h3 className={STEP_TITLE_CLASS}>{SLIDE_TITLES[0]}</h3>
           <p className={STEP_BODY_CLASS}>
-            Unos 40.000 eventos en un día típico. Entre ellos aparecieron estos cuatro casos.
+            Entre 10.000 y 20.000 eventos por día. Entre ellos aparecieron estos cuatro casos.
           </p>
         </li>
         {TI_POT.highlights.map(({ term, detail }) => (

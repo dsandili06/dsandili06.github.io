@@ -328,6 +328,18 @@ html {
 
 /* Beside the canvas, only the step being drawn is at full strength. */
 @media (min-width: 1024px) {
+  /*
+   * The last step can be lower than the canvas. The stage goes on under the end of the story, so
+   * the canvas lets go only when that step reaches its centre, and both leave together. The
+   * extra part is clipped: it must not cover the next section or take its pointer.
+   */
+  .signal-story {
+    --overhang: max(0px, (100svh - 4rem - var(--last-step, 100svh)) / 2);
+  }
+  .signal-stage {
+    bottom: calc(var(--overhang) * -1);
+    clip-path: inset(0 0 var(--overhang) 0);
+  }
   .signal-story[data-live] [data-signal-step]:not([data-active]) :is(h2, h3, p) {
     color: var(--muted-foreground);
   }
@@ -524,43 +536,6 @@ html {
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
-
-    /* Home only: there is always page left below, so every reveal can finish. */
-    .reveal-on-scroll li {
-      view-timeline: --row;
-    }
-    .reveal-on-scroll .redacted {
-      --ink: color-mix(in srgb, var(--foreground) 78%, var(--background));
-      background: linear-gradient(currentColor, currentColor) right / 0% 100% no-repeat;
-      color: var(--ink);
-      animation: declassify linear both;
-      animation-timeline: --row;
-      animation-range: cover 6% cover 34%;
-    }
-    .reveal-on-scroll .scan {
-      view-timeline: --scan;
-    }
-    .reveal-on-scroll .scan > img {
-      animation: scan-reveal linear both;
-      animation-timeline: --scan;
-      animation-range: cover 12% cover 46%;
-    }
-    .reveal-on-scroll .scan::after {
-      content: "";
-      position: absolute;
-      inset-inline: -0.75rem;
-      height: 2px;
-      background: var(--accent);
-      animation: scan-line linear both;
-      animation-timeline: --scan;
-      animation-range: cover 12% cover 46%;
-    }
-    /* Whoever points at a row wants to read it now. */
-    .reveal-on-scroll li:is(:hover, :focus-within) .redacted {
-      animation: none;
-      background: none;
-      color: inherit;
-    }
   }
 }
 @keyframes rule-draw {
@@ -568,59 +543,76 @@ html {
     transform: scaleX(0);
   }
 }
+/*
+ * Investigaciones on the home page. `playWhenSeen` sets the attributes when each piece is seen
+ * and removes them at the end: without them, everything is in place and readable.
+ */
 /* Bar and text share one color, so the text only appears where the bar has withdrawn. */
+.redacted[data-redacted] {
+  background: linear-gradient(currentColor, currentColor) right / 0% 100% no-repeat;
+  animation: declassify 0.85s cubic-bezier(0.35, 0, 0.45, 1) var(--wait, 0ms) both;
+}
+.redacted[data-redacted="ready"] {
+  animation-play-state: paused;
+}
+/* Whoever points at a row wants to read it now. */
+li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
+  animation: none;
+  background: none;
+}
 @keyframes declassify {
   from {
     background-size: 100% 100%;
-    color: #263040;
+    color: #3a4659;
   }
-  60% {
-    color: #6d7a8d;
+  70% {
+    color: #8793a5;
   }
 }
-/* Screenshot next to the mouse over a lab; `useCursorCard` writes the transform. */
-.cursor-card {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 30;
-  width: min(30rem, 40vw);
-  aspect-ratio: 960 / 532;
-  pointer-events: none;
-  will-change: transform;
-}
-.cursor-card > div {
+/* From the finding to the whole screenshot, with the rest in the dark at the start. */
+.evidence[data-zoom] > div {
   position: relative;
-  height: 100%;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--background);
-  box-shadow: 0 1.5rem 3.5rem rgb(0 0 0 / 0.65);
-  opacity: 0;
-  transform: scale(0.88);
-  transition:
-    opacity 0.18s var(--ease),
-    transform 0.32s var(--ease-out-expo);
+  transform-origin: var(--origin);
+  animation: evidence-zoom 1.9s cubic-bezier(0.7, 0, 0.2, 1) both;
 }
-.cursor-card[data-visible] > div {
-  opacity: 1;
-  transform: none;
-}
-.cursor-card img {
+.evidence[data-zoom] > div::after {
+  content: "";
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.2s var(--ease);
+  background: rgb(8 10 14 / 0.78);
+  /* The whole screenshot, minus the finding. */
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--left) var(--top),
+    var(--right) var(--top),
+    var(--right) var(--bottom),
+    var(--left) var(--bottom),
+    var(--left) var(--top)
+  );
+  animation: evidence-light 1.9s linear both;
 }
-.cursor-card img[data-current] {
-  opacity: 1;
+.evidence[data-zoom="ready"] > div,
+.evidence[data-zoom="ready"] > div::after {
+  animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) {
-  .cursor-card > div,
-  .cursor-card img {
-    transition: none;
-    transform: none;
+@keyframes evidence-zoom {
+  from {
+    transform: scale(var(--zoom));
+  }
+}
+@keyframes evidence-light {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  80%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -729,26 +721,5 @@ html {
   to {
     opacity: 0;
     transform: scale(1.4) rotate(18deg);
-  }
-}
-@keyframes scan-reveal {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes scan-line {
-  0% {
-    top: 0;
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 0;
   }
 }

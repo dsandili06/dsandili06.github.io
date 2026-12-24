@@ -1,28 +1,42 @@
+import { useEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Section } from "@/components/primitives/Section";
-import { HoverCaptures } from "@/components/features/writeups/HoverCaptures";
 import { WriteupLead, WriteupRow } from "@/components/features/writeups/WriteupList";
 import { ACTION_SECONDARY_CLASS, ACTION_TEXT_CLASS } from "@/components/ui/actionLinkStyles";
 import { FEATURED_INVESTIGATIONS, INVESTIGATIONS } from "@/data/investigations";
 import { ARTIFAKT_LABS_URL } from "@/data/projects";
+import { playWhenSeen } from "@/hooks/playWhenSeen";
 
 const [LEAD, ...REST] = FEATURED_INVESTIGATIONS;
 
 export function Investigaciones() {
+  const casesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const cases = casesRef.current;
+    if (!cases) return;
+    const all = (selector: string) => [...cases.querySelectorAll<HTMLElement>(selector)];
+    const stops = [
+      playWhenSeen(all(".evidence"), { name: "zoom", stagger: 0, threshold: 0.6 }),
+      playWhenSeen(all(".redacted"), { name: "redacted", stagger: 140, threshold: 0.5 }),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }, []);
+
   return (
     <Section
       id="investigaciones"
       title="Investigaciones"
       intro={`${INVESTIGATIONS.length} laboratorios de CyberDefenders resueltos y escritos paso a paso: qué evidencia miré, qué encontré y con qué herramientas.`}
     >
-      <div className="reveal-on-scroll">
+      <div ref={casesRef}>
         <WriteupLead investigation={LEAD} headingLevel="h3" />
-        <HoverCaptures investigations={REST}>
+        <ul>
           {REST.map((investigation) => (
             <WriteupRow key={investigation.id} investigation={investigation} headingLevel="h3" />
           ))}
-        </HoverCaptures>
+        </ul>
       </div>
       <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
         <Link to="/writeups" className={ACTION_SECONDARY_CLASS}>

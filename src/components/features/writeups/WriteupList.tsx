@@ -1,13 +1,35 @@
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { STRETCHED_LINK_CLASS } from "@/components/ui/actionLinkStyles";
 import type { Investigation } from "@/types";
+
+type Visual = NonNullable<Investigation["visual"]>;
 
 type WriteupItemProps = {
   investigation: Investigation;
   /** Heading level that fits the page outline. */
   headingLevel: "h2" | "h3";
 };
+
+const ZOOM = 1.7;
+
+/**
+ * What the close-up in styles.css needs: the point that stays still, so that it frames the
+ * start of the finding, and the place of the finding itself.
+ */
+function zoomStyle({ left, top, width, height }: Visual["evidence"]): CSSProperties {
+  const seen = 100 / ZOOM;
+  const origin = (start: number) => (Math.min(Math.max(start, 0), 100 - seen) * 100) / (100 - seen);
+  return {
+    "--zoom": ZOOM,
+    "--origin": `${origin(left - 2)}% ${origin(top + height / 2 - seen / 2)}%`,
+    "--left": `${left}%`,
+    "--top": `${top}%`,
+    "--right": `${left + width}%`,
+    "--bottom": `${top + height}%`,
+  } as CSSProperties;
+}
 
 /** Lead entry: large title, full summary and screenshot. */
 export function WriteupLead({ investigation, headingLevel: Heading }: WriteupItemProps) {
@@ -38,15 +60,17 @@ export function WriteupLead({ investigation, headingLevel: Heading }: WriteupIte
         </span>
       </div>
       {investigation.visual && (
-        <div className="scan relative">
-          <img
-            src={investigation.visual.src}
-            alt={investigation.visual.alt}
-            width={investigation.visual.width}
-            height={investigation.visual.height}
-            decoding="async"
-            className="h-auto w-full rounded-sm border border-border-dim"
-          />
+        <div className="evidence overflow-hidden rounded-sm border border-border-dim">
+          <div style={zoomStyle(investigation.visual.evidence)}>
+            <img
+              src={investigation.visual.src}
+              alt={investigation.visual.alt}
+              width={investigation.visual.width}
+              height={investigation.visual.height}
+              decoding="async"
+              className="h-auto w-full"
+            />
+          </div>
         </div>
       )}
     </article>

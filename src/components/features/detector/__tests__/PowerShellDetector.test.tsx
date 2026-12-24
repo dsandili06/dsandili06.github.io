@@ -45,7 +45,9 @@ describe("PowerShellDetector", () => {
     fireEvent.change(field(), { target: { value: "reg add\nHKCU" } });
     expect(field()).toHaveValue("reg add HKCU");
     expect(screen.getByText("MEDIUM")).toBeInTheDocument();
-    expect(screen.getByText(/Saltó 1 regla de 12: Registry Modification\./)).toBeInTheDocument();
+    expect(screen.getByText(/Saltó 1 regla de 12/)).toHaveTextContent(
+      "Saltó 1 regla de 12: Registry Modification.",
+    );
   });
 
   it("loads the examples and lists every rule with its expression", () => {
@@ -54,6 +56,24 @@ describe("PowerShellDetector", () => {
     expect(field()).toHaveValue(DOWNLOAD);
     const rules = within(screen.getByRole("list", { name: "Reglas del detector" }));
     expect(rules.getAllByRole("listitem")).toHaveLength(POWERSHELL_RULES.length);
+  });
+
+  it("keeps the rules that did not fire behind a button on narrow screens", () => {
+    render(<PowerShellDetector />);
+    fireEvent.change(field(), { target: { value: "reg add HKCU" } });
+    const rules = screen.getByRole("list", { name: "Reglas del detector" });
+    const hidden = () => rules.querySelectorAll("li.max-sm\\:hidden").length;
+    expect(hidden()).toBe(POWERSHELL_RULES.length - 1);
+
+    const toggle = screen.getByRole("button", { name: "Ver las 12 reglas" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls", rules.id);
+    fireEvent.click(toggle);
+    expect(hidden()).toBe(0);
+    expect(screen.getByRole("button", { name: "Ver solo las que saltaron" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 
   it("shows markup as text", () => {

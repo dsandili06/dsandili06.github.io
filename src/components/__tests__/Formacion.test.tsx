@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Formacion } from "@/components/sections/Formacion";
+import { STACK_GROUPS } from "@/data/stack";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { COURSES } from "@/data/courses";
 import { captureModalRequests } from "@/test/modalRequests";
@@ -76,5 +77,14 @@ describe("Formacion", () => {
       within(list).getByRole("button", { name: `Ver certificado de ${course.title}` }),
     );
     expect(capture.requests).toHaveLength(1);
+  });
+
+  it("lists every tool of a group together", () => {
+    render(<Formacion />);
+    for (const { title, tools } of STACK_GROUPS) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByText(tools.join(", "))).toBeInTheDocument();
+    }
+    expect(screen.queryByText(/También/)).not.toBeInTheDocument();
   });
 });

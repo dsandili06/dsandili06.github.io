@@ -19,6 +19,7 @@ export const INVESTIGATIONS: Investigation[] = [
         "Código de app.js: la función sendToServer envía los datos robados como si pidiera una imagen.",
       width: 960,
       height: 532,
+      evidence: { left: 5.1, top: 45.5, width: 93.3, height: 16.2 },
     },
   },
   {
@@ -40,7 +41,6 @@ export const INVESTIGATIONS: Investigation[] = [
       "El historial de Bash y los archivos de una Kali muestran qué hizo la empleada investigada: bajó Mimikatz, revisó una imagen con binwalk y escribió un script para mirar la red.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "Insider.md",
-    preview: "/investigations/insider-binwalk.webp",
   },
   {
     id: "LAB_004",
@@ -71,7 +71,6 @@ export const INVESTIGATIONS: Investigation[] = [
       "El atacante subió shell.aspx por SMB a un servidor IIS, abrió una reverse shell por el puerto 4443 y dejó un ejecutable en la carpeta de inicio. La muestra era AgentTesla.",
     categories: ["Network Forensics", "Endpoint Forensics"],
     href: CD_BASE + "Lockdown.md",
-    preview: "/investigations/lockdown-4443.webp",
   },
   {
     id: "LAB_007",
@@ -132,7 +131,6 @@ export const INVESTIGATIONS: Investigation[] = [
       "La memoria de un Windows sospechoso guardaba diez conexiones activas, una de Chrome hacia ProtonMail. UserAssist mostró además cuatro horas de uso de Brave.",
     categories: ["Endpoint Forensics"],
     href: CD_BASE + "Brave.md",
-    preview: "/investigations/brave-memoria.webp",
   },
   {
     id: "LAB_013",
@@ -163,7 +161,6 @@ export const INVESTIGATIONS: Investigation[] = [
       "El sitio rechazó image.php, pero aceptó image.jpg.php. Esa webshell abrió una conexión al puerto 8080 del atacante, que después fue por /etc/passwd.",
     categories: ["Network Forensics"],
     href: CD_BASE + "WebStrike.md",
-    preview: "/investigations/webstrike-exfiltracion.webp",
   },
 ];
 

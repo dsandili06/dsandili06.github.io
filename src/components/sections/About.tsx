@@ -1,26 +1,5 @@
 import { Section } from "@/components/primitives/Section";
 import { SITE } from "@/data/site";
-import { STACK_GROUPS } from "@/data/stack";
-
-function Tools() {
-  return (
-    <div id="stack" className="mt-16 md:mt-20">
-      <h3 className="font-display text-2xl font-bold tracking-tight text-foreground">
-        Herramientas
-      </h3>
-      <dl className="mt-6 grid border-b border-border-dim md:grid-cols-2 md:gap-x-16">
-        {STACK_GROUPS.map((group) => (
-          <div key={group.title} className="border-t border-border-dim py-5">
-            <dt className="font-display text-base font-bold text-foreground">{group.title}</dt>
-            <dd className="mt-1.5 text-base leading-relaxed text-foreground/85">
-              {group.tools.join(", ")}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
 
 export function About() {
   return (
@@ -47,7 +26,6 @@ export function About() {
           </p>
         </div>
       </div>
-      <Tools />
     </Section>
   );
 }

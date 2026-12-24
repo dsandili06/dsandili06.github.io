@@ -3,15 +3,16 @@ import {
   ATTACK_TECHNIQUES,
   AWS_REGIONS,
   createSeeds,
+  HERO_SHAPES,
   MESSAGES_GLOBE,
   placeNoise,
-  STORY_SHAPES,
   storyProgress,
+  TI_POT_SHAPES,
   type Point,
 } from "@/components/fx/signalShapes";
 import { TI_POT } from "@/data/tiPot";
 
-const ALL_SHAPES = [...STORY_SHAPES, MESSAGES_GLOBE];
+const ALL_SHAPES = [...HERO_SHAPES, ...TI_POT_SHAPES, MESSAGES_GLOBE];
 const COUNT = 1500;
 const seeds = createSeeds(COUNT);
 
@@ -25,8 +26,9 @@ function points(id: string, time: number): Point[] {
 }
 
 describe("signalShapes", () => {
-  it("has one drawing for the hero, ti-pot, each finding and the ATT&CK coverage", () => {
-    expect(STORY_SHAPES).toHaveLength(TI_POT.highlights.length + 3);
+  it("has one drawing for the hero, and one for ti-pot, each finding and the ATT&CK coverage", () => {
+    expect(HERO_SHAPES).toHaveLength(1);
+    expect(TI_POT_SHAPES).toHaveLength(TI_POT.highlights.length + 2);
   });
 
   it("starts from noise spread over the whole canvas", () => {

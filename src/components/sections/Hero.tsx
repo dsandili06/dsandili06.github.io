@@ -5,7 +5,7 @@ import { ACTION_PRIMARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { CvDownloadButton } from "@/components/ui/CvDownloadButton";
 import { SITE } from "@/data/site";
 
-/** First step of `SignalStory`: the planet under attack is drawn beside it, or above it. */
+/** Only step of its `SignalStory`: the planet under attack is drawn beside it, or above it. */
 export function Hero() {
   const planetRef = useRef<HTMLDivElement>(null);
   return (
@@ -28,8 +28,8 @@ export function Hero() {
         {SITE.description}
       </p>
       <div className="mt-7 flex flex-wrap gap-3 lg:mt-9">
-        <a href="#ti-pot" className={ACTION_PRIMARY_CLASS}>
-          Ver ti-pot
+        <a href="#investigaciones" className={ACTION_PRIMARY_CLASS}>
+          Ver investigaciones
         </a>
         <CvDownloadButton />
       </div>

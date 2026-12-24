@@ -1,7 +1,5 @@
-/// <reference types="node" />
-import { existsSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
 import { Investigaciones } from "@/components/sections/Investigaciones";
 import { FEATURED_INVESTIGATIONS, INVESTIGATIONS } from "@/data/investigations";
 import { ARTIFAKT_LABS_URL } from "@/data/projects";
@@ -44,38 +42,37 @@ describe("Investigaciones", () => {
     expect(screen.getByAltText(FEATURED_INVESTIGATIONS[0].visual!.alt)).toBeInTheDocument();
   });
 
-  describe("captures next to the mouse", () => {
-    const rows = FEATURED_INVESTIGATIONS.slice(1);
-    const card = () => document.querySelector(".cursor-card");
-    const shown = () =>
-      card()?.hasAttribute("data-visible")
-        ? card()!.querySelector("[data-current]")?.getAttribute("src")
-        : null;
-    const row = (title: string) => screen.getByRole("link", { name: title }).closest("li")!;
-
-    it.each(rows.map((item) => [item.title, item.preview!]))(
-      "shows the one of %s while the mouse is over its row",
-      (title, preview) => {
-        render(<Investigaciones />);
-        expect(existsSync(`public${preview}`)).toBe(true);
-        fireEvent.pointerMove(row(title), { pointerType: "mouse", clientX: 10, clientY: 10 });
-        expect(shown()).toBe(preview);
-        fireEvent.pointerLeave(row(title).parentElement!, { pointerType: "mouse" });
-        expect(shown()).toBeNull();
-      },
-    );
-
-    it("closes with Escape", () => {
-      render(<Investigaciones />);
-      fireEvent.pointerMove(row(rows[0].title), { pointerType: "mouse" });
-      fireEvent.keyDown(window, { key: "Escape" });
-      expect(shown()).toBeNull();
+  describe("reveals", () => {
+    const summaries = FEATURED_INVESTIGATIONS.slice(1).map(({ summary }) => summary);
+    const mockMotion = (reduced: boolean) => {
+      vi.spyOn(window, "matchMedia").mockReturnValue({ matches: reduced } as MediaQueryList);
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+    };
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
     });
 
-    it("does nothing on touch", () => {
-      render(<Investigaciones />);
-      fireEvent.pointerMove(row(rows[0].title), { pointerType: "touch" });
-      expect(card()).toBeNull();
+    it("prepares the summaries and the lead capture, with the text in the document", () => {
+      mockMotion(false);
+      const { container } = render(<Investigaciones />);
+      for (const summary of summaries) {
+        expect(screen.getByText(summary)).toHaveAttribute("data-redacted", "ready");
+      }
+      expect(container.querySelectorAll('[data-zoom="ready"]')).toHaveLength(1);
+    });
+
+    it("covers nothing with reduced motion", () => {
+      mockMotion(true);
+      const { container } = render(<Investigaciones />);
+      expect(container.querySelector("[data-redacted], [data-zoom]")).toBeNull();
     });
   });
 });

@@ -12,14 +12,19 @@ describe("Hero", () => {
     expect(screen.getByText(SITE.description)).toBeInTheDocument();
   });
 
-  it("leads to ti-pot first and to the CV second", () => {
+  it("introduces the person and leaves the honeypot to its own section", () => {
+    const { container } = render(<Hero />);
+    expect(container).not.toHaveTextContent(/honeypot|ti-pot/i);
+  });
+
+  it("leads to the investigations first and to the CV second", () => {
     render(<Hero />);
-    const project = screen.getByRole("link", { name: "Ver ti-pot" });
+    const work = screen.getByRole("link", { name: "Ver investigaciones" });
     const cv = screen.getByRole("link", { name: "Descargar CV (PDF)" });
-    expect(project).toHaveAttribute("href", "#ti-pot");
+    expect(work).toHaveAttribute("href", "#investigaciones");
     expect(cv).toHaveAttribute("href", CONTACT.cv);
     expect(cv).toHaveAttribute("download");
-    expect(project.compareDocumentPosition(cv) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(work.compareDocumentPosition(cv) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("points to the certifications without duplicating them", () => {

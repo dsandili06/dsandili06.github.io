@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { detectPowerShell } from "@/components/features/detector/detectPowerShell";
+import { ACTION_SECONDARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { POWERSHELL_EXAMPLES, POWERSHELL_RULES, type Severity } from "@/data/powershellRules";
 
 const MAX_LENGTH = 400;
@@ -18,10 +20,10 @@ const EDITOR_TEXT =
 const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)]";
 
-function describe(names: string[]): string {
-  if (names.length === 0) return `Ninguna de las ${POWERSHELL_RULES.length} reglas saltó.`;
-  const count = names.length === 1 ? "Saltó 1 regla" : `Saltaron ${names.length} reglas`;
-  return `${count} de ${POWERSHELL_RULES.length}: ${names.join(", ")}.`;
+function describe(count: number): string {
+  if (count === 0) return `Ninguna de las ${POWERSHELL_RULES.length} reglas saltó`;
+  const subject = count === 1 ? "Saltó 1 regla" : `Saltaron ${count} reglas`;
+  return `${subject} de ${POWERSHELL_RULES.length}`;
 }
 
 /**
@@ -32,9 +34,12 @@ export function PowerShellDetector() {
   const [command, setCommand] = useState(POWERSHELL_EXAMPLES[0].command);
   const [typing, setTyping] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
+  /** Narrow screens list only the rules that fired until the visitor asks for the rest. */
+  const [allRules, setAllRules] = useState(false);
   const touchedRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldId = useId();
+  const rulesId = useId();
 
   const { hits, max, segments } = useMemo(() => detectPowerShell(command), [command]);
   const matched = new Set(hits.map((hit) => hit.name));
@@ -86,7 +91,7 @@ export function PowerShellDetector() {
               key={example.label}
               type="button"
               onClick={() => edit(example.command)}
-              className={`min-h-[44px] cursor-pointer rounded-xs border px-4 text-sm font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] ${FOCUS} ${
+              className={`min-h-[44px] cursor-pointer rounded-xs border px-3 text-sm sm:px-4 font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] ${FOCUS} ${
                 command === example.command
                   ? "border-foreground/60 text-foreground"
                   : "border-foreground/20 text-[var(--muted-foreground)]"
@@ -147,37 +152,63 @@ export function PowerShellDetector() {
           >
             {max ?? "Limpio"}
           </p>
-          <p className="mt-4 min-h-[5em] max-w-[34ch] text-base leading-relaxed text-foreground/80">
-            {describe(hits.map((hit) => hit.name))}
+          <p className="mt-4 max-w-[34ch] text-base leading-relaxed text-foreground/80 sm:min-h-[5em]">
+            {describe(hits.length)}
+            {hits.length > 0 && (
+              // On narrow screens the names are the list right below.
+              <span className="max-sm:sr-only">: {hits.map((hit) => hit.name).join(", ")}</span>
+            )}
+            .
           </p>
         </div>
-        <ul aria-label="Reglas del detector" className="grid gap-x-10 sm:grid-cols-2">
-          {POWERSHELL_RULES.map((rule) => {
-            const lit = matched.has(rule.name);
-            return (
-              <li
-                key={rule.name}
-                data-lit={lit || undefined}
-                className="min-w-0 border-t border-border-dim py-3"
-              >
-                <p
-                  className={`text-base font-medium transition-colors duration-300 ${
-                    lit ? TEXT_COLOR[rule.severity] : "text-[var(--muted-foreground)]"
+        <div className="max-sm:-mt-3">
+          <ul
+            id={rulesId}
+            aria-label="Reglas del detector"
+            className="grid gap-x-10 sm:grid-cols-2"
+          >
+            {POWERSHELL_RULES.map((rule) => {
+              const lit = matched.has(rule.name);
+              return (
+                <li
+                  key={rule.name}
+                  data-lit={lit || undefined}
+                  className={`min-w-0 border-t border-border-dim py-3 transition-[opacity,translate] duration-300 motion-reduce:transition-none max-sm:starting:translate-x-3 max-sm:starting:opacity-0 ${
+                    lit || allRules ? "" : "max-sm:hidden"
                   }`}
                 >
-                  {rule.name}
-                </p>
-                <code
-                  className={`mt-0.5 block truncate font-mono text-xs [font-variant-ligatures:none] transition-colors duration-300 ${
-                    lit ? "text-foreground" : "text-[var(--muted-foreground)]"
-                  }`}
-                >
-                  {rule.pattern}
-                </code>
-              </li>
-            );
-          })}
-        </ul>
+                  <p
+                    className={`text-base font-medium transition-colors duration-300 ${
+                      lit ? TEXT_COLOR[rule.severity] : "text-[var(--muted-foreground)]"
+                    }`}
+                  >
+                    {rule.name}
+                  </p>
+                  <code
+                    className={`mt-0.5 block truncate font-mono text-xs [font-variant-ligatures:none] transition-colors duration-300 ${
+                      lit ? "text-foreground" : "text-[var(--muted-foreground)]"
+                    }`}
+                  >
+                    {rule.pattern}
+                  </code>
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            aria-expanded={allRules}
+            aria-controls={rulesId}
+            onClick={() => setAllRules((shown) => !shown)}
+            className={`${ACTION_SECONDARY_CLASS} mt-3 w-full cursor-pointer sm:hidden`}
+          >
+            {allRules ? "Ver solo las que saltaron" : `Ver las ${POWERSHELL_RULES.length} reglas`}
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 shrink-0 transition-transform duration-200 ${allRules ? "rotate-180" : ""}`}
+            />
+          </button>
+        </div>
       </div>
     </div>
   );

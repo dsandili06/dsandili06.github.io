@@ -23,9 +23,9 @@ export type Investigation = {
     caption: string;
     width: number;
     height: number;
+    /** Part of the screenshot with the finding, in percentages of its size. */
+    evidence: { left: number; top: number; width: number; height: number };
   };
-  /** Screenshot that follows the mouse over the row on the home page, 960x532. */
-  preview?: string;
 };
 
 export type Course = {
@@ -116,6 +116,20 @@ export type CaseStudySection = {
   bullets?: string[];
 };
 
+/** One selectable part of the project plan: a real attack or a piece of the system. */
+export type CaseStudyPlanEntry = {
+  id: string;
+  /** Short name on the plan. */
+  label: string;
+  title: string;
+  intro?: string;
+  paragraphs?: string[];
+  items?: { term: string; detail: string }[];
+  outro?: string;
+  /** Pieces that light up with it. */
+  path: string[];
+};
+
 /** Long-form page for a project whose source is not public. */
 export type CaseStudy = {
   slug: string;
@@ -126,6 +140,8 @@ export type CaseStudy = {
   /** Findings in one line each, shown on the home page. */
   highlights: { term: string; detail: string }[];
   sections: CaseStudySection[];
+  /** How the system works, piece by piece, and the real attacks that went through it. */
+  plan: { title: string; findings: CaseStudyPlanEntry[]; pieces: CaseStudyPlanEntry[] };
   gallery: CaseStudyImage[];
   /** Short note shown under the gallery (e.g. about demo data). */
   galleryNote: string;

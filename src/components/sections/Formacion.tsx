@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/actionLinkStyles";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { COURSE_GROUPS, COURSES } from "@/data/courses";
+import { STACK_GROUPS } from "@/data/stack";
 import { useBadgeRoll } from "@/hooks/useBadgeRoll";
 import type { Certification } from "@/types";
 
@@ -143,6 +144,26 @@ function Courses() {
   );
 }
 
+function Tools() {
+  return (
+    <div id="stack" className="mt-20 md:mt-28">
+      <h3 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground">
+        Herramientas
+      </h3>
+      <dl className="mt-6 grid border-b border-border-dim md:grid-cols-2 md:gap-x-16">
+        {STACK_GROUPS.map((group) => (
+          <div key={group.title} className="border-t border-border-dim py-5">
+            <dt className="font-display text-base font-bold text-foreground">{group.title}</dt>
+            <dd className="mt-1.5 text-base leading-relaxed text-foreground/85">
+              {group.tools.join(", ")}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function Formacion() {
   const listRef = useRef<HTMLUListElement>(null);
   useBadgeRoll(listRef);
@@ -164,6 +185,7 @@ export function Formacion() {
         <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
       </a>
       <Courses />
+      <Tools />
     </Section>
   );
 }

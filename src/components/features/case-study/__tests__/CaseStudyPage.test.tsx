@@ -25,20 +25,11 @@ describe("CaseStudyPage", () => {
     expect(screen.queryByText(/FastAPI|React|SQLite/)).not.toBeInTheDocument();
   });
 
-  it("renders section items as term and detail pairs", () => {
+  it("says why the project exists, then how it works, then where it stands", () => {
     render(<CaseStudyPage study={TI_POT} />);
-    expect(screen.getByText("Honeyfiles").tagName).toBe("DT");
+    const titles = screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent);
+    expect(titles).toEqual(["El problema", "Cómo funciona", "Estado", "Galería"]);
     expect(screen.getByRole("heading", { level: 3, name: "Próximos pasos" })).toBeInTheDocument();
-  });
-
-  it("renders a section outro after its items", () => {
-    render(<CaseStudyPage study={TI_POT} />);
-    const section = TI_POT.sections.find((s) => s.outro);
-    expect(section).toBeDefined();
-    const outro = screen.getByText(section!.outro!);
-    expect(outro.tagName).toBe("P");
-    const list = outro.previousElementSibling;
-    expect(list?.tagName).toBe("DL");
   });
 
   it("renders one zoom button per gallery image", () => {

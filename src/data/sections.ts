@@ -3,6 +3,11 @@ import { INVESTIGATIONS } from "@/data/investigations";
 /** Home sections in display order. Feeds the site nav and the search dialog. */
 export const SECTIONS = [
   {
+    id: "about",
+    navLabel: "Sobre mí",
+    description: "Quién soy y qué busco",
+  },
+  {
     id: "ti-pot",
     navLabel: "ti-pot",
     description: "Honeypot propio con tráfico real de internet",
@@ -20,12 +25,7 @@ export const SECTIONS = [
   {
     id: "formacion",
     navLabel: "Formación",
-    description: "Certificaciones y cursos con su certificado",
-  },
-  {
-    id: "about",
-    navLabel: "Sobre mí",
-    description: "Perfil y herramientas",
+    description: "Certificaciones, cursos y herramientas",
   },
   {
     id: "contacto",

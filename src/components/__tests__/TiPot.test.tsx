@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TiPot } from "@/components/sections/TiPot";
-import { SWIPE_SHAPES } from "@/components/fx/signalShapes";
+import { TI_POT_SHAPES } from "@/components/fx/signalShapes";
 import { TI_POT } from "@/data/tiPot";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -27,8 +27,8 @@ describe("TiPot section", () => {
   it("has one button and one drawing per slide", () => {
     const { container } = render(<TiPot />);
     const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(SWIPE_SHAPES.length);
-    expect(container.querySelectorAll("[data-signal-slide]")).toHaveLength(SWIPE_SHAPES.length);
+    expect(buttons).toHaveLength(TI_POT_SHAPES.length);
+    expect(container.querySelectorAll("[data-signal-slide]")).toHaveLength(TI_POT_SHAPES.length);
     expect(buttons[0]).toHaveAttribute("aria-current", "true");
   });
 

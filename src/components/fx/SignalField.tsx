@@ -125,8 +125,8 @@ export function SignalField({
       const index = Math.min(Math.floor(progress), shapes.length - 1);
       const current = shapes[index];
       const next = shapes[Math.min(index + 1, shapes.length - 1)];
-      // Each drawing holds still around its step; the change happens in between.
-      const morph = clamp01((progress - index - 0.22) / 0.56);
+      // Each drawing holds still around its step; the change takes most of the way.
+      const morph = clamp01((progress - index - 0.12) / 0.76);
       const points = wide.matches ? wideCount : narrowCount;
       const start = frameOf(current, width, height);
       const end = frameOf(next, width, height);
@@ -189,8 +189,10 @@ export function SignalField({
         [current, 1 - clamp01(morph * 3)],
         [next, clamp01(morph * 3 - 2)],
       ] as const) {
-        if (weight === 0) continue;
-        ctx.globalAlpha = weight;
+        // The labels wait for the points of the first drawing.
+        const strength = weight * clamp01(intro * 3 - 2);
+        if (strength === 0) continue;
+        ctx.globalAlpha = strength;
         for (const label of shape.labels) {
           ctx.fillText(label.text, cx + label.x * scale, cy + label.y * scale);
         }
@@ -218,7 +220,7 @@ export function SignalField({
       last = now;
       intro = Math.min(1, intro + delta / INTRO);
       const target = readProgress();
-      shown = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-delta * 9));
+      shown = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-delta * 5.5));
       report(target);
       const force = pointer.over ? 1 : 0;
       pointer.force += (force - pointer.force) * (1 - Math.exp(-delta * 7));

@@ -1,5 +1,5 @@
 const SUMMARY =
-  "Opero un honeypot propio con tráfico real de internet y escribo mis investigaciones de forense de memoria, red y endpoints.";
+  "Me gusta entender qué pasa detrás de cada sistema, conectar evidencias y comprender una amenaza más allá de la alerta. Busco mi primera experiencia profesional en un SOC.";
 
 /**
  * Canonical metadata for the portfolio.
@@ -11,9 +11,9 @@ const SUMMARY =
 export const SITE = {
   /** Full document title, also used as the page title once hydrated. */
   title: "Santiago Daniel Sandili — Security Analyst L1 / Blue Team",
-  /** Home page opening sentence and meta description. */
+  /** Home page opening text and meta description. */
   description: SUMMARY,
-  /** Same sentence for Open Graph and Twitter cards. */
+  /** Same text for Open Graph and Twitter cards. */
   tagline: SUMMARY,
   /** Public root URL of the deployed site. */
   url: "https://dsandili06.github.io/",

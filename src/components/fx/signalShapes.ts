@@ -383,12 +383,11 @@ const matrix: Shape = {
   },
 };
 
-/** One formation per step of the home story: hero, ti-pot, its four findings and the coverage. */
-export const STORY_SHAPES: Shape[] = [attacks, pot, proxy, escape, mirai, awsKey, matrix];
+/** The planet of the hero, which is a story of one step. */
+export const HERO_SHAPES: Shape[] = [attacks];
 
-/** On narrow screens the hero has its own planet, and the rest is swiped sideways. */
-export const HERO_SHAPES: Shape[] = STORY_SHAPES.slice(0, 1);
-export const SWIPE_SHAPES: Shape[] = STORY_SHAPES.slice(1);
+/** One formation per step of the ti-pot story: the project, its four findings and the coverage. */
+export const TI_POT_SHAPES: Shape[] = [pot, proxy, escape, mirai, awsKey, matrix];
 
 /** Deterministic seeds, so the drawing is identical on every visit. */
 export function createSeeds(count: number): Seed[] {
