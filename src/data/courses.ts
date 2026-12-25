@@ -262,42 +262,4 @@ export const INSTITUTIONS: Record<string, InstitutionMeta> = {
   },
 };
 
-export const INSTITUTION_ORDER: string[] = [
-  "Coursera/Google",
-  "TryHackMe",
-  "Cisco",
-  "Fortinet",
-  "Palo Alto Networks",
-  "LinkedIn Learning",
-  "DOJO COMMUNITY",
-  "Academia de Capacitación en Ciberseguridad",
-];
-
-export type CourseGroup = {
-  org: string;
-  courses: Course[];
-  meta?: InstitutionMeta;
-};
-
-export const COURSE_GROUPS: CourseGroup[] = (() => {
-  const groups: CourseGroup[] = INSTITUTION_ORDER.map((orgName) => ({
-    org: orgName,
-    courses: COURSES.filter((c) => c.org === orgName),
-    meta: INSTITUTIONS[orgName],
-  })).filter((group) => group.courses.length > 0);
-
-  // Fallback to preserve any orgs not explicitly in INSTITUTION_ORDER
-  const handledOrgs = new Set(INSTITUTION_ORDER);
-  const remainingOrgs = Array.from(new Set(COURSES.map((c) => c.org))).filter(
-    (org) => !handledOrgs.has(org),
-  );
-  for (const org of remainingOrgs) {
-    groups.push({
-      org,
-      courses: COURSES.filter((c) => c.org === org),
-      meta: INSTITUTIONS[org],
-    });
-  }
-
-  return groups;
-})();
+export const institutionName = ({ org }: Course) => INSTITUTIONS[org]?.shortName ?? org;

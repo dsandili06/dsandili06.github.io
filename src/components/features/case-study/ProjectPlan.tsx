@@ -19,7 +19,7 @@ import {
   sharedStart,
 } from "@/components/features/case-study/planLayout";
 import { ACTION_SECONDARY_CLASS } from "@/components/ui/actionLinkStyles";
-import { getLenis } from "@/lib/lenis";
+import { revealBelow } from "@/lib/revealBelow";
 import type { CaseStudy, CaseStudyPlanEntry } from "@/types";
 
 const FOCUS =
@@ -30,10 +30,6 @@ const TAB_CLASS = `min-h-[44px] cursor-pointer rounded-xs border text-sm font-me
 const STEP_CLASS = `inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xs border border-foreground/20 text-foreground transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] ${FOCUS}`;
 
 const NOTE_CLASS = "font-mono text-xs text-[var(--muted-foreground)]";
-
-/** Pixels of the explanation to show after a choice, and the most they take of the window. */
-const PEEK = 300;
-const PEEK_PART = 0.36;
 
 function toneClass(selected: boolean, lit: boolean): string {
   if (selected) return "border-[var(--accent)] bg-[var(--accent)] text-[var(--background)]";
@@ -90,16 +86,7 @@ export function ProjectPlan({ plan }: { plan: CaseStudy["plan"] }) {
       const kept = sharedStart(path, active.path.filter(isLit));
       setTrip({ id, hop: reduced ? Infinity : 0, kept });
     }
-    // On small screens the explanation can be below the fold: bring it in, just enough.
-    const panel = panelRef.current;
-    if (!panel) return;
-    const peek = Math.min(PEEK, window.innerHeight * PEEK_PART);
-    const missing = panel.getBoundingClientRect().top + peek - window.innerHeight;
-    if (missing <= 0) return;
-    const top = window.scrollY + missing;
-    const lenis = getLenis();
-    if (lenis && !reduced) lenis.scrollTo(top);
-    else window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+    revealBelow(panelRef.current);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

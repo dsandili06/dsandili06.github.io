@@ -26,26 +26,38 @@ describe("Proyectos", () => {
     expect(screen.getByText(/Son 12 de las 16 reglas del script\. Las otras 4/)).toBeVisible();
   });
 
-  it("opens each question without closing the others, and the closed ones cannot take the focus", () => {
-    render(<Proyectos />);
-    const question = (index: number) =>
-      screen.getByRole("button", { name: new RegExp(scripts[index].name) });
-    const panel = (index: number) =>
-      document.getElementById(question(index).getAttribute("aria-controls")!)!;
+  const question = (index: number) => screen.getAllByRole("tab")[index];
+  const panel = (index: number) =>
+    document.getElementById(question(index).getAttribute("aria-controls")!)!;
 
-    expect(question(0)).toHaveAttribute("aria-expanded", "true");
+  it("shows below the answer of the chosen question, and the others cannot take the focus", () => {
+    render(<Proyectos />);
+    expect(screen.getAllByRole("tab")).toHaveLength(scripts.length);
+    scripts.forEach((script, index) => expect(question(index)).toHaveTextContent(script.question));
+    expect(question(0)).toHaveAttribute("aria-selected", "true");
     expect(panel(0)).not.toHaveAttribute("inert");
     expect(panel(1)).toHaveAttribute("inert");
 
-    // If the first one closed, the second one would move up and away from the visitor.
     fireEvent.click(question(1));
-    expect(question(0)).toHaveAttribute("aria-expanded", "true");
-    expect(panel(0)).not.toHaveAttribute("inert");
+    expect(question(0)).toHaveAttribute("aria-selected", "false");
+    expect(question(1)).toHaveAttribute("aria-selected", "true");
+    expect(panel(0)).toHaveAttribute("inert");
     expect(panel(1)).not.toHaveAttribute("inert");
     expect(panel(1)).toHaveTextContent(scripts[1].command);
+  });
 
-    fireEvent.click(question(1));
-    expect(question(1)).toHaveAttribute("aria-expanded", "false");
-    expect(panel(1)).toHaveAttribute("inert");
+  it("walks through the questions with the arrow keys, with one stop of the Tab key", () => {
+    render(<Proyectos />);
+    const last = scripts.length - 1;
+    question(0).focus();
+    fireEvent.keyDown(question(0), { key: "ArrowLeft" });
+    expect(question(last)).toHaveFocus();
+    expect(question(last)).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(question(last), { key: "ArrowRight" });
+    expect(question(0)).toHaveFocus();
+    fireEvent.keyDown(question(0), { key: "End" });
+    expect(question(last)).toHaveFocus();
+    const stops = screen.getAllByRole("tab").filter((tab) => tab.tabIndex === 0);
+    expect(stops).toEqual([question(last)]);
   });
 });

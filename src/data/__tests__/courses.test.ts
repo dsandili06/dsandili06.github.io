@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   COURSES,
   COURSES_BY_DATE,
-  COURSE_GROUPS,
   courseThumb,
   FEATURED_COURSES,
+  INSTITUTIONS,
 } from "@/data/courses";
 
 describe("COURSES data integrity", () => {
@@ -38,7 +38,7 @@ describe("COURSES data integrity", () => {
     }
   });
 
-  it("each course has a valid date and a small version of its certificate", () => {
+  it("each course has a valid date, and they can be read from first to last", () => {
     for (const c of COURSES) {
       expect(new Date(c.date).toISOString().slice(0, 10)).toBe(c.date);
       expect(fs.existsSync(path.resolve(process.cwd(), "public", courseThumb(c).slice(1)))).toBe(
@@ -78,47 +78,22 @@ describe("FEATURED_COURSES", () => {
   });
 });
 
-describe("COURSE_GROUPS data integrity", () => {
-  it("should group all courses by org", () => {
-    const totalInGroups = COURSE_GROUPS.reduce((sum, g) => sum + g.courses.length, 0);
-    expect(totalInGroups).toBe(COURSES.length);
+describe("INSTITUTIONS data integrity", () => {
+  it("every course org should map to an existing registered institution", () => {
+    for (const { org } of COURSES) expect(INSTITUTIONS[org]).toBeDefined();
   });
 
-  it("should have a Coursera/Google group with multiple courses", () => {
-    const google = COURSE_GROUPS.find((g) => g.org === "Coursera/Google");
-    expect(google).toBeDefined();
-    expect(google!.courses.length).toBeGreaterThanOrEqual(8);
-  });
-
-  it("each group should have valid institution metadata", () => {
-    for (const group of COURSE_GROUPS) {
-      expect(group.meta).toBeDefined();
-      expect(group.meta?.id).toBeTruthy();
-      expect(group.meta?.code).toBeTruthy();
-      expect(group.meta?.domain).toBeTruthy();
-      expect(group.meta?.description).toBeTruthy();
-    }
-  });
-
-  it("groups cover every course exactly once", () => {
-    expect(COURSE_GROUPS.length).toBeGreaterThan(0);
-    const grouped = COURSE_GROUPS.reduce((total, group) => total + group.courses.length, 0);
-    expect(grouped).toBe(COURSES.length);
-  });
-
-  it("each badge path in metadata should reference an existing file in public/badges/", () => {
-    for (const group of COURSE_GROUPS) {
-      if (group.meta?.badge) {
-        expect(group.meta.badge).toMatch(/^\/badges\/.+/);
-        const filePath = path.resolve(process.cwd(), "public", group.meta.badge.replace(/^\//, ""));
-        expect(fs.existsSync(filePath)).toBe(true);
-      }
-    }
-  });
-
-  it("each institution code should be an uppercase string of 3 to 4 characters", () => {
-    for (const group of COURSE_GROUPS) {
-      expect(group.meta?.code).toMatch(/^[A-Z]{3,4}$/);
+  it("each institution should have valid metadata and an existing badge", () => {
+    for (const { id, code, domain, description, shortName, badge } of Object.values(INSTITUTIONS)) {
+      expect(id).toBeTruthy();
+      expect(code).toMatch(/^[A-Z]{3,4}$/);
+      expect(domain).toBeTruthy();
+      expect(description).toBeTruthy();
+      expect(shortName).toBeTruthy();
+      expect(shortName.length).toBeLessThanOrEqual(25);
+      if (!badge) continue;
+      expect(badge).toMatch(/^\/badges\/.+/);
+      expect(fs.existsSync(path.resolve(process.cwd(), "public", badge.slice(1)))).toBe(true);
     }
   });
 
@@ -133,28 +108,6 @@ describe("COURSE_GROUPS data integrity", () => {
       if (c.cert) {
         expect(c.cert).toMatch(/\.(webp|png)$/i);
       }
-    }
-  });
-
-  it("Coursera/Google group should contain only its own courses", () => {
-    const google = COURSE_GROUPS.find((g) => g.org === "Coursera/Google");
-    expect(google).toBeDefined();
-    expect(google!.courses.length).toBeGreaterThan(0);
-    expect(google!.courses.length).toBe(COURSES.filter((c) => c.org === "Coursera/Google").length);
-  });
-
-  it("every group shortName should be defined and reasonably compact (<= 25 chars) for sidebar layout", () => {
-    for (const group of COURSE_GROUPS) {
-      expect(group.meta?.shortName).toBeTruthy();
-      expect(group.meta!.shortName.length).toBeLessThanOrEqual(25);
-    }
-  });
-
-  it("every course org should map to an existing registered institution in INSTITUTIONS", () => {
-    for (const c of COURSES) {
-      const group = COURSE_GROUPS.find((g) => g.org === c.org);
-      expect(group).toBeDefined();
-      expect(group?.meta).toBeDefined();
     }
   });
 });

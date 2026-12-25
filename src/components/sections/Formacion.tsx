@@ -1,16 +1,12 @@
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Section } from "@/components/primitives/Section";
 import { CourseDeck } from "@/components/features/courses/CourseDeck";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
-import {
-  ACTION_SECONDARY_CLASS,
-  ACTION_TEXT_CLASS,
-  STRETCHED_LINK_CLASS,
-} from "@/components/ui/actionLinkStyles";
+import { ACTION_TEXT_CLASS, STRETCHED_LINK_CLASS } from "@/components/ui/actionLinkStyles";
 import { CERTIFICATIONS } from "@/data/certifications";
-import { COURSE_GROUPS, COURSES } from "@/data/courses";
+import { COURSES } from "@/data/courses";
 import { STACK_GROUPS } from "@/data/stack";
 import { useBadgeRoll } from "@/hooks/useBadgeRoll";
 import type { Certification } from "@/types";
@@ -91,64 +87,19 @@ function CertificationRow({ certification: c }: { certification: Certification }
   );
 }
 
-function Courses() {
-  const [open, setOpen] = useState(false);
-  const listId = useId();
+const INSTITUTION_COUNT = new Set(COURSES.map(({ org }) => org)).size;
 
+function Courses() {
   return (
     <div id="cursos" className="mt-20 md:mt-28">
       <h3 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground">
         Cursos
       </h3>
       <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-pretty text-[var(--muted-foreground)]">
-        {COURSES.length} cursos terminados en {COURSE_GROUPS.length} instituciones. Cada rama es una
-        certificación, con los cursos que llevaron a ella. Tocá un punto o un certificado para
-        verlo.
+        {COURSES.length} cursos terminados en {INSTITUTION_COUNT} instituciones. Deslizá sobre los
+        certificados para hojearlos, del primero al último.
       </p>
       <CourseDeck />
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => setOpen((value) => !value)}
-        className={`${ACTION_SECONDARY_CLASS} mt-8 cursor-pointer`}
-      >
-        {open ? "Ocultar la lista" : `Ver los ${COURSES.length} cursos en lista`}
-        <ChevronDown
-          aria-hidden="true"
-          className={`size-4 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      <div id={listId} hidden={!open} className="mt-8 gap-x-16 md:columns-2">
-        {COURSE_GROUPS.map((group) => (
-          <section
-            key={group.org}
-            className="break-inside-avoid border-t border-border-dim pb-6 pt-5"
-          >
-            <h4 className="font-display text-lg font-bold leading-snug text-foreground">
-              {group.meta?.shortName ?? group.org}
-            </h4>
-            <ul className="mt-1">
-              {group.courses.map((course) => (
-                <li key={course.n}>
-                  {course.cert ? (
-                    <button
-                      type="button"
-                      onClick={() => course.cert && openCertificateBySrc(course.cert)}
-                      aria-label={`Ver certificado de ${course.title}`}
-                      className="min-h-[44px] w-full cursor-pointer rounded-xs py-1.5 text-left text-base leading-snug text-foreground/80 transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                    >
-                      {course.title}
-                    </button>
-                  ) : (
-                    <span className="block py-2 text-base text-foreground/80">{course.title}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
     </div>
   );
 }

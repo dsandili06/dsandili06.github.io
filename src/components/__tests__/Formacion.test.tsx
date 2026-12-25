@@ -62,35 +62,12 @@ describe("Formacion", () => {
     );
   });
 
-  it("keeps the courses collapsed until asked, then lists all of them", () => {
+  it("shows the courses once, in the deck, with the certifications free of them", () => {
     render(<Formacion />);
-    const toggle = screen.getByRole("button", {
-      name: `Ver los ${COURSES.length} cursos en lista`,
-    });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const list = document.getElementById(toggle.getAttribute("aria-controls")!)!;
-    expect(list).not.toBeVisible();
-
-    fireEvent.click(toggle);
-
-    expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(list).toBeVisible();
-    expect(within(list).getAllByRole("listitem")).toHaveLength(COURSES.length);
-
-    fireEvent.click(screen.getByRole("button", { name: "Ocultar la lista" }));
-    expect(list).not.toBeVisible();
-  });
-
-  it("opens the certificate of a course", () => {
-    render(<Formacion />);
-    const toggle = screen.getByRole("button", { name: /Ver los \d+ cursos/ });
-    fireEvent.click(toggle);
-    const list = document.getElementById(toggle.getAttribute("aria-controls")!)!;
-    const course = COURSES.find((c) => c.cert)!;
-    fireEvent.click(
-      within(list).getByRole("button", { name: `Ver certificado de ${course.title}` }),
-    );
-    expect(capture.requests).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Cursos" })).toBeInTheDocument();
+    expect(screen.getByText(/^21 cursos terminados en 8 instituciones\./)).toBeInTheDocument();
+    expect(document.querySelectorAll(".course-sheet")).toHaveLength(COURSES.length);
+    expect(document.querySelectorAll("[aria-expanded]")).toHaveLength(0);
   });
 
   it("lists every tool of a group together", () => {

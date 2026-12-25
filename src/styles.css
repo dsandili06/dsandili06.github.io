@@ -849,21 +849,6 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
 .course-deck {
   container-type: inline-size;
 }
-/* In sight while the drawing is longer than the screen, and then in its place over the deck. */
-.course-caption {
-  position: sticky;
-  bottom: 0;
-  z-index: 101;
-  /* A little wider than the text, so no letter of the drawing shows beside it. */
-  margin-inline: -0.5rem;
-  padding: 0.5rem;
-  background: var(--background);
-}
-@media (width < 64rem) {
-  .course-caption {
-    box-shadow: 0 -1rem 1rem var(--background);
-  }
-}
 .course-stack {
   --sheet: clamp(15.5rem, 44cqw, 31rem);
   --step: calc((100cqw - var(--sheet)) / (var(--n) - 1));
@@ -1040,134 +1025,78 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   }
 }
 
-/* Scripts: a question that opens its answer. It is still and complete without `data-ask`. */
-.ask-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 1.25rem;
-  align-items: center;
-  padding-block: 1.1rem;
-}
-.ask-question {
+/* Scripts: questions that run like a paragraph, and the answer of the chosen one below. */
+.asks {
+  max-width: 28em;
   font-family: var(--font-display);
-  font-size: clamp(1.55rem, 7vw, 1.9rem);
+  font-size: 1.65rem;
   font-weight: 700;
-  line-height: 1.15;
+  /* On a phone each line is also a place to tap. */
+  line-height: 2.95rem;
   letter-spacing: -0.03em;
-  text-wrap: balance;
-  color: var(--foreground);
-  transition: color 0.3s;
+  text-wrap: pretty;
 }
-.ask-name {
-  grid-row: 2;
-  grid-column: 1;
-  margin-top: 0.4rem;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: var(--accent);
-}
-.ask-sign {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  width: 1.35rem;
-  height: 1.35rem;
+.ask {
+  padding-block: 0.45rem;
+  border-radius: 2px;
   color: var(--muted-foreground);
-  transition:
-    rotate 0.35s var(--ease),
-    color 0.3s;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  box-decoration-break: clone;
+  cursor: pointer;
+  transition: color 0.25s;
 }
-.ask-row:hover .ask-question,
-.ask-row:hover .ask-sign {
-  color: var(--accent);
+.ask:hover {
+  color: var(--foreground);
 }
-.ask[data-open] .ask-question,
-.ask[data-open] .ask-sign {
+.ask[aria-selected="true"] {
   color: var(--accent-amber);
 }
-.ask[data-open] .ask-sign {
-  rotate: 45deg;
+.ask:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.ask-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
+.ask-answer {
+  grid-area: 1 / 1;
   transition:
-    grid-template-rows 0.5s var(--ease),
-    visibility 0s 0.5s;
+    opacity 0.3s 0.08s,
+    visibility 0s;
 }
-.ask[data-open] .ask-panel {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition-delay: 0s;
+.ask-answer[inert] {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 @media (min-width: 768px) {
-  .ask-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    column-gap: 2rem;
-    padding-block: 1.15rem 1.25rem;
-  }
-  .ask-question {
-    grid-row: 1;
-    grid-column: 1;
-    font-size: clamp(1.9rem, 3.7vw, 3rem);
-  }
-  .ask-name {
-    grid-row: 1;
-    grid-column: 2;
-    margin-top: 0;
-    font-size: 1.05rem;
-  }
-  .ask-sign {
-    grid-row: 1;
-    grid-column: 3;
+  .asks {
+    font-size: clamp(2rem, 3.1vw, 2.6rem);
+    line-height: 1.4;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ask * {
+  .ask,
+  .ask-answer {
     transition: none;
   }
 }
-/* `text-fill-color` and not `color`: that one has a transition, and the text would blink. */
+/* Each question lights up in its turn, as if it was being asked. */
 @media screen {
-  .ask[data-ask="ready"] .ask-question {
-    -webkit-text-fill-color: color-mix(in srgb, var(--muted-foreground) 45%, var(--background));
+  .ask[data-ask="ready"] {
+    color: color-mix(in srgb, var(--muted-foreground) 35%, var(--background));
+    transition: none;
   }
-  .ask[data-ask="ready"] .ask-name {
-    clip-path: inset(0 100% 0 0);
-  }
-  .ask[data-ask="run"] .ask-question {
-    --ink: var(--foreground);
-    -webkit-text-fill-color: transparent;
-    background: linear-gradient(
-        90deg,
-        var(--ink) 50%,
-        color-mix(in srgb, var(--muted-foreground) 45%, var(--background)) 50%
-      )
-      100% 0 / 200% 100%;
-    background-clip: text;
-    animation: ask-read 0.8s var(--ease) var(--wait) both;
-  }
-  .ask[data-ask="run"][data-open] .ask-question {
-    --ink: var(--accent-amber);
-  }
-  .ask[data-ask="run"] .ask-name {
-    animation: ask-answer 0.5s steps(18) calc(var(--wait) + 0.5s) both;
+  .ask[data-ask="run"] {
+    animation: ask-turn 0.7s linear var(--wait) backwards;
   }
 }
-@keyframes ask-read {
+@keyframes ask-turn {
   from {
-    background-position: 100% 0;
+    color: color-mix(in srgb, var(--muted-foreground) 35%, var(--background));
   }
-  to {
-    background-position: 0 0;
-  }
-}
-@keyframes ask-answer {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
+  35% {
+    color: var(--accent-amber);
   }
 }
 
@@ -1409,7 +1338,7 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
 }
 
 /*
- * Drawings that trace themselves (`CaseFigure`, `CourseBranches`). `playWhenSeen` sets the
+ * Drawings that trace themselves (`CaseFigure`). `playWhenSeen` sets the
  * attribute and removes it at the end, so at rest every line is whole. The lines have a
  * `pathLength` of 1, `--at` is when each piece starts and `--for` how long its line takes.
  */
