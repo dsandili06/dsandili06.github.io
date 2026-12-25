@@ -1,30 +1,100 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { SignalField } from "@/components/fx/SignalField";
 import { TI_POT_SHAPES } from "@/components/fx/signalShapes";
 import { ACTION_PRIMARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { TI_POT } from "@/data/tiPot";
+import { useMediaQuery, WIDE } from "@/hooks/useMediaQuery";
 
-const STEP_CLASS = "lg:flex lg:w-5/12 lg:flex-col lg:justify-center lg:pr-10";
-/** The height of the last one is also the `lastStep` of the story, in the home route. */
-const SLIDE_CLASS = `signal-slide ${STEP_CLASS} lg:min-h-[62svh]`;
-const STEP_TITLE_CLASS =
-  "font-display text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors duration-500 md:text-4xl";
-const STEP_BODY_CLASS =
-  "mt-2 max-w-[46ch] text-lg leading-relaxed text-pretty text-foreground/85 transition-colors duration-500 lg:mt-4";
-const COVERAGE_TITLE = "44 técnicas de MITRE ATT&CK";
-const SLIDE_TITLES = [
-  "Lo que recibe",
-  ...TI_POT.highlights.map(({ term }) => term),
-  COVERAGE_TITLE,
+/** On wide screens the text takes this column, and the drawing the rest. */
+const COLUMN_CLASS = "lg:w-5/12 lg:pr-10";
+const BODY_CLASS = "max-w-[46ch] text-lg leading-relaxed text-pretty text-foreground/85";
+
+/** In the order of TI_POT_SHAPES. */
+const CASES = [
+  {
+    title: "Lo que recibe",
+    text: "Entre 10.000 y 20.000 eventos por día. Entre ellos aparecieron estos cuatro casos.",
+  },
+  ...TI_POT.highlights.map(({ term, detail }) => ({ title: term, text: detail })),
+  {
+    title: "44 técnicas de MITRE ATT&CK",
+    text: "Es lo que reconoce hoy. El código es privado; el caso de estudio explica cómo está hecho.",
+  },
 ];
 
-/**
- * On wide screens each block is a step of `SignalStory`, in the order of TI_POT_SHAPES.
- * On narrow ones the list is swiped sideways, and the swipe itself reshapes the drawing.
- */
 export function TiPot() {
+  const wide = useMediaQuery(WIDE);
+  return (
+    <section
+      id="ti-pot"
+      aria-labelledby="ti-pot-titulo"
+      className="section-rule relative pb-14 pt-16 md:pt-24 lg:flex lg:min-h-[calc(100svh-4rem)] lg:flex-col lg:justify-center lg:py-12"
+    >
+      <header className={COLUMN_CLASS}>
+        <h2
+          id="ti-pot-titulo"
+          className="font-display text-5xl font-bold leading-none tracking-[-0.035em] text-foreground md:text-7xl"
+        >
+          ti-pot
+        </h2>
+        <p className={`${BODY_CLASS} mt-4`}>{TI_POT.summary}</p>
+      </header>
+      {wide ? <CaseList /> : <CaseSlides />}
+    </section>
+  );
+}
+
+/** Wide screens: one case open at a time, with its drawing beside the list. */
+function CaseList() {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(0);
+  const id = useId();
+  return (
+    <>
+      <div className="absolute inset-y-0 -right-6 left-5/12">
+        <div className="sticky top-16 h-[calc(100svh-4rem)]">
+          <SignalField storyRef={listRef} shapes={TI_POT_SHAPES} drive="pick" step={open} />
+        </div>
+      </div>
+      <div className={COLUMN_CLASS}>
+        <ul ref={listRef} className="case-list">
+          {CASES.map(({ title, text }, index) => (
+            <li
+              key={title}
+              data-open={index === open || undefined}
+              onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(index)}
+            >
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={index === open}
+                  aria-disabled={index === open || undefined}
+                  aria-controls={`${id}-${index}`}
+                  onClick={() => setOpen(index)}
+                >
+                  {title}
+                </button>
+              </h3>
+              <div id={`${id}-${index}`} className="case-text">
+                <div>
+                  <p>{text}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6">
+          <CaseStudyLink />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Narrow screens: the list is swiped sideways, and the swipe itself reshapes the drawing. */
+function CaseSlides() {
   const listRef = useRef<HTMLOListElement>(null);
   const [slide, setSlide] = useState(0);
 
@@ -40,53 +110,22 @@ export function TiPot() {
   };
 
   return (
-    <section
-      id="ti-pot"
-      aria-labelledby="ti-pot-titulo"
-      className="section-rule relative pb-14 pt-16 md:pt-24 lg:py-0"
-    >
-      <header data-signal-step className={`${STEP_CLASS} lg:min-h-[calc(100svh-4rem)]`}>
-        <h2
-          id="ti-pot-titulo"
-          className="font-display text-5xl font-bold leading-none tracking-[-0.035em] text-foreground transition-colors duration-500 md:text-7xl"
-        >
-          ti-pot
-        </h2>
-        <p className={`${STEP_BODY_CLASS} mt-4`}>{TI_POT.summary}</p>
-        <p className={`${STEP_BODY_CLASS} hidden lg:block`}>
-          Recibe entre 10.000 y 20.000 eventos por día. Entre ellos aparecieron estos cuatro casos.
-        </p>
-      </header>
-
-      <div className="signal-drawing mt-4 lg:hidden">
+    <>
+      <div className="signal-drawing mt-4">
         <SignalField storyRef={listRef} shapes={TI_POT_SHAPES} drive="swipe" onStep={setSlide} />
       </div>
       <ol ref={listRef} className="signal-swipe">
-        <li data-signal-slide className="signal-slide lg:hidden">
-          <h3 className={STEP_TITLE_CLASS}>{SLIDE_TITLES[0]}</h3>
-          <p className={STEP_BODY_CLASS}>
-            Entre 10.000 y 20.000 eventos por día. Entre ellos aparecieron estos cuatro casos.
-          </p>
-        </li>
-        {TI_POT.highlights.map(({ term, detail }) => (
-          <li key={term} data-signal-step data-signal-slide className={SLIDE_CLASS}>
-            <h3 className={STEP_TITLE_CLASS}>{term}</h3>
-            <p className={STEP_BODY_CLASS}>{detail}</p>
+        {CASES.map(({ title, text }) => (
+          <li key={title} data-signal-slide className="signal-slide">
+            <h3 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground transition-colors duration-500 md:text-4xl">
+              {title}
+            </h3>
+            <p className={`${BODY_CLASS} mt-2 transition-colors duration-500`}>{text}</p>
           </li>
         ))}
-        <li data-signal-step data-signal-slide className={SLIDE_CLASS}>
-          <h3 className={STEP_TITLE_CLASS}>{COVERAGE_TITLE}</h3>
-          <p className={STEP_BODY_CLASS}>
-            Es lo que reconoce hoy. El código es privado; el caso de estudio explica cómo está
-            hecho.
-          </p>
-          <div className="mt-7 hidden lg:block">
-            <CaseStudyLink />
-          </div>
-        </li>
       </ol>
-      <div role="group" aria-label="Casos de ti-pot" className="mt-2 flex gap-1.5 lg:hidden">
-        {SLIDE_TITLES.map((title, index) => (
+      <div role="group" aria-label="Casos de ti-pot" className="mt-2 flex gap-1.5">
+        {CASES.map(({ title }, index) => (
           <button
             key={title}
             type="button"
@@ -99,14 +138,13 @@ export function TiPot() {
           </button>
         ))}
       </div>
-      <div className="mt-3 lg:hidden">
+      <div className="mt-3">
         <CaseStudyLink />
       </div>
-    </section>
+    </>
   );
 }
 
-/** Rendered twice: closing the last step on wide screens, always in view on narrow ones. */
 function CaseStudyLink() {
   return (
     <Link to="/proyectos/ti-pot" className={ACTION_PRIMARY_CLASS}>

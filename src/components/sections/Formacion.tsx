@@ -4,10 +4,10 @@ import { ArrowUpRight } from "lucide-react";
 import { Section } from "@/components/primitives/Section";
 import { CourseDeck } from "@/components/features/courses/CourseDeck";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
+import { ToolThreads } from "@/components/features/tools/ToolThreads";
 import { ACTION_TEXT_CLASS, STRETCHED_LINK_CLASS } from "@/components/ui/actionLinkStyles";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { COURSES } from "@/data/courses";
-import { STACK_GROUPS } from "@/data/stack";
 import { useBadgeRoll } from "@/hooks/useBadgeRoll";
 import type { Certification } from "@/types";
 
@@ -110,16 +110,11 @@ function Tools() {
       <h3 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-foreground">
         Herramientas
       </h3>
-      <dl className="mt-6 grid border-b border-border-dim md:grid-cols-2 md:gap-x-16">
-        {STACK_GROUPS.map((group) => (
-          <div key={group.title} className="border-t border-border-dim py-5">
-            <dt className="font-display text-base font-bold text-foreground">{group.title}</dt>
-            <dd className="mt-1.5 text-base leading-relaxed text-foreground/85">
-              {group.tools.join(", ")}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-pretty text-[var(--muted-foreground)]">
+        Cada línea une una herramienta con un lugar donde la usé: un writeup, un proyecto o un
+        curso. Tocá un lugar para abrirlo.
+      </p>
+      <ToolThreads />
     </div>
   );
 }

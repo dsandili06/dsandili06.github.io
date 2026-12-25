@@ -394,15 +394,15 @@ export function CommandPalette() {
                   {/* Grupo: Herramientas del Arsenal */}
                   <Command.Group heading="Herramientas" className={GROUP_CLASS}>
                     {STACK_GROUPS.flatMap((grp) =>
-                      grp.tools.map((tool) => (
+                      grp.tools.map(({ name }) => (
                         <Command.Item
-                          key={`${grp.title}-${tool}`}
-                          value={`${tool} ${grp.title}`}
+                          key={`${grp.title}-${name}`}
+                          value={`${name} ${grp.title}`}
                           onSelect={() => goToSection("stack")}
                           className={ITEM_CLASS}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="truncate font-medium">{tool}</span>
+                            <span className="truncate font-medium">{name}</span>
                           </div>
                           <span className={NOTE_CLASS}>{grp.title}</span>
                         </Command.Item>

@@ -8,7 +8,7 @@
 export type LenisInstance = {
   stop: () => void;
   start: () => void;
-  scrollTo: (target: Element | number, opts?: { offset?: number }) => void;
+  scrollTo: (target: Element | number, opts?: { offset?: number; immediate?: boolean }) => void;
 };
 
 export function getLenis(): LenisInstance | undefined {

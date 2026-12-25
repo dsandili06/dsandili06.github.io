@@ -127,9 +127,15 @@ export type CertificateEntry = {
   review?: CertificateReviewId;
 };
 
+export type StackTool = {
+  name: string;
+  /** Where it was used: slug of a writeup, or `scripts`, `ti-pot` or `soc-l1-path`. */
+  usedIn: string[];
+};
+
 export type StackGroup = {
   title: string;
-  tools: string[];
+  tools: StackTool[];
 };
 
 /** Screenshot shown in a project case study (public path + intrinsic size). */

@@ -4,6 +4,7 @@ import type { Segment } from "@/components/features/detector/detectPowerShell";
 import type { Part, PartGloss } from "@/components/features/detector/translatePowerShell";
 
 const DECODE_INTERVAL = 36;
+const DECODED_TEXT = "font-mono text-[0.92em] font-normal text-foreground [overflow-wrap:anywhere]";
 
 export function CommandText({ segments }: { segments: Segment[] }) {
   return segments.map(({ text, severity }, index) => (
@@ -33,7 +34,7 @@ function Decoded({ encoded, wait }: { encoded: { source: string; text: string };
   }, [text, wait]);
 
   return (
-    <code className="font-mono text-[0.92em] font-normal text-foreground [overflow-wrap:anywhere]">
+    <code className={DECODED_TEXT}>
       {text.slice(0, length)}
       {source.slice(length, text.length)}
     </code>
@@ -46,7 +47,14 @@ function GlossText({ gloss, wait, play }: { gloss: PartGloss; wait: number; play
     <span className="gloss-text">
       {text}
       {encoded && (
-        <>: {play ? <Decoded encoded={encoded} wait={wait} /> : <code>{encoded.text}</code>}</>
+        <>
+          :{" "}
+          {play ? (
+            <Decoded encoded={encoded} wait={wait} />
+          ) : (
+            <code className={DECODED_TEXT}>{encoded.text}</code>
+          )}
+        </>
       )}
       {notes.length > 0 && <sup className="gloss-note">{notes.join(" ")}</sup>}
     </span>

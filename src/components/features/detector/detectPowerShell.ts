@@ -43,3 +43,15 @@ export function detectPowerShell(command: string): Detection {
   }
   return { hits, max: LEVELS[max], matches, segments };
 }
+
+/** The rules that already fired when only the first `length` letters are written. */
+export function detectSoFar(
+  { hits, matches }: Pick<Detection, "hits" | "matches">,
+  length: number,
+): Pick<Detection, "hits" | "max"> {
+  const fired = hits.filter((rule) =>
+    matches.some((match) => match.rule === rule && match.end <= length),
+  );
+  const levels = fired.map(({ severity }) => LEVELS.indexOf(severity));
+  return { hits: fired, max: LEVELS[Math.max(0, ...levels)] };
+}

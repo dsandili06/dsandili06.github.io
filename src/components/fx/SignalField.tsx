@@ -18,8 +18,11 @@ type SignalFieldProps = {
   /**
    * `page`: the steps are the `data-signal-step` elements and follow the page scroll.
    * `swipe`: they are the `data-signal-slide` elements and follow the sideways scroll of the story.
+   * `pick`: there are no steps to follow, and the drawing is the one of `step`.
    */
-  drive?: "page" | "swipe";
+  drive?: "page" | "swipe" | "pick";
+  /** Index of the drawing, only for `pick`. */
+  step?: number;
   /** Called with the index of the step being drawn. Must be stable. */
   onStep?: (step: number) => void;
 };
@@ -27,6 +30,8 @@ type SignalFieldProps = {
 const DEFAULT_COUNT = { wide: 3400, narrow: 1800 };
 /** Seconds the points take to go from noise to the first drawing. */
 const INTRO = 2.2;
+/** Seconds the points take to go from one picked drawing to another. */
+const CHANGE = 1.2;
 /** Pixels around the pointer that push the points away. */
 const PUSH_RADIUS = 90;
 /** Point size grows with the drawing, so it stays solid on large screens. */
@@ -49,8 +54,9 @@ function frameOf(shape: Shape, width: number, height: number): Frame {
 }
 
 /**
- * Decorative canvas: the same points rearrange into the drawing of each step as the page
- * scrolls. The steps carry all the content, so the canvas is hidden from assistive tech.
+ * Decorative canvas: the same points rearrange into the drawing of each step as the visitor
+ * scrolls, swipes or picks one. The steps carry all the content, so the canvas is hidden from
+ * assistive tech.
  * It only runs while visible, and with reduced motion it draws one still image per step.
  * The step being drawn gets `data-active`, and the story `data-live` while the canvas works.
  */
@@ -59,10 +65,18 @@ export function SignalField({
   shapes,
   count = DEFAULT_COUNT,
   drive = "page",
+  step = 0,
   onStep,
 }: SignalFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stepRef = useRef(step);
+  const redrawRef = useRef<(() => void) | null>(null);
   const { wide: wideCount, narrow: narrowCount } = count;
+
+  useEffect(() => {
+    stepRef.current = step;
+    redrawRef.current?.();
+  }, [step]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -71,11 +85,14 @@ export function SignalField({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const steps = [
-      ...story.querySelectorAll<HTMLElement>(
-        drive === "swipe" ? "[data-signal-slide]" : "[data-signal-step]",
-      ),
-    ];
+    const steps =
+      drive === "pick"
+        ? []
+        : [
+            ...story.querySelectorAll<HTMLElement>(
+              drive === "swipe" ? "[data-signal-slide]" : "[data-signal-step]",
+            ),
+          ];
     const wide = window.matchMedia(WIDE);
     const reduced = window.matchMedia(REDUCED);
     const styles = getComputedStyle(document.documentElement);
@@ -95,6 +112,13 @@ export function SignalField({
     let intro = 0;
     let activeStep = -1;
     const pointer = { x: 0, y: 0, force: 0, over: false };
+
+    // Only for `pick`: the points as they were last drawn, and the change under way.
+    const kept = drive === "pick" ? seeds.map(emptyPoint) : [];
+    let keptFrame: Frame = { scale: 1, cx: 0, cy: 0 };
+    let base = shapes[stepRef.current];
+    let goal = base;
+    let change = 1;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -121,12 +145,30 @@ export function SignalField({
       return storyProgress(centers, (HEADER + window.innerHeight) / 2);
     };
 
-    const draw = (progress: number, time: number) => {
+    const drawAt = (progress: number, time: number) => {
       const index = Math.min(Math.floor(progress), shapes.length - 1);
-      const current = shapes[index];
       const next = shapes[Math.min(index + 1, shapes.length - 1)];
       // Each drawing holds still around its step; the change takes most of the way.
-      const morph = clamp01((progress - index - 0.12) / 0.76);
+      draw(shapes[index], next, clamp01((progress - index - 0.12) / 0.76), time);
+    };
+
+    /** The points leave from wherever they are, so the choice can change midway. */
+    const pick = () => {
+      const chosen = shapes[stepRef.current];
+      if (chosen === goal) return;
+      const points = kept.map((point) => ({ ...point }));
+      const frame = keptFrame;
+      base = {
+        id: "kept",
+        labels: change < 1 ? [] : goal.labels,
+        frame: () => frame,
+        place: (i, _n, _seed, _t, out) => Object.assign(out, points[i]),
+      };
+      goal = chosen;
+      change = 0;
+    };
+
+    const draw = (current: Shape, next: Shape, morph: number, time: number) => {
       const points = wide.matches ? wideCount : narrowCount;
       const start = frameOf(current, width, height);
       const end = frameOf(next, width, height);
@@ -135,6 +177,8 @@ export function SignalField({
       const cx = mix(start.cx, end.cx, eased);
       const cy = mix(start.cy, end.cy, eased);
       const dot = Math.min(MAX_DOT, Math.max(0.9, scale / REFERENCE_SCALE));
+
+      keptFrame = { scale, cx, cy };
 
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < points; i++) {
@@ -153,6 +197,14 @@ export function SignalField({
           size = mix(from.size, to.size, k);
           alpha = mix(from.alpha, to.alpha, k);
           tone = k < 0.5 ? from.tone : to.tone;
+        }
+        if (drive === "pick") {
+          const point = kept[i];
+          point.x = x;
+          point.y = y;
+          point.size = size;
+          point.alpha = alpha;
+          point.tone = tone;
         }
         if (intro < 1) {
           placeNoise(seed, time, to);
@@ -200,31 +252,44 @@ export function SignalField({
     };
 
     const report = (progress: number) => {
-      const step = Math.round(progress);
-      if (step === activeStep) return;
+      const nearest = Math.round(progress);
+      if (nearest === activeStep) return;
       steps[activeStep]?.removeAttribute("data-active");
-      steps[step]?.setAttribute("data-active", "");
-      activeStep = step;
-      onStep?.(step);
+      steps[nearest]?.setAttribute("data-active", "");
+      activeStep = nearest;
+      onStep?.(nearest);
     };
 
     const drawStill = () => {
       intro = 1;
-      const step = Math.round(readProgress());
-      report(step);
-      draw(step, 2);
+      if (drive === "pick") {
+        goal = shapes[stepRef.current];
+        change = 1;
+        draw(goal, goal, 0, 2);
+        return;
+      }
+      const nearest = Math.round(readProgress());
+      report(nearest);
+      drawAt(nearest, 2);
     };
 
     const loop = (now: number) => {
       const delta = Math.min((now - last) / 1000, 0.1);
       last = now;
       intro = Math.min(1, intro + delta / INTRO);
-      const target = readProgress();
-      shown = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-delta * 5.5));
-      report(target);
       const force = pointer.over ? 1 : 0;
       pointer.force += (force - pointer.force) * (1 - Math.exp(-delta * 7));
-      draw(shown, now / 1000);
+      if (drive === "pick") {
+        pick();
+        change = Math.min(1, change + delta / CHANGE);
+        if (change < 1) draw(base, goal, change, now / 1000);
+        else draw(goal, goal, 0, now / 1000);
+      } else {
+        const target = readProgress();
+        shown = shown < 0 ? target : shown + (target - shown) * (1 - Math.exp(-delta * 5.5));
+        report(target);
+        drawAt(shown, now / 1000);
+      }
       frame = requestAnimationFrame(loop);
     };
 
@@ -268,6 +333,7 @@ export function SignalField({
     });
 
     resize();
+    redrawRef.current = onScroll;
     story.setAttribute("data-live", "");
     if (window.matchMedia(HOVER).matches) {
       canvas.addEventListener("pointermove", onPointerMove);
@@ -280,6 +346,7 @@ export function SignalField({
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     return () => {
       stop();
+      redrawRef.current = null;
       story.removeAttribute("data-live");
       steps[activeStep]?.removeAttribute("data-active");
       observer.disconnect();

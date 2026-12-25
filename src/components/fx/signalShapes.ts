@@ -1,5 +1,5 @@
 /**
- * Point formations for the ti-pot scroll story. Each one draws what its step says:
+ * Point formations for the ti-pot section. Each one draws what its step says:
  * the traffic, the four findings and the ATT&CK coverage. Pure math, no DOM.
  * Coordinates go from -1 to 1 inside a square; `t` is seconds and only drives ambient motion.
  */

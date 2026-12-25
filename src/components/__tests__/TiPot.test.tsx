@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TiPot } from "@/components/sections/TiPot";
 import { TI_POT_SHAPES } from "@/components/fx/signalShapes";
@@ -18,10 +18,10 @@ describe("TiPot section", () => {
       expect(screen.getByText(term)).toBeInTheDocument();
       expect(screen.getByText(detail)).toBeInTheDocument();
     }
-    // One closes the last step on wide screens, the other stays in view on narrow ones.
-    for (const link of screen.getAllByRole("link", { name: "Leer el caso de estudio" })) {
-      expect(link).toHaveAttribute("href", "/proyectos/ti-pot");
-    }
+    expect(screen.getByRole("link", { name: "Leer el caso de estudio" })).toHaveAttribute(
+      "href",
+      "/proyectos/ti-pot",
+    );
   });
 
   it("has one button and one drawing per slide", () => {
@@ -48,5 +48,43 @@ describe("TiPot section", () => {
   it("does not publish IP addresses", () => {
     const { container } = render(<TiPot />);
     expect(container.textContent).not.toMatch(/\d{1,3}(\.\d{1,3}){3}/);
+  });
+});
+
+describe("TiPot section on a wide screen", () => {
+  const matchMedia = window.matchMedia.bind(window);
+  const renderWide = () => {
+    window.matchMedia = (query) => ({ ...matchMedia(query), matches: query.includes("min-width") });
+    return render(<TiPot />);
+  };
+  afterEach(() => {
+    window.matchMedia = matchMedia;
+  });
+  const opened = () =>
+    screen.getAllByRole("button", { expanded: true }).map((button) => button.textContent);
+
+  it("lists one case per drawing, with the first one open", () => {
+    renderWide();
+    expect(screen.getAllByRole("button")).toHaveLength(TI_POT_SHAPES.length);
+    expect(opened()).toEqual(["Lo que recibe"]);
+    expect(screen.getAllByRole("link", { name: "Leer el caso de estudio" })).toHaveLength(1);
+  });
+
+  it("opens the chosen case and closes the previous one", () => {
+    renderWide();
+    const button = screen.getByRole("button", { name: "Mirai" });
+    fireEvent.click(button);
+    expect(opened()).toEqual(["Mirai"]);
+    const text = document.getElementById(button.getAttribute("aria-controls")!);
+    expect(text).toHaveTextContent(TI_POT.highlights[2].detail);
+  });
+
+  it("opens the case under the mouse, but not the one that a finger scrolls over", () => {
+    renderWide();
+    const item = (name: string) => screen.getByRole("button", { name }).closest("li")!;
+    fireEvent.pointerEnter(item("Proxy SOCKS"), { pointerType: "mouse" });
+    expect(opened()).toEqual(["Proxy SOCKS"]);
+    fireEvent.pointerEnter(item("Key de AWS"), { pointerType: "touch" });
+    expect(opened()).toEqual(["Proxy SOCKS"]);
   });
 });

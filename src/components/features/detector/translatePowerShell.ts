@@ -32,6 +32,11 @@ type Span = {
 
 const HIDDEN_LENGTH = 120;
 const LEVELS: (Severity | null)[] = [null, "LOW", "MEDIUM", "HIGH"];
+/**
+ * What closes or joins a part, like the `|` of a pipeline. It stays next to the part: a gloss
+ * can be wider than its code, and would leave it alone in the middle of the line.
+ */
+const TAIL = /^\s*[|;&,)}\]]+/;
 
 const GLOSSES = POWERSHELL_GLOSSES.map((gloss) => ({
   ...gloss,
@@ -128,22 +133,23 @@ export function translatePowerShell(
 
   const parts: Part[] = [];
   let offset = 0;
-  for (const { start, end, text, encoded } of spans) {
+  for (const [index, { start, end, text, encoded }] of spans.entries()) {
     if (start > offset) parts.push({ segments: cutSegments(segments, offset, start), gloss: null });
     const own = cutSegments(segments, start, end);
+    const tail = TAIL.exec(command.slice(end, spans[index + 1]?.start))?.[0].length ?? 0;
     const fired = matches.filter((match) => match.start < end && match.end > start);
     parts.push({
-      segments: own,
+      segments: cutSegments(segments, start, end + tail),
       gloss: {
         text,
         encoded,
         severity: LEVELS[Math.max(...own.map(({ severity }) => LEVELS.indexOf(severity)))],
-        notes: notes.flatMap((rule, index) =>
-          fired.some((match) => match.rule === rule) ? [index + 1] : [],
+        notes: notes.flatMap((rule, position) =>
+          fired.some((match) => match.rule === rule) ? [position + 1] : [],
         ),
       },
     });
-    offset = end;
+    offset = end + tail;
   }
   if (offset < command.length) {
     parts.push({ segments: cutSegments(segments, offset, command.length), gloss: null });

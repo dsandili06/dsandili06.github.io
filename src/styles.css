@@ -326,22 +326,61 @@ html {
   }
 }
 
-/* Beside the canvas, only the step being drawn is at full strength. */
-@media (min-width: 1024px) {
-  /*
-   * The last step can be lower than the canvas. The stage goes on under the end of the story, so
-   * the canvas lets go only when that step reaches its centre, and both leave together. The
-   * extra part is clipped: it must not cover the next section or take its pointer.
-   */
-  .signal-story {
-    --overhang: max(0px, (100svh - 4rem - var(--last-step, 100svh)) / 2);
-  }
-  .signal-stage {
-    bottom: calc(var(--overhang) * -1);
-    clip-path: inset(0 0 var(--overhang) 0);
-  }
-  .signal-story[data-live] [data-signal-step]:not([data-active]) :is(h2, h3, p) {
-    color: var(--muted-foreground);
+/* ti-pot on wide screens: the cases as a list, with the chosen one open. */
+.case-list {
+  margin-top: 1.5rem;
+  border-bottom: 1px solid var(--border-dim);
+}
+.case-list li {
+  border-top: 1px solid var(--border-dim);
+}
+.case-list button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-align: left;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.case-list button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.case-list [data-open] button {
+  color: var(--accent-amber);
+}
+.case-text {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.case-list [data-open] .case-text {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.case-text > div {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Every text takes the same height, so the list does not move away from the pointer. */
+.case-text p {
+  max-width: 46ch;
+  min-height: calc(3 * 1.6em);
+  margin-bottom: 0.75rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  color: color-mix(in srgb, var(--foreground) 85%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-text {
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      visibility 0.45s;
   }
 }
 
@@ -897,6 +936,112 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   }
 }
 
+/* The tools of a group, the places where they were used, and a line for each use (`ToolThreads`). */
+.thread-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.thread-groups button {
+  min-height: 44px;
+  border-bottom: 1px solid var(--border-dim);
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-align: left;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.thread-groups button:hover {
+  color: var(--foreground);
+}
+.thread-groups button[aria-pressed="true"] {
+  border-color: var(--accent-amber);
+  color: var(--foreground);
+}
+.threads {
+  --row: 44px;
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  /* So a short group does not take the page up. */
+  min-height: calc(9 * var(--row));
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+.thread-lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 26%, transparent);
+  stroke-width: 1.25;
+  pointer-events: none;
+}
+.thread-lit {
+  stroke: var(--accent-amber);
+  stroke-width: 2;
+}
+.thread-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-evenly;
+  min-width: 0;
+}
+.thread-column:last-child {
+  grid-column: 3;
+}
+.thread-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  border-radius: 2px;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+[data-lit] > .thread-name,
+.thread-name:hover {
+  color: var(--foreground);
+}
+[data-lit].thread-name {
+  color: var(--accent-amber);
+}
+.thread-name:is(:focus-visible, :has(input:focus-visible)) {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+@media (width >= 48rem) {
+  .thread-groups {
+    display: flex;
+    column-gap: 2rem;
+  }
+  .threads {
+    max-width: 44rem;
+    font-size: 1rem;
+  }
+}
+@media (width >= 64rem) and (pointer: fine) {
+  .threads {
+    --row: 1.95rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thread-lit path {
+    stroke-dasharray: 1;
+    animation: trace-line 0.45s var(--ease) backwards;
+  }
+}
+/* The lines arrive first, and then the ones of the chosen tool. */
+.threads[data-trace] .thread-lit {
+  visibility: hidden;
+}
+
 @keyframes cert-roll {
   from {
     transform: translateX(calc(100% - 100cqw)) rotate(var(--roll, 0deg));
@@ -958,6 +1103,15 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
     opacity: 0;
     transform: scale(1.4) rotate(18deg);
   }
+}
+
+/* The second pixel of the line is a background: a shadow also stained the sides of the field. */
+.command-field {
+  transition: border-color 0.15s;
+}
+.command-field:focus-within {
+  border-color: var(--accent);
+  background: linear-gradient(var(--accent), var(--accent)) bottom / 100% 1px no-repeat;
 }
 
 /*
@@ -1025,7 +1179,10 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   }
 }
 
-/* Scripts: questions that run like a paragraph, and the answer of the chosen one below. */
+/*
+ * Scripts: questions that run like a paragraph. The answer of the chosen one goes below the
+ * paragraph (`.ask-answer`) or, on small screens, right under its question (`.ask-fold`).
+ */
 .asks {
   max-width: 28em;
   font-family: var(--font-display);
@@ -1048,15 +1205,30 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   cursor: pointer;
   transition: color 0.25s;
 }
-.ask:hover {
-  color: var(--foreground);
+@media (hover: hover) {
+  .ask:hover {
+    color: var(--foreground);
+  }
 }
-.ask[aria-selected="true"] {
+.ask:is([aria-selected="true"], [aria-expanded="true"]) {
   color: var(--accent-amber);
 }
 .ask:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+.ask-fold {
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.ask-fold > div {
+  margin-block: 0.6rem 1.1rem;
+  padding-block: 1.1rem 0.8rem;
+  border-block: 1px solid var(--border-dim);
 }
 .ask-answer {
   grid-area: 1 / 1;

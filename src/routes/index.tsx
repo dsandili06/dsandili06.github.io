@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { MatrixRain } from "@/components/fx/MatrixRain";
 import { SignalStory } from "@/components/fx/SignalStory";
-import { HERO_SHAPES, TI_POT_SHAPES } from "@/components/fx/signalShapes";
+import { HERO_SHAPES } from "@/components/fx/signalShapes";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { About } from "@/components/sections/About";
 import { Contacto } from "@/components/sections/Contacto";
@@ -61,11 +61,7 @@ function Portfolio() {
       </SignalStory>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         <About />
-      </div>
-      <SignalStory shapes={TI_POT_SHAPES} lastStep="62svh">
         <TiPot />
-      </SignalStory>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10">
         <Investigaciones />
         <Proyectos />
         <Formacion />

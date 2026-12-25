@@ -70,12 +70,13 @@ describe("Formacion", () => {
     expect(document.querySelectorAll("[aria-expanded]")).toHaveLength(0);
   });
 
-  it("lists every tool of a group together", () => {
+  it("shows the tools of the chosen group", () => {
     render(<Formacion />);
     for (const { title, tools } of STACK_GROUPS) {
-      expect(screen.getByText(title)).toBeInTheDocument();
-      expect(screen.getByText(tools.join(", "))).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: title }));
+      const group = screen.getByRole("group", { name: title });
+      const names = [...group.querySelectorAll("[data-name]")].map((name) => name.textContent);
+      expect(names).toEqual(tools.map(({ name }) => name));
     }
-    expect(screen.queryByText(/También/)).not.toBeInTheDocument();
   });
 });

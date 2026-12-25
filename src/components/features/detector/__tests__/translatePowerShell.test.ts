@@ -106,6 +106,27 @@ describe("translatePowerShell", () => {
     expect(translate("ls-propio").sentence).toBe("");
   });
 
+  it("keeps next to each part the punctuation that comes after it", () => {
+    const partsOf = (command: string) =>
+      translate(command).parts.map(({ segments, gloss }) => [textOf(segments), Boolean(gloss)]);
+    expect(partsOf(POWERSHELL_EXAMPLES[2].command)).toEqual([
+      [String.raw`Get-ChildItem C:\Logs`, true],
+      [" ", false],
+      ["-Recurse |", true],
+      [" ", false],
+      ["Sort-Object Length", true],
+    ]);
+    expect(partsOf("ls|sort;")).toEqual([
+      ["ls|", true],
+      ["sort;", true],
+    ]);
+    expect(partsOf("ls  -foo |sort")).toEqual([
+      ["ls", true],
+      ["  -foo |", false],
+      ["sort", true],
+    ]);
+  });
+
   it("says nothing about what it does not know", () => {
     expect(translate("")).toEqual({ parts: [], sentence: "", notes: [] });
     const { parts, sentence } = translate("  foo bar  ");

@@ -21,6 +21,9 @@ Object.defineProperty(global, "ResizeObserver", {
   value: MockResizeObserver,
 });
 
+// jsdom lacks the Web Animations API
+Element.prototype.animate = () => ({}) as Animation;
+
 // Mock matchMedia for prefers-reduced-motion
 Object.defineProperty(window, "matchMedia", {
   writable: true,
