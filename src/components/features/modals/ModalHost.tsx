@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { useHydrated, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { certificateById } from "@/data/certificateCatalog";
 import { MODAL_REQUEST_EVENT, type ModalRequest } from "./modalRequests";
 import { validateModalSearch } from "./modalSearch";
@@ -25,7 +25,8 @@ export function ModalHost() {
   const router = useRouter();
   const openedInApp = useRef(false);
 
-  const certId = search.cert;
+  // The HTML of the build has no modal: it opens once React has taken over the page.
+  const certId = useHydrated() ? search.cert : undefined;
 
   // Keep the last payload mounted until its exit animation completes.
   const [shownCert, setShownCert] = useState(certId);

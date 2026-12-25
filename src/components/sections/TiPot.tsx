@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { SignalField } from "@/components/fx/SignalField";
 import { TI_POT_SHAPES } from "@/components/fx/signalShapes";
+import { ByWidth } from "@/components/primitives/ByWidth";
 import { ACTION_PRIMARY_CLASS } from "@/components/ui/actionLinkStyles";
 import { TI_POT } from "@/data/tiPot";
-import { useMediaQuery, WIDE } from "@/hooks/useMediaQuery";
 
 /** On wide screens the text takes this column, and the drawing the rest. */
 const COLUMN_CLASS = "lg:w-5/12 lg:pr-10";
@@ -25,7 +25,6 @@ const CASES = [
 ];
 
 export function TiPot() {
-  const wide = useMediaQuery(WIDE);
   return (
     <section
       id="ti-pot"
@@ -41,7 +40,7 @@ export function TiPot() {
         </h2>
         <p className={`${BODY_CLASS} mt-4`}>{TI_POT.summary}</p>
       </header>
-      {wide ? <CaseList /> : <CaseSlides />}
+      <ByWidth wide={<CaseList />} narrow={<CaseSlides />} />
     </section>
   );
 }

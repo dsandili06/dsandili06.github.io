@@ -1,6 +1,7 @@
 import { Fragment, useId, useRef, type KeyboardEvent } from "react";
 import { Answer } from "@/components/features/scripts/Answer";
 import type { QuestionsProps } from "@/components/features/scripts/ScriptQuestions";
+import { usePlayQuestions } from "@/components/features/scripts/usePlayQuestions";
 import { revealBelow } from "@/lib/revealBelow";
 import { keepFirstWord } from "@/components/features/scripts/keepFirstWord";
 
@@ -10,6 +11,7 @@ import { keepFirstWord } from "@/components/features/scripts/keepFirstWord";
  */
 export function QuestionTabs({ scripts, active, onChoose }: QuestionsProps) {
   const chosen = active ?? 0;
+  const questionsRef = usePlayQuestions();
   const answersRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const tabId = (index: number) => `${baseId}-${index}`;
@@ -41,6 +43,7 @@ export function QuestionTabs({ scripts, active, onChoose }: QuestionsProps) {
   return (
     <>
       <div
+        ref={questionsRef}
         role="tablist"
         aria-label="Preguntas de una investigación"
         className="asks"

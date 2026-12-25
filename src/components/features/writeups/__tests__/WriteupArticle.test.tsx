@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeAll, beforeEach } from "vitest";
 import { render, screen, cleanup, act, fireEvent } from "@testing-library/react";
 import {
   Outlet,
@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { INVESTIGATIONS } from "@/data/investigations";
 import { WriteupArticle } from "@/components/features/writeups/WriteupArticle";
+import { loadMarkdownView } from "@/components/features/writeups/lazyMarkdown";
 
 const useWriteupMock = vi.fn<(...args: unknown[]) => unknown>();
 vi.mock("@/components/features/writeups/useWriteup", () => ({
@@ -43,6 +44,8 @@ async function renderArticle(index: number) {
 }
 
 describe("WriteupArticle", () => {
+  // `useWriteup` does it, and here it is a mock.
+  beforeAll(loadMarkdownView, 60_000);
   beforeEach(() => {
     useWriteupMock.mockReturnValue({ markdown: MD, loading: false, error: false, retry: vi.fn() });
   });

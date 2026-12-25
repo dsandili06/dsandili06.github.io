@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Answer } from "@/components/features/scripts/Answer";
 import { keepFirstWord } from "@/components/features/scripts/keepFirstWord";
 import type { QuestionsProps } from "@/components/features/scripts/ScriptQuestions";
+import { usePlayQuestions } from "@/components/features/scripts/usePlayQuestions";
 import { revealWith } from "@/lib/revealBelow";
 import { scrollPage } from "@/lib/scrollPage";
 
@@ -23,6 +24,7 @@ function unfold(panel: HTMLElement) {
  * paragraph, the question that was tapped would be off the screen.
  */
 export function QuestionFolds({ scripts, active, onChoose }: QuestionsProps) {
+  const questionsRef = usePlayQuestions();
   const baseId = useId();
   const questionId = (index: number) => `${baseId}-${index}`;
   const panelId = (index: number) => `${baseId}-${index}-panel`;
@@ -49,7 +51,12 @@ export function QuestionFolds({ scripts, active, onChoose }: QuestionsProps) {
   };
 
   return (
-    <div role="group" aria-label="Preguntas de una investigación" className="asks">
+    <div
+      ref={questionsRef}
+      role="group"
+      aria-label="Preguntas de una investigación"
+      className="asks"
+    >
       {/* Not buttons: a button is one block, and the questions have to wrap like words. */}
       {scripts.map((script, index) => (
         <Fragment key={script.name}>

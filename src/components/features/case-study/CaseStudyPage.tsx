@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import type { CaseStudy, CaseStudyImage, CaseStudySection } from "@/types";
 import { ProjectPlan } from "@/components/features/case-study/ProjectPlan";
+import { useTitleFocus } from "@/hooks/useTitleFocus";
 
 type CaseStudyPageProps = {
   study: CaseStudy;
@@ -84,14 +85,9 @@ function SectionBlock({ section }: { section: CaseStudySection }) {
 export function CaseStudyPage({ study }: CaseStudyPageProps) {
   // The first section says why the project exists, so it goes before the plan.
   const [opening, ...rest] = study.sections;
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useTitleFocus(study.slug);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // Move focus to the title on mount, without scrolling.
-  useEffect(() => {
-    titleRef.current?.focus({ preventScroll: true });
-  }, [study.slug]);
 
   const slides = useMemo(
     () =>
@@ -105,7 +101,7 @@ export function CaseStudyPage({ study }: CaseStudyPageProps) {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <a href="/#ti-pot" className={`mb-8 ${BACK_LINK_CLASS}`}>
         <ArrowLeft size={14} strokeWidth={1.5} aria-hidden /> Volver al inicio
       </a>

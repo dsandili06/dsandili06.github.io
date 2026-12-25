@@ -33,7 +33,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/routes/**/*.{ts,tsx}"],
+    files: ["src/routes/**/*.{ts,tsx}", "scripts/**/*.tsx"],
     rules: { "react-refresh/only-export-components": "off" },
   },
   eslintPluginPrettier,

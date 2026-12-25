@@ -67,6 +67,7 @@ function CertificationRow({ certification: c }: { certification: Certification }
               alt=""
               width={208}
               height={208}
+              loading="lazy"
               decoding="async"
               className={`cert-image size-full object-contain ${href ? "" : "brightness-[0.6] grayscale"}`}
             />
@@ -75,7 +76,7 @@ function CertificationRow({ certification: c }: { certification: Certification }
                 <span
                   aria-hidden="true"
                   className="cert-shine"
-                  style={{ maskImage: `url("${c.logo}")` }}
+                  style={{ "--logo": `url("${c.logo}")` } as CSSProperties}
                 />
                 <span aria-hidden="true" className="cert-burst" />
               </>

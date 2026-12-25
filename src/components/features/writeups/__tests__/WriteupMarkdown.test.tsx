@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { WriteupMarkdown } from "@/components/features/writeups/WriteupMarkdown";
 
 const HREF =
@@ -57,6 +57,28 @@ describe("WriteupMarkdown", () => {
 
     expect(screen.getByRole("button", { name: "Copiar comando" })).toBeInTheDocument();
     expect(screen.getByText("whoami")).toBeInTheDocument();
+  });
+
+  it("copies the whole code block and confirms it", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.create(navigator, { clipboard: { value: { writeText } } }));
+    render(
+      <WriteupMarkdown
+        markdown={"```bash\nwhoami\nhostname\n```"}
+        investigationHref={HREF}
+        onOpenImage={vi.fn()}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "Copiar comando" });
+    await act(async () => {
+      fireEvent.click(button);
+      await Promise.resolve();
+    });
+
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("whoami\nhostname\n");
+    expect(button).toHaveTextContent("Copiado");
+    vi.unstubAllGlobals();
   });
 
   it("keeps bare URLs as plain text so indicators are never clickable", () => {

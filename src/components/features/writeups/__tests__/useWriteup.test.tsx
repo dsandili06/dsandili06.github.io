@@ -2,11 +2,17 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { Investigation } from "@/types";
 import { useWriteup } from "@/components/features/writeups/useWriteup";
-import { loadWriteupMarkdown } from "@/components/features/writeups/writeupContent";
+import {
+  loadedWriteupMarkdown,
+  loadWriteupMarkdown,
+} from "@/components/features/writeups/writeupContent";
 
 vi.mock("@/components/features/writeups/writeupContent", () => ({
   loadWriteupMarkdown: vi.fn(),
+  loadedWriteupMarkdown: vi.fn(),
 }));
+
+vi.mock("@/components/features/writeups/lazyMarkdown", () => ({ loadMarkdownView: vi.fn() }));
 
 const loadMock = vi.mocked(loadWriteupMarkdown);
 
@@ -26,6 +32,7 @@ const MARKDOWN = "Contenido.\n\n## Sección";
 describe("useWriteup", () => {
   beforeEach(() => {
     loadMock.mockReset();
+    vi.mocked(loadedWriteupMarkdown).mockReset();
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -37,6 +44,18 @@ describe("useWriteup", () => {
     expect(loadMock).toHaveBeenCalledWith("fakegpt");
     expect(result.current.markdown).toBe(MARKDOWN);
     expect(result.current.error).toBe(false);
+  });
+
+  it("has a writeup that is already loaded from the first render", () => {
+    vi.mocked(loadedWriteupMarkdown).mockReturnValue(MARKDOWN);
+    const renders: (string | null)[] = [];
+    renderHook(() => {
+      const result = useWriteup(INVESTIGATION, INVESTIGATION.id);
+      renders.push(result.markdown);
+    });
+
+    expect(renders.every((markdown) => markdown === MARKDOWN)).toBe(true);
+    expect(loadMock).not.toHaveBeenCalled();
   });
 
   it("reports an error for a missing investigation without loading", async () => {

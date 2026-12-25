@@ -6,12 +6,13 @@ import "yet-another-react-lightbox/styles.css";
 import { INVESTIGATIONS } from "@/data/investigations";
 import { SITE } from "@/data/site";
 import { useActiveHeading } from "@/hooks/useActiveHeading";
+import { useTitleFocus } from "@/hooks/useTitleFocus";
 import { getLenis } from "@/lib/lenis";
 import type { Investigation } from "@/types";
 import { parseToc } from "@/components/features/writeups/writeupToc";
 import { parseFindings } from "@/components/features/writeups/writeupFindings";
 import { FindingsPanel } from "@/components/features/writeups/FindingsPanel";
-import { WriteupMarkdown } from "@/components/features/writeups/WriteupMarkdown";
+import { WriteupBody } from "@/components/features/writeups/WriteupBody";
 import { useKnownFindings } from "@/components/features/writeups/useKnownFindings";
 import { useWriteup } from "@/components/features/writeups/useWriteup";
 import { readingMinutes } from "@/components/features/writeups/writeupContent";
@@ -38,7 +39,7 @@ const CAPTION_CLASS = "mt-3 text-sm text-[var(--muted-foreground)]";
 export function WriteupArticle({ investigation }: WriteupArticleProps) {
   const { markdown: md, loading, error, retry } = useWriteup(investigation, investigation.id);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useTitleFocus(investigation.slug);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const proseRef = useRef<HTMLDivElement>(null);
 
@@ -51,11 +52,6 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
   const prev = index > 0 ? INVESTIGATIONS[index - 1] : undefined;
   const next =
     index >= 0 && index < INVESTIGATIONS.length - 1 ? INVESTIGATIONS[index + 1] : undefined;
-
-  // Move focus to the title on mount and when navigating between writeups.
-  useEffect(() => {
-    titleRef.current?.focus({ preventScroll: true });
-  }, [investigation.slug]);
 
   // Reading progress bar driven by window scroll (GPU transform, skipped for reduced motion).
   useEffect(() => {
@@ -153,6 +149,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
               width={investigation.visual.width}
               height={investigation.visual.height}
               loading="eager"
+              fetchPriority="high"
               decoding="async"
               className="h-auto w-full border border-border-dim"
             />
@@ -209,7 +206,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
               </div>
             )}
             {md && (
-              <WriteupMarkdown
+              <WriteupBody
                 markdown={md}
                 investigationHref={investigation.href}
                 onOpenImage={setLightboxSrc}

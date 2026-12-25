@@ -11,4 +11,5 @@ export const TI_POT_META: PageMeta = {
   title: `${TI_POT.title} · Caso de estudio | ${SITE.author}`,
   description: TI_POT.summary,
   canonical: `${SITE.url}proyectos/${TI_POT.slug}/`,
+  image: `${SITE.url}og/${TI_POT.slug}.png`,
 };

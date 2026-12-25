@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { WriteupArticle } from "@/components/features/writeups/WriteupArticle";
 import { investigationBySlug } from "@/components/features/writeups/writeupSource";
 import { writeupMeta } from "@/data/writeupMeta";
+import { pageHead } from "@/lib/pageHead";
 
 export const Route = createFileRoute("/writeups/$slug")({
   beforeLoad: ({ params }) => {
@@ -11,17 +12,7 @@ export const Route = createFileRoute("/writeups/$slug")({
   head: ({ params }) => {
     const investigation = investigationBySlug(params.slug);
     if (!investigation) return {};
-    const meta = writeupMeta(investigation);
-    return {
-      meta: [
-        { title: meta.title },
-        { name: "description", content: meta.description },
-        { property: "og:title", content: meta.title },
-        { property: "og:description", content: meta.description },
-        { property: "og:url", content: meta.canonical },
-      ],
-      links: [{ rel: "canonical", href: meta.canonical }],
-    };
+    return pageHead(writeupMeta(investigation));
   },
   component: WriteupDetail,
 });

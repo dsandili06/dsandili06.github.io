@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { QuestionFolds } from "@/components/features/scripts/QuestionFolds";
 import { QuestionTabs } from "@/components/features/scripts/QuestionTabs";
-import { playWhenSeen } from "@/hooks/playWhenSeen";
-import { useMediaQuery, WIDE } from "@/hooks/useMediaQuery";
+import { ByWidth } from "@/components/primitives/ByWidth";
 import type { ScriptAnswer } from "@/types";
 
 export type QuestionsProps = {
@@ -17,19 +16,9 @@ export type QuestionsProps = {
  * Choosing one shows the script that answers it. See `.ask` in styles.css.
  */
 export function ScriptQuestions({ scripts }: { scripts: ScriptAnswer[] }) {
-  const wide = useMediaQuery(WIDE);
   const [active, setActive] = useState<number | null>(0);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const questions = rootRef.current?.querySelectorAll<HTMLElement>(".ask");
-    return playWhenSeen([...(questions ?? [])], { name: "ask", stagger: 90, threshold: 0.3 });
-  }, [wide]);
-
-  const Questions = wide ? QuestionTabs : QuestionFolds;
+  const questions = { scripts, active, onChoose: setActive };
   return (
-    <div ref={rootRef}>
-      <Questions scripts={scripts} active={active} onChoose={setActive} />
-    </div>
+    <ByWidth wide={<QuestionTabs {...questions} />} narrow={<QuestionFolds {...questions} />} />
   );
 }

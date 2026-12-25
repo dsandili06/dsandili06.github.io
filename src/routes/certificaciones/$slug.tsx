@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ExamReviewPage } from "@/components/features/certificates/ExamReviewPage";
 import { examReviewBySlug, examReviewMeta } from "@/data/examReviews";
+import { pageHead } from "@/lib/pageHead";
 
 export const Route = createFileRoute("/certificaciones/$slug")({
   beforeLoad: ({ params }) => {
@@ -9,17 +10,7 @@ export const Route = createFileRoute("/certificaciones/$slug")({
   },
   head: ({ params }) => {
     const meta = examReviewMeta(params.slug);
-    if (!meta) return {};
-    return {
-      meta: [
-        { title: meta.title },
-        { name: "description", content: meta.description },
-        { property: "og:title", content: meta.title },
-        { property: "og:description", content: meta.description },
-        { property: "og:url", content: meta.canonical },
-      ],
-      links: [{ rel: "canonical", href: meta.canonical }],
-    };
+    return meta ? pageHead(meta) : {};
   },
   component: ExamReview,
 });

@@ -6,6 +6,9 @@ const loaders = import.meta.glob<string>("/src/data/writeups/*.md", {
 
 const WORDS_PER_MINUTE = 220;
 
+/** Texts loaded in this visit, by slug. */
+const loaded = new Map<string, string>();
+
 function pathFor(slug: string) {
   return `/src/data/writeups/${slug}.md`;
 }
@@ -17,7 +20,14 @@ export function hasWriteupContent(slug: string): boolean {
 export async function loadWriteupMarkdown(slug: string): Promise<string> {
   const loader = loaders[pathFor(slug)];
   if (!loader) throw new Error(`Writeup not found: ${slug}`);
-  return loader();
+  const markdown = await loader();
+  loaded.set(slug, markdown);
+  return markdown;
+}
+
+/** The text of a writeup that is already here, without waiting for it. */
+export function loadedWriteupMarkdown(slug: string): string | undefined {
+  return loaded.get(slug);
 }
 
 /** Estimated reading time; code blocks, images and URLs are excluded from the word count. */

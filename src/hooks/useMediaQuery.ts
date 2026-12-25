@@ -3,8 +3,8 @@ import { useCallback, useSyncExternalStore } from "react";
 /** Same width as `lg:` in Tailwind. */
 export const WIDE = "(min-width: 64rem)";
 
-/** Whether the media query matches, kept up to date. */
-export function useMediaQuery(query: string): boolean {
+/** Whether the media query matches, kept up to date. Undefined in the build, without a screen. */
+export function useMediaQuery(query: string): boolean | undefined {
   const subscribe = useCallback(
     (onChange: () => void) => {
       const media = window.matchMedia(query);
@@ -13,5 +13,9 @@ export function useMediaQuery(query: string): boolean {
     },
     [query],
   );
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
+  return useSyncExternalStore<boolean | undefined>(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => undefined,
+  );
 }

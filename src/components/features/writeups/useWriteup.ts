@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Investigation } from "@/types";
-import { loadWriteupMarkdown } from "@/components/features/writeups/writeupContent";
+import { loadMarkdownView } from "@/components/features/writeups/lazyMarkdown";
+import {
+  loadedWriteupMarkdown,
+  loadWriteupMarkdown,
+} from "@/components/features/writeups/writeupContent";
 
 export type UseWriteupResult = {
   markdown: string | null;
@@ -10,32 +14,39 @@ export type UseWriteupResult = {
   retry: () => void;
 };
 
+function readyMarkdown(slug: string | undefined): string | null {
+  return (slug && loadedWriteupMarkdown(slug)) || null;
+}
+
 /**
- * Loads the markdown of a writeup from the bundled content (lazy chunk per slug).
+ * Loads the markdown of a writeup from the bundled content (lazy chunk per slug). One that is
+ * already loaded is there from the first render, as the HTML of the build needs.
  * Results arriving after unmount or after a newer request are ignored.
  */
 export function useWriteup(
   investigation: Investigation | undefined,
   investigationId: string,
 ): UseWriteupResult {
-  const [markdown, setMarkdown] = useState<string | null>(null);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const requestRef = useRef(0);
   const slug = investigation?.slug;
+  const [markdown, setMarkdown] = useState(() => readyMarkdown(slug));
+  const [error, setError] = useState(false);
+  const [loading, setLoading] = useState(markdown === null);
+  const requestRef = useRef(0);
 
   const load = useCallback(async () => {
     const request = ++requestRef.current;
+    const ready = readyMarkdown(slug);
+    setMarkdown(ready);
     setError(false);
-    setLoading(true);
+    setLoading(ready === null);
+    if (ready !== null) return;
     if (!slug) {
-      setMarkdown(null);
       setLoading(false);
       setError(true);
       return;
     }
     try {
-      const text = await loadWriteupMarkdown(slug);
+      const [text] = await Promise.all([loadWriteupMarkdown(slug), loadMarkdownView()]);
       if (request !== requestRef.current) return;
       setMarkdown(text);
       setLoading(false);
@@ -49,7 +60,6 @@ export function useWriteup(
   }, [slug, investigationId]);
 
   useEffect(() => {
-    setMarkdown(null);
     void load();
     const counter = requestRef;
     return () => {

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import { ScoreScale } from "@/components/features/certificates/ScoreScale";
+import { useTitleFocus } from "@/hooks/useTitleFocus";
 import type { CaseStudyImage, Certification, ExamReview } from "@/types";
 
 type ExamReviewPageProps = {
@@ -24,19 +25,14 @@ function BackLink() {
 
 /** Page of a passed exam: the score, the review and the certificate. */
 export function ExamReviewPage({ review, certification }: ExamReviewPageProps) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useTitleFocus(review.slug);
   const [openImage, setOpenImage] = useState<CaseStudyImage | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-
-  // Move focus to the title on mount, without scrolling.
-  useEffect(() => {
-    titleRef.current?.focus({ preventScroll: true });
-  }, [review.slug]);
 
   const images = [review.certificate, ...(review.evidence ? [review.evidence] : [])];
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
+    <article className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-10 md:py-12">
       <div className="mb-8">
         <BackLink />
       </div>

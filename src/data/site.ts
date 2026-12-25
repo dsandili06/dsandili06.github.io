@@ -19,8 +19,8 @@ export const SITE = {
   tagline: SUMMARY,
   /** Public root URL of the deployed site. */
   url: "https://dsandili06.github.io/",
-  /** Open Graph preview image. */
-  image: "https://dsandili06.github.io/og-image.png",
+  /** Picture of the home when its link is shared. `scripts/generate-og.mjs` makes them all. */
+  image: "https://dsandili06.github.io/og/portada.png",
   imageWidth: "1200",
   imageHeight: "630",
   locale: "es_AR",

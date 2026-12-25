@@ -29,5 +29,6 @@ export function examReviewMeta(slug: string): PageMeta | undefined {
     title: `${certification.title} · Reseña del examen | ${SITE.author}`,
     description: `Cómo fue mi examen de ${certification.title}: aprobado en el primer intento con ${review.score} de ${review.maxScore} puntos.`,
     canonical: `${SITE.url}certificaciones/${slug}/`,
+    image: `${SITE.url}og/${slug}.png`,
   };
 }

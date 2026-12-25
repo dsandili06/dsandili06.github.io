@@ -67,6 +67,7 @@ export function WriteupLead({ investigation, headingLevel: Heading }: WriteupIte
               alt={investigation.visual.alt}
               width={investigation.visual.width}
               height={investigation.visual.height}
+              loading="lazy"
               decoding="async"
               className="h-auto w-full"
             />

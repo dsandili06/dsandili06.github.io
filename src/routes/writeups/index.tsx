@@ -1,17 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WriteupsIndex } from "@/components/features/writeups/WriteupsIndex";
 import { WRITEUPS_INDEX_META } from "@/data/writeupMeta";
+import { pageHead } from "@/lib/pageHead";
 
 export const Route = createFileRoute("/writeups/")({
-  head: () => ({
-    meta: [
-      { title: WRITEUPS_INDEX_META.title },
-      { name: "description", content: WRITEUPS_INDEX_META.description },
-      { property: "og:title", content: WRITEUPS_INDEX_META.title },
-      { property: "og:description", content: WRITEUPS_INDEX_META.description },
-      { property: "og:url", content: WRITEUPS_INDEX_META.canonical },
-    ],
-    links: [{ rel: "canonical", href: WRITEUPS_INDEX_META.canonical }],
-  }),
+  head: () => pageHead(WRITEUPS_INDEX_META),
   component: WriteupsIndex,
 });

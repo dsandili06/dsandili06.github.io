@@ -11,6 +11,20 @@ type PlayOptions = {
   measure?: (element: HTMLElement) => void;
 };
 
+/** Elements that came in the HTML of the build, which the visitor sees before React starts. */
+const built = new WeakSet<Element>();
+
+/** Remembers them, so that no entrance hides something that is being read. */
+export function rememberBuilt(root: Element) {
+  for (const element of root.querySelectorAll("*")) built.add(element);
+}
+
+function isBeingRead(element: Element): boolean {
+  if (!built.has(element)) return false;
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
+}
+
 /**
  * Plays the animation of each element once, the first time it is seen. The attribute is
  * `ready` while it waits and `run` while it moves. Then it is removed: without it, which is
@@ -41,6 +55,7 @@ export function playWhenSeen(elements: HTMLElement[], options: PlayOptions): () 
   );
 
   for (const element of elements) {
+    if (isBeingRead(element)) continue;
     measure?.(element);
     element.dataset[name] = "ready";
     observer.observe(element);

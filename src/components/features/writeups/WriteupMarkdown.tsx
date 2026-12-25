@@ -1,4 +1,4 @@
-import { Component, memo, useMemo, useState } from "react";
+import { Component, memo, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -18,6 +18,7 @@ import {
   resolveWriteupImageUri,
   safeMarkdownUrl,
 } from "@/components/features/writeups/writeupMarkdownPolicy";
+import { useCopy } from "@/hooks/useCopy";
 
 /** Catches ReactMarkdown render errors so the modal doesn't crash silently. */
 class MarkdownErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -71,26 +72,16 @@ function stripHeadingEmoji(children: ReactNode): ReactNode {
   return children;
 }
 
-/** Copy-to-clipboard button shown on hover over writeup code blocks. */
+/** Copies a writeup code block. styles.css places it where it never covers the code. */
 function CopyCodeButton({ children }: { children: ReactNode }) {
-  const [copied, setCopied] = useState(false);
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(extractText(children));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard unavailable — silently ignore */
-    }
-  };
+  const { copied, copy } = useCopy(extractText(children));
 
   return (
     <button
       type="button"
-      onClick={() => void onCopy()}
+      onClick={() => void copy()}
       aria-label="Copiar comando"
-      className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5 text-sm px-2 py-1 rounded border border-border-dim bg-[var(--surface)] text-[var(--muted-foreground)] hover:text-[var(--accent)] hover:border-[var(--accent)] opacity-100 md:opacity-0 md:group-hover/code:opacity-100 focus:opacity-100 transition-opacity"
+      className="code-copy text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
     >
       {copied ? <Check size={12} strokeWidth={2} /> : <Copy size={12} strokeWidth={1.5} />}
       {copied ? "Copiado" : "Copiar"}
@@ -321,9 +312,9 @@ function writeupComponents(options: RenderOptions): MarkdownComponents {
         );
       }
       return (
-        <div className="relative group/code">
+        <div className="code-block relative mb-4 rounded border border-border-dim bg-[var(--surface)]">
           <CopyCodeButton>{children}</CopyCodeButton>
-          <pre className="overflow-x-auto rounded border border-border-dim bg-[var(--surface)] p-4 mb-4">
+          <pre className="overflow-x-auto p-4">
             <code className="font-mono text-[13px] leading-relaxed text-foreground" {...props}>
               {children}
             </code>
