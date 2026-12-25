@@ -13,8 +13,6 @@ type SignalFieldProps = {
   storyRef: RefObject<HTMLElement | null>;
   /** One drawing per step, in the same order. */
   shapes: Shape[];
-  /** Points on wide and narrow screens. */
-  count?: { wide: number; narrow: number };
   /**
    * `page`: the steps are the `data-signal-step` elements and follow the page scroll.
    * `swipe`: they are the `data-signal-slide` elements and follow the sideways scroll of the story.
@@ -27,7 +25,8 @@ type SignalFieldProps = {
   onStep?: (step: number) => void;
 };
 
-const DEFAULT_COUNT = { wide: 3400, narrow: 1800 };
+/** Points on wide and narrow screens. */
+const COUNT = { wide: 3400, narrow: 1800 };
 /** Seconds the points take to go from noise to the first drawing. */
 const INTRO = 2.2;
 /** Seconds the points take to go from one picked drawing to another. */
@@ -63,7 +62,6 @@ function frameOf(shape: Shape, width: number, height: number): Frame {
 export function SignalField({
   storyRef,
   shapes,
-  count = DEFAULT_COUNT,
   drive = "page",
   step = 0,
   onStep,
@@ -71,7 +69,6 @@ export function SignalField({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stepRef = useRef(step);
   const redrawRef = useRef<(() => void) | null>(null);
-  const { wide: wideCount, narrow: narrowCount } = count;
 
   useEffect(() => {
     stepRef.current = step;
@@ -99,7 +96,7 @@ export function SignalField({
     const colors = ["--muted-foreground", "--accent", "--accent-amber", "--accent-green"].map(
       (name) => styles.getPropertyValue(name).trim(),
     );
-    const seeds = createSeeds(Math.max(wideCount, narrowCount));
+    const seeds = createSeeds(COUNT.wide);
     const from = emptyPoint();
     const to = emptyPoint();
 
@@ -169,7 +166,7 @@ export function SignalField({
     };
 
     const draw = (current: Shape, next: Shape, morph: number, time: number) => {
-      const points = wide.matches ? wideCount : narrowCount;
+      const points = wide.matches ? COUNT.wide : COUNT.narrow;
       const start = frameOf(current, width, height);
       const end = frameOf(next, width, height);
       const eased = smooth(morph);
@@ -356,7 +353,7 @@ export function SignalField({
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [storyRef, shapes, wideCount, narrowCount, drive, onStep]);
+  }, [storyRef, shapes, drive, onStep]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="block size-full" />;
 }

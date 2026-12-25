@@ -92,7 +92,6 @@ type GlobeOptions = {
   samples: number;
   /** Height of the trajectories over the surface. */
   arc: number;
-  frame?: Shape["frame"];
 };
 
 const TRAJECTORIES = 18;
@@ -103,12 +102,11 @@ const path: Vec3 = { x: 0, y: 0, z: 0 };
  * arbitrary land points: they illustrate, they are not captured data.
  */
 function createGlobe(options: GlobeOptions): Shape {
-  const { id, target, arrivals, tilt, sway, samples, arc, frame } = options;
+  const { id, target, arrivals, tilt, sway, samples, arc } = options;
   let landPoints: Vec3[] | null = null;
   return {
     id,
     labels: [],
-    frame,
     place(i, n, s, t, out) {
       const land = (landPoints ??= createLandPoints(samples));
       const turn = options.turn + Math.sin(t * 0.13) * sway;
@@ -168,25 +166,6 @@ const attacks = createGlobe({
   sway: 0.5,
   samples: 7600,
   arc: 0.16,
-});
-
-/**
- * The same planet seen from the south, cropped as a horizon: what arrives now are messages,
- * and they land in Tucumán.
- */
-export const MESSAGES_GLOBE = createGlobe({
-  id: "mensajes",
-  target: toVector(-65.2, -26.8),
-  arrivals: 3,
-  tilt: -76 * RAD,
-  turn: 65 * RAD,
-  sway: 0.16,
-  samples: 15000,
-  arc: 0.1,
-  frame(width, height) {
-    const scale = Math.max(width * 0.5, 400);
-    return { scale, cx: width / 2, cy: height * 0.24 + scale * RADIUS };
-  },
 });
 
 export const POT_SERVICES = ["SSH", "Telnet", "Redis", "Docker", "HTTP"];

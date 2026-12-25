@@ -82,15 +82,6 @@ export type Certification = {
   review?: CertificateReviewId;
 };
 
-/** A contact channel in the Contacto section. */
-export type ContactChannel = {
-  label: string;
-  value: string;
-  href: string;
-  ariaLabel: string;
-  external: boolean;
-};
-
 /** A headed block of paragraphs inside an exam review. */
 export type ReviewSection = {
   heading: string;

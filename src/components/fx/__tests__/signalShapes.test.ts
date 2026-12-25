@@ -4,7 +4,6 @@ import {
   AWS_REGIONS,
   createSeeds,
   HERO_SHAPES,
-  MESSAGES_GLOBE,
   placeNoise,
   storyProgress,
   TI_POT_SHAPES,
@@ -12,7 +11,7 @@ import {
 } from "@/components/fx/signalShapes";
 import { TI_POT } from "@/data/tiPot";
 
-const ALL_SHAPES = [...HERO_SHAPES, ...TI_POT_SHAPES, MESSAGES_GLOBE];
+const ALL_SHAPES = [...HERO_SHAPES, ...TI_POT_SHAPES];
 const COUNT = 1500;
 const seeds = createSeeds(COUNT);
 
@@ -36,15 +35,6 @@ describe("signalShapes", () => {
     const xs = seeds.map((seed) => (placeNoise(seed, 0, out), out.x));
     expect(Math.min(...xs)).toBeLessThan(-0.9);
     expect(Math.max(...xs)).toBeGreaterThan(0.9);
-  });
-
-  it("shows the messages landing inside the visible part of the horizon", () => {
-    const arrivals = points("mensajes", 0).filter((point) => point.tone === 3 && point.alpha > 0);
-    expect(arrivals.length).toBeGreaterThan(20);
-    const { scale, cy } = MESSAGES_GLOBE.frame!(1440, 480);
-    const target = arrivals.reduce((sum, point) => sum + point.y, 0) / arrivals.length;
-    expect(cy + target * scale).toBeGreaterThan(0);
-    expect(cy + target * scale).toBeLessThan(480);
   });
 
   it.each(ALL_SHAPES.map((shape) => shape.id))("keeps %s inside the canvas", (id) => {

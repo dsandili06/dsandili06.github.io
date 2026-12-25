@@ -27,6 +27,7 @@ import { certificateBySrc } from "@/data/certificateCatalog";
 import { CERTIFICATIONS } from "@/data/certifications";
 import { SECTIONS, type SectionId } from "@/data/sections";
 import { getLenis } from "@/lib/lenis";
+import { useCopy } from "@/hooks/useCopy";
 import { useDialogLifecycle } from "@/hooks/useDialogLifecycle";
 import { COMMAND_PALETTE_OPEN_EVENT, COMMAND_PALETTE_CLOSE_EVENT } from "@/hooks/useCommandPalette";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
@@ -60,7 +61,7 @@ export function CommandPalette() {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const { copied: copiedEmail, copy: copyEmail } = useCopy(CONTACT.email);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogLifecycleRef = useDialogLifecycle({
@@ -165,16 +166,6 @@ export function CommandPalette() {
     [navigate],
   );
 
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2200);
-    } catch {
-      // fallback
-    }
-  }, []);
-
   const handleDownloadCv = useCallback(() => {
     setIsOpen(false);
     const link = document.createElement("a");
@@ -272,7 +263,7 @@ export function CommandPalette() {
                   <Command.Group heading="Acciones" className={GROUP_CLASS}>
                     <Command.Item
                       value="copiar correo email contacto santiago sandili"
-                      onSelect={() => void handleCopyEmail()}
+                      onSelect={() => void copyEmail()}
                       className={ITEM_CLASS}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
