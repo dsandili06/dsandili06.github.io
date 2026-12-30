@@ -718,6 +718,19 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
     stroke-width: 2;
   }
 }
+/* Two cases side by side at the end of a writeup, smaller than in the index. */
+.proof-case {
+  display: block;
+  padding-block: 1.5rem 1.25rem;
+}
+.proof-case .proof-text {
+  margin-top: 0.5rem;
+  font-size: clamp(1.35rem, 6.6vw, 1.75rem);
+  line-height: 1.85;
+}
+.proof-case .proof-mark path {
+  stroke-width: 3;
+}
 /* The pen strikes the words out, and then writes over them. */
 @media screen {
   .proof-mark {

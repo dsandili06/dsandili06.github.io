@@ -184,8 +184,35 @@ describe("WriteupArticle", () => {
     );
   });
 
-  it("omits the previous link on the first writeup", async () => {
+  it("goes from the last writeup to the first, and back", async () => {
+    const last = INVESTIGATIONS.length - 1;
+    await renderArticle(last);
+    expect(screen.getByRole("link", { name: /Siguiente/ })).toHaveAttribute(
+      "href",
+      `/writeups/${INVESTIGATIONS[0].slug}`,
+    );
+    cleanup();
     await renderArticle(0);
-    expect(screen.queryByRole("link", { name: /Anterior/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Anterior/ })).toHaveAttribute(
+      "href",
+      `/writeups/${INVESTIGATIONS[last].slug}`,
+    );
+  });
+
+  it("shows the corrected sentence of the two cases, the list and the original", async () => {
+    const inv = await renderArticle(1);
+    const cases = screen.getByRole("navigation", { name: "Otros writeups" });
+    for (const { proof } of [INVESTIGATIONS[0], INVESTIGATIONS[2]]) {
+      expect(cases).toHaveTextContent(proof.right.trim());
+    }
+    expect(cases.querySelectorAll(".proof[data-seen]")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Todos los writeups" })).toHaveAttribute(
+      "href",
+      "/writeups",
+    );
+    expect(screen.getByRole("link", { name: "Original en GitHub" })).toHaveAttribute(
+      "href",
+      inv.href,
+    );
   });
 });

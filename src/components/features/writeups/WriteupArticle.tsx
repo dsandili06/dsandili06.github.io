@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ExternalLink, AlertTriangle } from "lucide-react";
+import { ArrowLeft, ExternalLink, AlertTriangle } from "lucide-react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-import { INVESTIGATIONS } from "@/data/investigations";
 import { SITE } from "@/data/site";
 import { useActiveHeading } from "@/hooks/useActiveHeading";
 import { useTitleFocus } from "@/hooks/useTitleFocus";
@@ -13,6 +12,7 @@ import { parseToc } from "@/components/features/writeups/writeupToc";
 import { parseFindings } from "@/components/features/writeups/writeupFindings";
 import { FindingsPanel } from "@/components/features/writeups/FindingsPanel";
 import { WriteupBody } from "@/components/features/writeups/WriteupBody";
+import { WriteupFooter } from "@/components/features/writeups/WriteupFooter";
 import { useKnownFindings } from "@/components/features/writeups/useKnownFindings";
 import { useWriteup } from "@/components/features/writeups/useWriteup";
 import { readingMinutes } from "@/components/features/writeups/writeupContent";
@@ -27,9 +27,6 @@ function prefersReducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
-
-const NAV_LINK_CLASS =
-  "group flex min-h-[44px] flex-col gap-2 border-t border-border-dim py-6 transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]";
 
 const SKELETON_WIDTHS = ["w-full", "w-11/12", "w-full", "w-4/5", "w-10/12", "w-2/3"];
 
@@ -47,11 +44,6 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
   const { findings, rest } = useMemo(() => parseFindings(md ?? ""), [md]);
   const known = useKnownFindings(proseRef, findings);
   const activeId = useActiveHeading(useMemo(() => toc.map((e) => e.id), [toc]));
-
-  const index = INVESTIGATIONS.findIndex((i) => i.id === investigation.id);
-  const prev = index > 0 ? INVESTIGATIONS[index - 1] : undefined;
-  const next =
-    index >= 0 && index < INVESTIGATIONS.length - 1 ? INVESTIGATIONS[index + 1] : undefined;
 
   // Reading progress bar driven by window scroll (GPU transform, skipped for reduced motion).
   useEffect(() => {
@@ -227,67 +219,7 @@ export function WriteupArticle({ investigation }: WriteupArticleProps) {
           )}
         </div>
 
-        <footer className="mt-20">
-          <div className="flex items-center gap-4" aria-hidden>
-            <span className="h-px flex-1 bg-border-dim" />
-            <span className="text-sm text-[var(--muted-foreground)]">Fin del informe</span>
-            <span className="h-px flex-1 bg-border-dim" />
-          </div>
-          <div className="mt-8 flex justify-center">
-            <a
-              href={investigation.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 py-2 text-sm text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            >
-              <ExternalLink size={12} strokeWidth={1.5} />
-              Ver el original en GitHub
-            </a>
-          </div>
-          <nav aria-label="Otros writeups" className="mt-12">
-            <p className="mb-2 text-sm text-[var(--muted-foreground)]">Seguí leyendo</p>
-            <div className="grid gap-x-12 sm:grid-cols-2">
-              {prev ? (
-                <Link
-                  to="/writeups/$slug"
-                  params={{ slug: prev.slug }}
-                  rel="prev"
-                  className={NAV_LINK_CLASS}
-                >
-                  <span className="inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-                    <ArrowLeft size={12} aria-hidden /> Anterior
-                  </span>
-                  <span className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                    {prev.title}
-                  </span>
-                  <span className="line-clamp-2 text-sm text-[var(--muted-foreground)]">
-                    {prev.summary}
-                  </span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {next && (
-                <Link
-                  to="/writeups/$slug"
-                  params={{ slug: next.slug }}
-                  rel="next"
-                  className={`${NAV_LINK_CLASS} sm:items-end sm:text-right`}
-                >
-                  <span className="inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-                    Siguiente <ArrowRight size={12} aria-hidden />
-                  </span>
-                  <span className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                    {next.title}
-                  </span>
-                  <span className="line-clamp-2 text-sm text-[var(--muted-foreground)]">
-                    {next.summary}
-                  </span>
-                </Link>
-              )}
-            </div>
-          </nav>
-        </footer>
+        <WriteupFooter key={investigation.slug} investigation={investigation} />
       </div>
 
       {/* Zoom lightbox for writeup screenshots — single slide: no prev/next arrows */}
