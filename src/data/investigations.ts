@@ -9,7 +9,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "fakegpt",
     platform: "CyberDefenders",
     summary:
-      "Una extensión que se hacía pasar por ChatGPT robaba credenciales de Facebook y registraba lo que se tecleaba. Mandaba todo cifrado dentro de la URL de una imagen invisible.",
+      "Una extensión que se hacía pasar por ChatGPT robaba credenciales de Facebook y registraba lo que se tecleaba. Mandaba todo cifrado dentro de la URL de una imagen.",
     categories: ["Malware Analysis"],
     proof: {
       before: "Una extensión ",
@@ -34,7 +34,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "3cx-supply-chain",
     platform: "CyberDefenders",
     summary:
-      "El instalador oficial de 3CX venía comprometido: soltaba dos DLL maliciosas que cargaba un ejecutable legítimo. Los reportes consultados atribuyen el ataque a Lazarus.",
+      "El instalador oficial de 3CX venía comprometido: traía dos DLL maliciosas, ffmpeg.dll y d3dcompiler_47.dll. Los reportes consultados atribuyen el ataque a Lazarus.",
     categories: ["Threat Intel"],
     proof: {
       before: "El instalador oficial de 3CX",
@@ -60,7 +60,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "kraken-keylogger",
     platform: "CyberDefenders",
     summary:
-      "Un ZIP enviado por Telegram traía un LNK malicioso. Greenshot lo volvía a ejecutar con cada captura de pantalla, y por AnyDesk salieron unos 2,8 GB.",
+      "Un ZIP enviado por Telegram traía un LNK malicioso. Greenshot lo volvía a ejecutar con cada captura de pantalla, y por AnyDesk salieron unos 2,9 GB.",
     categories: ["Endpoint Forensics"],
     proof: {
       before: "Un ZIP con ",
@@ -108,12 +108,12 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "oski",
     platform: "CyberDefenders",
     summary:
-      "Oski roba las contraseñas guardadas en el navegador y las envía a su servidor. Cinco segundos después se borra, junto con las DLL de ProgramData.",
+      "Un stealer (Stealc, según Any.Run) que roba las contraseñas guardadas en el navegador y las manda a su servidor. Cinco segundos después se borra, junto con las DLL de ProgramData.",
     categories: ["Threat Intel"],
     proof: {
       before: "Un PowerPoint con ",
       wrong: "un pedido urgente",
-      right: "Oski, que roba contraseñas",
+      right: "Stealc, que roba contraseñas",
       after: ".",
     },
     href: CD_BASE + "Oski.md",
@@ -140,7 +140,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "ramnit",
     platform: "CyberDefenders",
     summary:
-      "ChromeSetup.exe seguía activo en memoria, algo que un instalador real no hace. Su hash y una conexión a una IP de Hong Kong llevaron a Ramnit.",
+      "ChromeSetup.exe seguía activo en memoria, algo que un instalador real no hace. Se conectaba a una IP de Hong Kong. Según el lab, es Ramnit.",
     categories: ["Endpoint Forensics"],
     proof: { before: "El instalador de ", wrong: "Chrome", right: "Ramnit", after: "." },
     href: CD_BASE + "RamnIt.md",
@@ -198,7 +198,7 @@ export const INVESTIGATIONS: Investigation[] = [
     slug: "sysinternals",
     platform: "CyberDefenders",
     summary:
-      "Un SysInternals.exe falso modificó el archivo hosts, dejó vmtoolsIO.exe en Windows y lo instaló como servicio con nombre de VMware para sobrevivir a los reinicios.",
+      "Un SysInternals.exe falso dejó vmtoolsIO.exe en Windows y lo instaló como servicio con nombre de VMware para sobrevivir a los reinicios.",
     categories: ["Endpoint Forensics"],
     proof: {
       before: "SysInternals.exe, ",

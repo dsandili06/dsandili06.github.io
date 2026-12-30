@@ -6,11 +6,11 @@
 
 **Herramientas**: VirusTotal, MalwareBazaar, ThreatFox, ANY.RUN, Whois.
 
-**Tácticas**: Execution | Persistence | Privilege Escalation | Defense Evasion | Discovery | Collection | Impact |
+**Tácticas**: Execution | Persistence | Privilege Escalation | Defense Evasion | Discovery | Collection | Impact.
 
-En el contenido del laboratorio nos entregan un hash del archivo malicioso para posteriormente realizar los análisis y pruebas pertinentes en las plataformas de CTI (VirusTotal, Hybrid Analisis, Any.Run, etc)
+En el contenido del laboratorio nos entregan un hash del archivo malicioso para posteriormente realizar los análisis y pruebas pertinentes en las plataformas de CTI (VirusTotal, Hybrid Analysis, Any.Run, etc)
 
-<img width="1359" height="677" alt="Enunciado del laboratorio con el hash del archivo malicioso" src="https://github.com/user-attachments/assets/f03076b9-f485-46c3-a671-afe6b527f7d0" />
+<img width="1359" height="677" alt="Ficha de VirusTotal de la muestra con su hash" src="https://github.com/user-attachments/assets/f03076b9-f485-46c3-a671-afe6b527f7d0" />
 
 *HASH*: **248FCC901AFF4E4B4C48C91E4D78A939BF681C9A1BC24ADDC3551B32768F907B**
 
@@ -20,7 +20,7 @@ En el contenido del laboratorio nos entregan un hash del archivo malicioso para 
 
 **Q1.** Categorizing malware enables a quicker and clearer understanding of its unique behaviors and attack vectors. What category has Microsoft identified for that malware in VirusTotal?
 
-Siguiendo la consigna de la pregunta nos dirigimos a VirusTotal, al introducir el Hash buscamos como lo categoriza dicho motor, viendo así que el mismo lo categoriza como un "Trojan".
+Siguiendo la consigna de la pregunta nos dirigimos a VirusTotal, al introducir el Hash buscamos cómo lo categoriza dicho motor, viendo así que el mismo lo categoriza como un "Trojan".
 
 <img width="1359" height="681" alt="Detecciones de VirusTotal con la categoría asignada por Microsoft" src="https://github.com/user-attachments/assets/88adefa6-f34b-4cdb-bd4d-469523a42c94" />
 
@@ -34,7 +34,7 @@ Si nos vamos al apartado de "Details" podemos bajar hasta donde están los nombr
 
 <img width="1358" height="677" alt="Nombres de archivo asociados al hash en VirusTotal" src="https://github.com/user-attachments/assets/134de7f4-ae18-4f50-ad89-8b808a0e2296" />
 
-> **R:**`wextract`
+> **R:** `wextract`
 
 ### 3. Primer envío a VirusTotal
 
@@ -44,7 +44,7 @@ Acá en "Details" vemos que la primera vez que fue analizado por VirusTotal fue 
 
 <img width="1359" height="679" alt="Fecha de primer envío del archivo a VirusTotal" src="https://github.com/user-attachments/assets/48799136-931a-4cea-943a-c133c2877e02" />
 
-> **R:**`2023-10-06 04:41`
+> **R:** `2023-10-06 04:41`
 
 ### 4. Técnica de recolección de datos
 
@@ -54,38 +54,37 @@ Si nos vamos a "Behaviour" en VT, podemos corroborar en "Data Collection" el com
 
 <img width="1136" height="159" alt="Sección Data Collection del comportamiento en VirusTotal" src="https://github.com/user-attachments/assets/b9a04ae2-90cb-42ca-b9e1-a8c677dbb2ef" />
 
-> **R:**`T1005`
+> **R:** `T1005`
 
 ### 5. Red social consultada por DNS
 
 **Q5.** Following execution, which social media-related domain names did the malware resolve via DNS queries?
 
 Siguiendo el comportamiento desde VT, podemos ver en "Activity Summary" que en "DNS Resolutions" podemos encontrar el dominio "Facebook.com".
-Esto es una clara señal de intentar ofuscar el comportamiento maligno de este malware simulando comportamiento "benigno" de red.
 
 <img width="1359" height="682" alt="DNS Resolutions del Activity Summary en VirusTotal" src="https://github.com/user-attachments/assets/c292cdb6-5f25-4c2a-8650-2f21eb93e889" />
 
-> **R:**`Facebook.com`
+> **R:** `Facebook.com`
 
 ### 6. Regla YARA que lo detecta
 
 **Q6.** YARA rules are designed to identify specific malware patterns and behaviors. Using MalwareBazaar, what's the name of the YARA rule created by "Varp0s" that detects the identified malware?
 
-Para buscar la YARA rule de nuestro bro "Varp0s" nos dirigiremos hacia MalwareBazaar. Ingresando al buscar e inyectando el hash del archivo, nos vamos hasta el apartado de YARA. Aquí es donde encontraremos el nombre de la YARA rule correspondiente.
+Para buscar la YARA rule de nuestro bro "Varp0s" nos dirigiremos hacia MalwareBazaar. Ingresando al buscador e inyectando el hash del archivo, nos vamos hasta el apartado de YARA. Aquí es donde encontraremos el nombre de la YARA rule correspondiente.
 
 <img width="1359" height="677" alt="Apartado YARA de MalwareBazaar para el hash analizado" src="https://github.com/user-attachments/assets/feb052c9-cb5f-4e3e-a2c4-c6bf3359c689" />
 
-> **R:**`detect_Redline_Stealer`
+> **R:** `detect_Redline_Stealer`
 
 ### 7. Alias en ThreatFox
 
 **Q7.** Understanding which malware families are targeting the organization helps in strategic security planning for the future and prioritizing resources based on the threat. Can you provide the different malware alias associated with the malicious IP address according to ThreatFox?
 
-Teniendo en cuenta que el malware con el que estamos tratando es *"Redline"*, ingresamos en ThreatFox y buscamos por *"malware:Redline"*. Acá podemos entrar a cualquiera que nos salga y veremos que se hace llamar también *"RecordStealer"*
+Teniendo en cuenta que el malware con el que estamos tratando es *"Redline"*, ingresamos en ThreatFox y buscamos por *"malware:Redline"*. Acá podemos entrar a cualquiera que nos salga (el alias es de la familia, no de la IP) y veremos que se hace llamar también *"RecordStealer"*
 
 <img width="1359" height="677" alt="Resultados de ThreatFox para malware:Redline con el alias RecordStealer" src="https://github.com/user-attachments/assets/995a1d9d-0c1e-42a2-bea7-2a6698f5e06d" />
 
-> **R:**`RecordStealer`
+> **R:** `RecordStealer`
 
 ### 8. DLL para escalar privilegios
 

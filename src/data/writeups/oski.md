@@ -4,9 +4,9 @@
 
 **Objetivo**: Analizar el comportamiento del malware, identificar IOCs y mapear TTPs MITRE ATT&CK.
 
-En el contenido del laboratorio nos entregan un hash del archivo malicioso para posteriormente realizar los análisis y pruebas pertinentes en las plataformas de CTI (VirusTotal, Hybrid Analisis, Any.Run, etc)
+En el contenido del laboratorio nos entregan un hash del archivo malicioso para posteriormente realizar los análisis y pruebas pertinentes en las plataformas de CTI (VirusTotal, Hybrid Analysis, Any.Run, etc)
 
-![Enunciado del laboratorio Oski con el hash MD5 del archivo malicioso](https://github.com/user-attachments/assets/2e17c72f-f86e-4707-87d1-cecd6f113413)
+![Ficha de VirusTotal de la muestra con su hash MD5](https://github.com/user-attachments/assets/2e17c72f-f86e-4707-87d1-cecd6f113413)
 
 *MD5 HASH*: **12c1842c3ccafe7408c23ebf292ee3d9**
 
@@ -30,27 +30,27 @@ Podemos corroborar en VirusTotal que en "Relations" hay un C2 Server vinculado a
 
 <img width="1360" height="694" alt="Pestaña Relations de VirusTotal con el servidor C2 vinculado a la muestra" src="https://github.com/user-attachments/assets/d10675a0-6ea6-4d7a-bfbf-4772e96061f3" />
 
-> **R:**`http://171.22.28.221/5c06c05b7b34e8e6.php`
+> **R:** `http://171.22.28.221/5c06c05b7b34e8e6.php`
 
 ### 3. Primera librería que solicita
 
 **Q3.** Identifying the initial actions of the malware post-infection can provide insights into its primary objectives. What is the first library that the malware requests post-infection?
 
-Después de ver el apartado de "Behaviour" en VirusTotal, encontramos que la primer librería que solicita el malware es la siguiente: 
+Después de ver el apartado de "Behaviour" en VirusTotal, encontramos que la primera librería que solicita el malware es la siguiente: 
 
 <img width="1360" height="692" alt="Sección Behaviour de VirusTotal con la primera librería solicitada por el malware" src="https://github.com/user-attachments/assets/eee18e24-e49c-417e-9597-327a61aef554" />
 
-> **R:**`sqlite3.dll`
+> **R:** `sqlite3.dll`
 
 ### 4. Clave RC4
 
 **Q4.** By examining the provided Any.run report, what RC4 key is used by the malware to decrypt its base64-encoded string?
 
-Como podemos ver en la parte de "Malware Configuration" del reporte de Any.Run podemos encontrar tanto el C2 Server como una RC4 key para decodificar base64.
+Como podemos ver en la parte de "Malware Configuration" del reporte de Any.Run podemos encontrar tanto el C2 Server como la RC4 key que usa para descifrar sus strings en base64.
 
 ![Malware Configuration de Any.Run con el servidor C2 y la clave RC4](https://github.com/user-attachments/assets/65378f20-2880-46b6-afe5-dced8c931ae0)
 
-> **R:**`5329514621441247975720749009`
+> **R:** `5329514621441247975720749009`
 
 ### 5. Técnica de robo de contraseñas
 
@@ -62,23 +62,23 @@ En Any.Run podemos ver un mapeo de las TTPs de MITRE ATT&CK, en la parte de robo
 
 2- T1555 `Credentials from Password Stores`
 
-Podemos intentar con las dos opciones y ver cual es la correcta, o podemos irnos a alguna de las POST Request del malware. Como vimos anteriormente este malware codifica en Base64 así que copiamos la POST Request y nos dirigimos a CyberChef. Decodificando el Base64 encontramos que hace el envío de los artefactos, dándonos a entender que se trata de un "Credential from Password Stores".
+Podemos intentar con las dos opciones y ver cuál es la correcta, o podemos irnos a alguna de las POST Request del malware. Como vimos anteriormente este malware codifica en Base64 así que copiamos la POST Request y nos dirigimos a CyberChef. Decodificando el Base64 encontramos una lista de navegadores y sus rutas de perfil, dándonos a entender que se trata de un "Credentials from Password Stores".
 
-<img width="1359" height="677" alt="Mapeo de TTPs de MITRE ATT&CK en Any.Run con las técnicas de robo de credenciales" src="https://github.com/user-attachments/assets/f5f4a410-97b3-413e-addc-96c3f6827b78" />
+<img width="1359" height="677" alt="Base64 decodificado en CyberChef con la lista de navegadores y sus rutas de perfil" src="https://github.com/user-attachments/assets/f5f4a410-97b3-413e-addc-96c3f6827b78" />
 
-<img width="1360" height="692" alt="Contenido del POST Request decodificado en Base64 con CyberChef mostrando los artefactos enviados" src="https://github.com/user-attachments/assets/c5d98813-68b2-4317-b313-9092c7183025" />
+<img width="1360" height="692" alt="Detalle de la técnica T1555 en la matriz MITRE ATT&CK de Any.Run" src="https://github.com/user-attachments/assets/c5d98813-68b2-4317-b313-9092c7183025" />
 
-> **R:**`T1555`
+> **R:** `T1555`
 
 ### 6. Directorio donde borra las DLL
 
 **Q6.** By examining the child processes displayed in the Any.run sandbox report, which directory does the malware target for the deletion of all DLL files?
 
-Como bien podemos observar el malware crea un proceso `cmd.exe` con varios parámetros.. Espera 5 segundos antes de eliminarse a sí mismo y también todo el contenido de la carpeta `C:\ProgramData` apuntando a las librerías `*.dll`.
+Como bien podemos observar el malware crea un proceso `cmd.exe` con varios parámetros. Espera 5 segundos antes de eliminarse a sí mismo y también las librerías `*.dll` de la carpeta `C:\ProgramData`.
 
 <img width="1360" height="694" alt="Proceso hijo cmd.exe en Any.Run con los parámetros de espera y borrado de DLLs" src="https://github.com/user-attachments/assets/7b8547fe-ee31-4a8b-8ddb-bbcb1979f930" />
 
-> **R:**`C:\ProgramData`
+> **R:** `C:\ProgramData`
 
 ### 7. Tiempo hasta borrarse
 
@@ -86,7 +86,7 @@ Como bien podemos observar el malware crea un proceso `cmd.exe` con varios pará
 
 Acá la respuesta es 5 segundos teniendo en cuenta la observación de la respuesta anterior. :)
 
-> **R:**`5 segundos`
+> **R:** `5 segundos`
 
 ## 🔬 Herramientas Utilizadas
 
@@ -98,5 +98,5 @@ Acá la respuesta es 5 segundos teniendo en cuenta la observación de la respues
 
 **Análisis Manual**
 
-- CyberChef (RC4 decoding)
+- CyberChef (Base64 decoding)
 - MITRE ATT&CK Navigator

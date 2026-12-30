@@ -18,13 +18,13 @@ El escenario presenta un dump de memoria para realizar análisis forense y aplic
 
 **Primero corroboramos los procesos ejecutándose con**:  
 
-`python3 vol.py -f (PATH al dump) Windows.pslist`  
+`python3 vol.py -f (PATH al dump) windows.pslist`  
 
 Al revisar la lista inicialmente no vemos procesos potencialmente maliciosos evidentes, por lo que procedemos a analizar los comandos ejecutados en el sistema con:  
 
-`python3 vol.py -f (PATH al dump) Windows.cmdline`  
+`python3 vol.py -f (PATH al dump) windows.cmdline`  
 
-<img width="1361" height="606" alt="Salida de Windows.cmdline con la línea de comando de ChromeSetup.exe" src="https://github.com/user-attachments/assets/87f3e5ae-5851-40d0-a420-143e9a8b520d" />
+<img width="1361" height="606" alt="Salida de windows.cmdline con la línea de comando de ChromeSetup.exe" src="https://github.com/user-attachments/assets/87f3e5ae-5851-40d0-a420-143e9a8b520d" />
 
 Aquí podemos observar claramente una línea de comando sospechosa: **ChromeSetup.exe**. Este comportamiento es anómalo ya que un instalador legítimo de Chrome se cierra automáticamente tras completar la instalación, no permanece activo en el sistema. Con este criterio podemos responder tanto la primera como la segunda pregunta del laboratorio.  
 
@@ -42,11 +42,11 @@ Path del proceso malicioso confirmado desde los flags de cmdline en Volatility.
 
 **Q3.** Identifying network connections is crucial for understanding the malware's communication strategy. What IP address did the malware attempt to connect to?
 
-**Para contestar esta pregunta recurrimos al plugin Windows.netscan** para enumerar todas las conexiones de red realizadas por los procesos del dump. Para reducir ruido y filtrar específicamente el proceso malicioso, aplicamos un grep sobre el PID extraído anteriormente (4628):  
+**Para contestar esta pregunta recurrimos al plugin windows.netscan** para enumerar todas las conexiones de red realizadas por los procesos del dump. Para reducir ruido y filtrar específicamente el proceso malicioso, aplicamos un grep sobre el PID extraído anteriormente (4628):  
 
-`python3 vol.py -f (PATH al dump) Windows.netscan | grep -i "4628"`  
+`python3 vol.py -f (PATH al dump) windows.netscan | grep -i "4628"`  
 
-<img width="1360" height="170" alt="Salida de Windows.netscan filtrada por el PID 4628" src="https://github.com/user-attachments/assets/d5ef71aa-316d-4d24-ac18-8bab4c51c19e" />
+<img width="1360" height="170" alt="Salida de windows.netscan filtrada por el PID 4628" src="https://github.com/user-attachments/assets/d5ef71aa-316d-4d24-ac18-8bab4c51c19e" />
 
 > **R:** `58.64.204.181`
 
@@ -64,11 +64,11 @@ Path del proceso malicioso confirmado desde los flags de cmdline en Volatility.
 
 **Q5.** Hashes serve as unique identifiers for files, assisting in the detection of similar threats across different machines. What is the SHA1 hash of the malware executable?
 
-**Ya con el proceso malicioso identificado (PID 4628), realizamos dump del ejecutable** para posteriormente calcular su hash. Utilizamos el plugin Windows.dumpfiles con el parámetro --pid para especificar el proceso objetivo:  
+**Ya con el proceso malicioso identificado (PID 4628), realizamos dump del ejecutable** para posteriormente calcular su hash. Utilizamos el plugin windows.dumpfiles con el parámetro --pid para especificar el proceso objetivo:  
 
-`python3 vol.py -f (PATH al dump) Windows.dumpfiles --pid 4628`  
+`python3 vol.py -f (PATH al dump) windows.dumpfiles --pid 4628`  
 
-<img width="1360" height="176" alt="Resultado de Windows.dumpfiles con el volcado del ejecutable" src="https://github.com/user-attachments/assets/d7196ff7-4640-40e5-8637-52d2c97c1347" />
+<img width="1360" height="176" alt="Resultado de windows.dumpfiles con el volcado del ejecutable" src="https://github.com/user-attachments/assets/d7196ff7-4640-40e5-8637-52d2c97c1347" />
 
 Tras el dumpeo exitoso del ejecutable, calculamos el hash SHA1:  
 

@@ -14,7 +14,7 @@
 
 **Q1.** After flooding the IIS host with rapid-fire probes, the attacker reveals their origin. Which IP address generated this reconnaissance traffic?
 
-Para el inicio del análisis y comprender la etapa inicial del ataque, nos dirigimos a Wireshark y navegamos a **Statistics → Conversations → IPv4**. Aquí identificamos el volumen de paquetes que fueron enviados de la IP del atacante hacia el servidor. Otro método efectivo es aplicar el filtro `tcp.flags.syn == 1 && tcp.flags.ack == 0` para comprobar los SYN iniciales del handshake, encontrando así un reconocimiento bastante obvio.  
+Nos dirigimos a Wireshark y navegamos a **Statistics → Conversations → IPv4**. Aquí identificamos el volumen de paquetes que fueron enviados de la IP del atacante hacia el servidor. Otro método efectivo es aplicar el filtro `tcp.flags.syn == 1 && tcp.flags.ack == 0` para comprobar los SYN iniciales del handshake, encontrando así un reconocimiento bastante obvio.  
 
 <img width="1418" height="411" alt="Conversaciones IPv4 en Wireshark con el volumen de paquetes de la IP del atacante hacia el servidor" src="https://github.com/user-attachments/assets/adf7b37e-784a-4d90-9431-2ba8ff7f983f" />
 
@@ -26,7 +26,7 @@ Para el inicio del análisis y comprender la etapa inicial del ataque, nos dirig
 
 **Q2.** Zeroing in on a single open service to gain a foothold, the attacker carries out targeted enumeration. Which MITRE ATT&CK technique ID covers this activity?
 
-Dada la naturaleza del tráfico observado y el comportamiento del atacante, podemos comprobar que se trata de una enumeración de puertos y servicios abiertos. Al consultar la matriz de MITRE ATT&CK, confirmamos que esta actividad se corresponde con la técnica de Network Service Discovery.  
+Dada la naturaleza del tráfico, podemos comprobar que se trata de una enumeración de puertos y servicios abiertos. Al consultar la matriz de MITRE ATT&CK, confirmamos que esta actividad se corresponde con la técnica de Network Service Discovery.  
 
 <img width="1919" height="593" alt="Tráfico de enumeración de puertos y servicios abiertos observado en Wireshark" src="https://github.com/user-attachments/assets/10cb7b41-0533-4524-8ff8-bfbdf35da98b" />
 
@@ -36,7 +36,7 @@ Dada la naturaleza del tráfico observado y el comportamiento del atacante, pode
 
 **Q3.** While reviewing the SMB traffic, you observe two consecutive Tree Connect requests that expose the first shares the intruder probes on the IIS host. Which two full UNC paths are accessed?
 
-El protocolo SMB (Server Message Block) es un protocolo cliente-servidor diseñado para compartir archivos e impresoras, el cual los atacantes suelen aprovechar para obtener acceso no autorizado y realizar movimientos laterales. Aplicamos el filtro `smb || smb2` en Wireshark para aislar el tráfico. Tras filtrar, observamos claramente cómo el atacante realiza peticiones sobre las carpetas "IPC$" y "Documents".  
+Aplicamos el filtro `smb || smb2` en Wireshark para aislar el tráfico. Observamos cómo el atacante realiza peticiones sobre "IPC$" y "Documents".  
 
 <img width="1919" height="611" alt="Filtro smb || smb2 en Wireshark con los Tree Connect hacia IPC$ y Documents" src="https://github.com/user-attachments/assets/5340fc2b-e50d-44fb-b433-bfcf71332dfa" />
 
@@ -46,7 +46,7 @@ El protocolo SMB (Server Message Block) es un protocolo cliente-servidor diseña
 
 **Q4.** Inside the share, the attacker plants a web-accessible payload that will grant remote code execution. What is the filename of the malicious file they uploaded, and what byte length is specified in the corresponding SMB2 Write Request?
 
-Continuando con la revisión del tráfico `smb || smb2`, localizamos una secuencia de **Create-Request** y **Write-Request** correspondientes a un archivo llamado `shell.aspx`. Los archivos `.aspx` son páginas web dinámicas que, si el servidor está mal configurado o desactualizado, permiten a los atacantes ejecutar comandos del sistema operativo o abrir reverse shells. En el *Write-Request* específico, podemos verificar el tamaño del contenido inyectado en dicho archivo.  
+Continuando con la revisión del tráfico `smb || smb2`, localizamos una secuencia de **Create-Request** y **Write-Request** correspondientes a un archivo llamado `shell.aspx`. En el *Write-Request* específico, podemos verificar el tamaño del contenido inyectado en dicho archivo.  
 
 <img width="1919" height="781" alt="Create-Request y Write-Request de SMB2 para shell.aspx con la longitud del contenido escrito" src="https://github.com/user-attachments/assets/d2e41307-e168-4c31-bc8d-06de1afa79ed" />
 
@@ -69,7 +69,7 @@ Asimilando que el atacante abrió una reverse shell desde el archivo inyectado, 
 **Q6.** Your memory snapshot captures the system’s kernel in situ, providing vital context for the breach. What is the kernel base address in the dump?
 
 Ejecutamos el plugin de información del sistema para obtener detalles sobre el entorno, incluyendo la versión de Windows y el kernel:  
-`vol -f memory.dmp windows.info`  
+`vol -f memdump.mem windows.info`  
 El output nos brinda los detalles del sistema operativo y la dirección base del kernel.  
 
 <img width="915" height="337" alt="Salida de windows.info de Volatility 3 con la dirección base del kernel" src="https://github.com/user-attachments/assets/237520df-9071-48e7-8f6d-709216ba2bd9" />
@@ -80,7 +80,7 @@ El output nos brinda los detalles del sistema operativo y la dirección base del
 
 **Q7.** A trusted service launches an unfamiliar executable residing outside the usual IIS stack, signalling a persistence implant. What is the final full on-disk path of that executable, and which MITRE ATT&CK persistence technique ID corresponds to this behaviour?
 
-Lanzamos el plugin `vol. -f memory.dmp windows.pstree` para visualizar la jerarquía de procesos. Observamos que el proceso padre `w3wp.exe` (encargado de IIS) está ejecutando un archivo fuera de lo habitual en la ruta de inicio automático (Startup).
+Lanzamos el plugin `vol -f memdump.mem windows.pstree` para visualizar la jerarquía de procesos. Observamos que el proceso padre `w3wp.exe` (encargado de IIS) está ejecutando un archivo fuera de lo habitual en la ruta de inicio automático (Startup).
 
 <img width="1919" height="49" alt="Salida de windows.pstree con w3wp.exe ejecutando un archivo desde la carpeta Startup" src="https://github.com/user-attachments/assets/5fd43e23-96dc-4103-bd4a-74e091378e65" />
 
@@ -99,7 +99,7 @@ Correlacionando esta ruta con la matriz de MITRE ATT&CK bajo la táctica de *Per
 
 **Q8.** The reverse shell’s outbound traffic is handled by a built-in Windows process that also spawns the implanted executable. What is the name of this process, and what PID does it run under?
 
-Aplicamos el plugin `vol -f memory.dmp windows.netscan` para inspeccionar las conexiones activas al momento del dump. Identificamos la conexión generada por el proceso legítimo `w3wp.exe` hacia la IP del atacante (10.0.2.4) a través del puerto 4443 (identificado anteriormente como el listener). El output nos entrega directamente el PID del proceso responsable.  
+Aplicamos el plugin `vol -f memdump.mem windows.netscan` para inspeccionar las conexiones del dump. Identificamos la conexión generada por el proceso legítimo `w3wp.exe` hacia la IP del atacante (10.0.2.4) a través del puerto 4443 (identificado anteriormente como el listener). El output nos entrega directamente el PID del proceso responsable.  
 
 <img width="997" height="755" alt="Salida de windows.netscan con la conexión de w3wp.exe hacia 10.0.2.4 por el puerto 4443" src="https://github.com/user-attachments/assets/671ec9c4-3ec5-469f-b1db-d8f4d981c766" />
 
@@ -111,7 +111,7 @@ Aplicamos el plugin `vol -f memory.dmp windows.netscan` para inspeccionar las co
 
 **Q9.** Static inspection reveals the binary has been packed to hinder analysis. Which packer was used to obfuscate it?
 
-Tras calcular el hash MD5 del archivo (`D797600296DDBED4497725579D814B7E`) y consultarlo en VirusTotal, revisamos los detalles del binario. Los *packers* se utilizan para envolver el código original en una estructura que incluye un lanzador y el payload cifrado. En este caso, el reporte confirma que el packer utilizado es UPX.  
+Tras calcular el hash MD5 del archivo (`D797600296DDBED4497725579D814B7E`) y consultarlo en VirusTotal, revisamos los detalles del binario. El reporte confirma que el packer utilizado es UPX.  
 
 <img width="1640" height="408" alt="Detalles del binario en VirusTotal con el packer identificado" src="https://github.com/user-attachments/assets/00a1dee9-6e80-471c-af96-199cb6841270" />
 

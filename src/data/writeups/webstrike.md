@@ -36,11 +36,11 @@ Analizando las peticiones HTTP generadas desde la IP atacante hacia el servidor 
 
 **Q3.** We need to identify if there were multiple attempts to exploit the file upload vulnerability. What is the name of the malicious file used in the first upload attempt?
 
-Filtrando por peticiones POST al endpoint `/reviews/upload.php` y revisando los uploads en orden cronológico, encontramos que en el primer intento el atacante subió un archivo bajo el nombre `image.php`. El servidor respondió con **"Invalid file format"**, indicando que fue rechazado por no cumplir con la validación de extensión esperada.
+Filtrando por peticiones POST al endpoint `/reviews/upload.php` y revisando los uploads en orden cronológico, encontramos que en el primer intento el atacante subió un archivo bajo el nombre `image.php`. El servidor respondió con **"Invalid file format"**, indicando que fue rechazado por no cumplir con la validación de extensión.
 
 <img width="1919" height="697" alt="Primer upload de image.php rechazado con Invalid file format" src="https://github.com/user-attachments/assets/cfdd25ea-6696-4f0b-b343-9d6b0aaa7cad" />
 
-Posterior a esto, podemos corroborar que el atacante aplicó una ofuscación del archivo malicioso aplicando una doble extensión. Logrando así pasar el filtro del sitio web.
+Posterior a esto, el atacante aplicó una doble extensión. Logrando así pasar el filtro del sitio web.
 
 <img width="1919" height="648" alt="Segundo upload con doble extensión aceptado por el servidor" src="https://github.com/user-attachments/assets/ed7e7006-b79d-4a47-bd49-4d44406412d4" />
 
@@ -50,7 +50,7 @@ Posterior a esto, podemos corroborar que el atacante aplicó una ofuscación del
 
 **Q4.** Knowing the directory where files are uploaded is important for locating malicious files and understanding the server's file structure. What is the path of the directory used by the attacker to store the uploaded files?
 
-Después de los intentos de upload, el atacante realizó un GET request al path `/reviews/uploads` que recibió una redirección `301 Moved Permanently` hacia `/reviews/uploads/`. La segunda solicitud devolvió `200 OK`, confirmando la existencia y accesibilidad pública del directorio de uploads.
+Después de los intentos de upload, el atacante realizó un GET request al path `/reviews/uploads` que recibió una redirección `301 Moved Permanently` hacia `/reviews/uploads/`. La segunda solicitud devolvió `200 OK`, confirmando la accesibilidad pública del directorio.
 
 <img width="1919" height="687" alt="GET a /reviews/uploads con redirección 301 y respuesta 200 OK" src="https://github.com/user-attachments/assets/38647344-e3d4-4122-991e-0faf5d2c0db8" />
 
@@ -70,9 +70,9 @@ Una vez confirmado el upload exitoso, analizamos el contenido del webshell embeb
 
 **Q6.** Understanding the value of compromised data assists in prioritizing incident response actions. What file was the attacker trying to exfiltrate?
 
-Siguiendo el tráfico posterior al establecimiento de la reverse shell, observamos que el atacante ejecutó un comando `curl` realizando un POST request con la ruta `/etc/passwd` hacia su servidor de comando y control. Sin `@` delante, `curl -d` envía ese texto y no el archivo: el contenido salió por la propia reverse shell, como se ve en la captura. Este archivo contiene información de todos los usuarios del sistema comprometido.
+Siguiendo el tráfico posterior al establecimiento de la reverse shell, observamos que el atacante ejecutó un comando `curl` realizando un POST request con la ruta `/etc/passwd` hacia su servidor de comando y control. Como le falta el `@`, `curl -d` manda ese texto y no el archivo, pero el contenido ya se ve en la reverse shell.
 
-<img width="1589" height="763" alt="Tráfico de exfiltración con curl enviando /etc/passwd al servidor del atacante" src="https://github.com/user-attachments/assets/fcf6f3e5-5f0e-4c11-abde-e95acb8d5630" />
+<img width="1589" height="763" alt="TCP Stream de la reverse shell con el contenido de /etc/passwd y el comando curl" src="https://github.com/user-attachments/assets/fcf6f3e5-5f0e-4c11-abde-e95acb8d5630" />
 
 > **R:** `/etc/passwd`
 

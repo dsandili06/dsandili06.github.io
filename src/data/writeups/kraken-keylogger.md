@@ -14,13 +14,13 @@
 
 **Q1.** What is the the web messaging app the employee used to talk to the attacker?
 
-Teniendo en cuenta la pregunta y apoyándonos en el comportamiento de notificaciones de Windows, navegamos a:  
+Navegamos a:  
 `C:\Users\OMEN\AppData\Local\Microsoft\Windows\Notifications\`  
 para localizar el archivo **`wpndatabase.db`**.
 
-Este archivo es una **base de datos SQLite** donde Windows almacena todas las notificaciones **toast** y **push** generadas por el sistema y por aplicaciones de terceros, incluyendo aplicaciones web que corren en el navegador y solicitan permiso para enviar notificaciones de escritorio. Desde el punto de vista forense, es clave porque puede revelar qué aplicaciones y sitios web estaban activos en el momento del incidente, aunque no haya clientes nativos instalados.
+Este archivo es una **base de datos SQLite** donde Windows almacena las notificaciones generadas por el sistema y por aplicaciones de terceros, incluyendo aplicaciones web que corren en el navegador.
 
-Exportamos `wpndatabase.db` y lo abrimos con **DB Browser for SQLite**. En la tabla `Notification` identificamos un registro cuyo payload referencia explícitamente **`web.telegram.org`**, lo que indica que el empleado estaba utilizando **Telegram Web** como cliente de mensajería en el navegador. 
+Exportamos `wpndatabase.db` y lo abrimos con **DB Browser for SQLite**. En la tabla `Notification` identificamos un registro cuyo payload referencia **`web.telegram.org`**, lo que indica que el empleado estaba utilizando **Telegram Web**. 
 
 <img width="1919" height="765" alt="Tabla Notification de wpndatabase.db en DB Browser for SQLite con un registro de web.telegram.org" src="https://github.com/user-attachments/assets/b86b6d76-9ce8-4ba3-b624-e6c09a599aca" />
 
@@ -30,13 +30,11 @@ Exportamos `wpndatabase.db` y lo abrimos con **DB Browser for SQLite**. En la ta
 
 **Q2.** What is the password for the protected ZIP file sent by the attacker to the employee?
 
-Continuando el análisis de `wpndatabase.db`, profundizamos en el contenido del campo **payload** del registro asociado a `web.telegram.org`. Las notificaciones toast están almacenadas internamente como XML, incluyendo tanto el remitente como el **texto completo del mensaje** que generó la notificación.
+Las notificaciones toast están almacenadas como XML, incluyendo el **texto completo del mensaje**.
 
-Al expandir el payload en DB Browser for SQLite, encontramos el mensaje enviado por el atacante al empleado, donde se especifican tanto el nombre del archivo como la contraseña del ZIP:
+Al expandir el payload en DB Browser for SQLite, encontramos el mensaje enviado por el atacante, donde se especifican tanto el nombre del archivo como la contraseña del ZIP:
 
 `our project templet test.zip, pass:@1122d`
-
-Esta línea deja explícito que el ZIP protegido enviado por el atacante utiliza la contraseña `@1122d`. 
 
 <img width="1919" height="705" alt="Payload de la notificación con el mensaje del atacante que incluye el nombre del ZIP y su contraseña" src="https://github.com/user-attachments/assets/374460b3-cc00-4370-92b8-f57314f73f7f" />
 
@@ -46,8 +44,6 @@ Esta línea deja explícito que el ZIP protegido enviado por el atacante utiliza
 
 **Q3.** What domain did the attacker use to download the second stage of the malware?
 
-El análisis se dividió en dos fases: **parsing del .lnk** y **análisis de comportamiento en filescan.io**.
-
 **Fase 1 – LECmd sobre `templet.lnk`**  
 Exportamos el archivo `templet.lnk` de la imagen forense y lo procesamos con **LECmd**:
 
@@ -55,18 +51,18 @@ Exportamos el archivo `templet.lnk` de la imagen forense y lo procesamos con **L
 LECmd.exe -f "templet.lnk"
 ```
 
-LEcmd expone todos los campos estructurales del archivo: target path, timestamps, volume serial number y, lo más relevante para este caso, el campo Command Line Arguments. Al inspeccionarlo, confirmamos que el archivo no apuntaba a ningún documento legítimo, sino a powershell.exe con un argumento ofuscado — una red flag inmediata que nos indicó que este .lnk era el vector de ejecución inicial del atacante.
+LECmd expone el campo Command Line Arguments. Al inspeccionarlo, confirmamos que el archivo no apuntaba a ningún documento legítimo, sino a powershell.exe con un argumento ofuscado.
 
 <img width="1919" height="941" alt="Salida de LECmd sobre templet.lnk con powershell.exe y un argumento ofuscado" src="https://github.com/user-attachments/assets/d90bd828-61c8-496a-898b-51b3258a38ca" />
 
 **Fase 2 – filescan.io**  
-Subimos `templet.lnk` a **filescan.io**, que emula la ejecución y extrae automáticamente IOCs (URLs, dominios, DNS, etc.). En la sección **Network Behavior / Domains** se observa que el LNK descarga un HTA de segunda etapa desde:
+Subimos `templet.lnk` a **filescan.io**. Se observa que el LNK descarga un HTA de segunda etapa desde:
 
-`https://masherofmasters.cyou/shins/se1.hta`
+`https://masherofmasters.cyou/chin/se1.hta`
 
-El archivo `se1.hta` es un HTML Application descargado y ejecutado por `mshta.exe` — un binario legítimo de Windows frecuentemente abusado en ataques Living off the Land (LotL) para evadir controles de seguridad basados en reputación de procesos.  
+El archivo `se1.hta` es un HTML Application ejecutado por `mshta.exe`, un binario legítimo de Windows frecuentemente abusado en ataques Living off the Land (LotL).  
 
-<img width="1919" height="952" alt="Sección Network Behavior de filescan.io con el dominio de descarga de se1.hta" src="https://github.com/user-attachments/assets/58432dd5-3392-4c56-86c2-a0f29f878073" />
+<img width="1919" height="952" alt="Emulation Data de filescan.io con la URL de descarga de se1.hta" src="https://github.com/user-attachments/assets/58432dd5-3392-4c56-86c2-a0f29f878073" />
 
 > **R:** `masherofmasters.cyou`
 
@@ -74,15 +70,10 @@ El archivo `se1.hta` es un HTML Application descargado y ejecutado por `mshta.ex
 
 **Q4.** What is the name of the command that the attacker injected using one of the installed LOLAPPS on the machine to achieve persistence?
 
-Para esta pregunta seguimos tres pasos: identificación de **LOLAPP** instalada, confirmación en el proyecto **LOLAPPS**, y análisis de configuración.
+Las **LOLAPPs** (*Living off the Land Applications*) son aplicaciones legítimas cuya funcionalidad puede ser abusada para ejecución o persistencia. El proyecto `lolapps-project.github.io` las cataloga.
 
-**1) Qué es una LOLAPP**  
-Las **LOLAPPs** (*Living off the Land Applications*) son aplicaciones legítimas de usuario (no binarios del sistema) cuya funcionalidad puede ser abusada para ejecución o persistencia sin instalar malware adicional. El proyecto `lolapps-project.github.io` las cataloga de forma análoga a **LOLBAS** (para binarios Windows).
-
-**2) Identificación de Greenshot como LOLAPP**  
 El primer paso fue revisar las aplicaciones instaladas a través de Autopsy, en la sección Data Artifacts → Installed Programs. Allí identificamos **Greenshot 1.2.10.6**. Consultando el catálogo de LOLAPPs, confirmamos que **Greenshot** está documentada como vector de persistencia mediante su **External Command Plugin**.
 
-**3) Análisis de `Greenshot.ini`**  
 Navegamos a:  
 `C:\Users\OMEN\AppData\Roaming\Greenshot\Greenshot.ini`
 
@@ -95,13 +86,13 @@ Commands=MS Paint,jlhgfjhdfIghjhuhuh
 Commandline.MS Paint=C:\Windows\System32\mspaint.exe
 Commandline.jlhgfjhdfIghjhuhuh=C:\Windows\system32\cmd.exe
 
-Argument.MS Paint={0}
-Argument.jlhgfjhdfIghjhuhuh=C:\Users\OMEN\AppData\Local\Temp\templet.lnk
+Argument.MS Paint="{0}"
+Argument.jlhgfjhdfIghjhuhuh=/c "C:\Users\OMEN\AppData\Local\Temp\templet.lnk"
 ```
 
 El comando **`MS Paint`** funciona como señuelo legítimo, mientras que el comando **`jlhgfjhdfIghjhuhuh`** ejecuta `cmd.exe` apuntando a `templet.lnk`, re-lanzando toda la cadena maliciosa **cada vez que el usuario toma una captura de pantalla**.  
 
-<img width="1918" height="966" alt="Contenido de Greenshot.ini con la sección ExternalCommand y el comando malicioso" src="https://github.com/user-attachments/assets/2626371b-fffe-46c0-a29c-a2b65c9d08fc" />
+<img width="1918" height="966" alt="Installed Programs de Autopsy con Greenshot 1.2.10.6" src="https://github.com/user-attachments/assets/2626371b-fffe-46c0-a29c-a2b65c9d08fc" />
 
 <img width="1784" height="681" alt="Evidencia complementaria de la configuración de Greenshot con el comando que apunta a templet.lnk" src="https://github.com/user-attachments/assets/87c6afc5-03a3-4a5f-afb4-cb9c7f1be313" />
 
@@ -111,13 +102,13 @@ El comando **`MS Paint`** funciona como señuelo legítimo, mientras que el coma
 
 **Q5.** What is the complete path of the malicious file that the attacker used to achieve persistence?
 
-En la misma configuración de `Greenshot.ini` (sección `[ExternalCommand]`) podemos ver el parámetro que define el argumento asociado al comando malicioso:
+En la misma configuración de `Greenshot.ini` podemos ver el argumento asociado al comando malicioso:
 
 ```ini
-Argument.jlhgfjhdfIghjhuhuh=C:\Users\OMEN\AppData\Local\Temp\templet.lnk
+Argument.jlhgfjhdfIghjhuhuh=/c "C:\Users\OMEN\AppData\Local\Temp\templet.lnk"
 ```
 
-Esto nos revela la ruta completa del archivo utilizado para mantener la persistencia. El atacante eligió `%LocalAppData%\Temp` porque es una ubicación de escritura permitida para usuarios no privilegiados, repleta de archivos temporales legítimos y normalmente poco monitoreada, lo que reduce drásticamente la probabilidad de detección.  
+El atacante eligió `%LocalAppData%\Temp` porque es una ubicación de escritura permitida para usuarios no privilegiados.  
 
 > **R:** `C:\Users\OMEN\AppData\Local\Temp\templet.lnk`
 
@@ -125,12 +116,11 @@ Esto nos revela la ruta completa del archivo utilizado para mantener la persiste
 
 **Q6.** What is the name of the application the attacker utilized for data exfiltration?
 
-Para esta pregunta nos centramos en el artefacto **`SRUDB.dat`** ubicado en:  
+Nos centramos en el artefacto **`SRUDB.dat`** ubicado en:  
 `C:\Windows\System32\sru\SRUDB.dat`
 
-Este archivo corresponde al **System Resource Usage Monitor (SRUM)**, un componente nativo de Windows que registra de forma continua el uso de recursos (CPU, red, energía, etc.) por aplicación, con resolución temporal fina, independientemente de los logs de eventos.
+Este archivo corresponde al **System Resource Usage Monitor (SRUM)**, que registra el uso de recursos (CPU, red, energía, etc.) por aplicación.
 
-**Parsing con SrumECmd**  
 Usamos **SrumECmd** para parsear `SRUDB.dat` y lo exportamos en formato `csv` para inyectarlo en nuestro amigo **Timeline Explorer**:
 
 ```bash
@@ -141,11 +131,11 @@ El comando genera, entre otros, el archivo:
 
 `20260418044534_SrumECmd_NetworkUsages_Output.csv`
 
-Al abrir este CSV y filtrar por **`AnyDesk.exe`**, observamos una sesión con ~**2.8 GB de datos enviados**, claramente desproporcionado para un uso de soporte remoto legítimo. Esto, correlacionado con el resto de la evidencia, apunta a **exfiltración de datos masiva** a través de AnyDesk.  
+Al abrir este CSV y filtrar por **`AnyDesk.exe`**, observamos una sesión con ~**2.9 GB de datos enviados**, desproporcionado para un uso de soporte remoto legítimo. Esto apunta a **exfiltración de datos masiva** a través de AnyDesk.  
 
-<img width="1697" height="729" alt="NetworkUsages de SRUM en Timeline Explorer filtrado por AnyDesk.exe" src="https://github.com/user-attachments/assets/2726d701-d2c6-48e4-8d7d-ae9d29ed42dc" />
+<img width="1697" height="729" alt="Archivos CSV generados por SrumECmd, con NetworkUsages seleccionado" src="https://github.com/user-attachments/assets/2726d701-d2c6-48e4-8d7d-ae9d29ed42dc" />
 
-<img width="1919" height="938" alt="Detalle de la sesión de AnyDesk.exe con aproximadamente 2.8 GB de bytes enviados" src="https://github.com/user-attachments/assets/8e3a1d54-2f96-40ab-892b-9b31c71b228a" />
+<img width="1919" height="938" alt="Detalle de la sesión de AnyDesk.exe con aproximadamente 2.9 GB de bytes enviados" src="https://github.com/user-attachments/assets/8e3a1d54-2f96-40ab-892b-9b31c71b228a" />
 
 > **R:** `AnyDesk`
 
@@ -153,18 +143,17 @@ Al abrir este CSV y filtrar por **`AnyDesk.exe`**, observamos una sesión con ~*
 
 **Q7.** What is the IP address of the attacker?
 
-Para identificar la IP del atacante utilizamos los logs propios de AnyDesk, en particular el archivo:
+Utilizamos los logs propios de AnyDesk, en particular el archivo:
 
 `C:\Users\OMEN\AppData\Roaming\AnyDesk\ad.trace`
 
-**¿Qué es `ad.trace`?**  
-Es el log principal de AnyDesk, en texto plano, donde se registran todos los eventos de la aplicación: conexiones entrantes y salientes, IDs remotos, transferencias de archivos y, lo más importante, las **direcciones IP externas** de los peer remotos. No depende de la configuración del usuario y persiste incluso después de cerrar la aplicación.
+Es el log principal de AnyDesk.
 
-Importamos `ad.trace` en **Timeline Explorer** y filtramos por la palabra clave **`External address`** (o `anynet.relay_conn`), que corresponde a las entradas donde AnyDesk anota la IP pública del cliente remoto conectado.
+Importamos `ad.trace` en **Timeline Explorer** y filtramos por la palabra clave **`External address`** (o `anynet.relay_conn`).
 
-El filtro devuelve las entradas de sesión correspondientes al atacante, revelando la IP pública utilizada durante la sesión de exfiltración (~2.8 GB) detectada previamente en SRUM.  
+El filtro devuelve la IP pública.  
 
-<img width="1919" height="350" alt="ad.trace en Timeline Explorer filtrado por External address con la IP pública del atacante" src="https://github.com/user-attachments/assets/16bdef9d-85ff-4e8e-a16b-cbd65291dd15" />
+<img width="1919" height="350" alt="ad.trace en Timeline Explorer filtrado por External address con la IP 77.232.122.31" src="https://github.com/user-attachments/assets/16bdef9d-85ff-4e8e-a16b-cbd65291dd15" />
 
 > **R:** `77.232.122.31`
 
@@ -178,7 +167,7 @@ El filtro devuelve las entradas de sesión correspondientes al atacante, revelan
 | Persistence | Event-Triggered Execution (User Activity) | T1546 | Greenshot ejecuta `templet.lnk` al tomar capturas |
 | Defense Evasion | Obfuscated Files or Information | T1027 | PowerShell ofuscado (URL invertida por pares de caracteres) |
 | Command and Control | Remote Access Tools | T1219 | AnyDesk utilizado como RAT/exfil canal |
-| Exfiltration | Exfiltration Over C2 Channel | T1041 | ~2.8 GB enviados vía AnyDesk hacia 77.232.122.31 |
+| Exfiltration | Exfiltration Over C2 Channel | T1041 | ~2.9 GB enviados vía AnyDesk |
 
 ## 🔬 Herramientas Utilizadas
 

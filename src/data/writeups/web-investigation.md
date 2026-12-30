@@ -56,10 +56,10 @@ Viendo las peticiones posteriores a la petición del script vulnerable, se hace 
 
 **Q5.** Can you provide the complete request URI that was used to read the web server's available databases?
 
-Para encontrar  la respuesta tenemos que buscar patrones en el reconocimiento de DB disponibles en el servidor como por ej ("schema" o "information_schema" - SELECT schema_name FROM information_schema.schemata).
+Para encontrar la respuesta tenemos que buscar patrones en el reconocimiento de DB disponibles en el servidor como por ej ("schema" o "information_schema" - SELECT schema_name FROM information_schema.schemata).
 Aplicando dichos filtros en la búsqueda de paquetes encontramos que en el paquete 1525 lista todas las DB disponibles del servidor.
 
-<img width="1360" height="643" alt="Filtro por information_schema en Wireshark que localiza el paquete 1525" src="https://github.com/user-attachments/assets/bb92c51d-db0f-4a3a-9788-daa5167844f7" />
+<img width="1360" height="643" alt="Follow HTTP Stream con la consulta a INFORMATION_SCHEMA.SCHEMATA y las bases de datos en la respuesta" src="https://github.com/user-attachments/assets/bb92c51d-db0f-4a3a-9788-daa5167844f7" />
 
 <img width="1360" height="607" alt="Detalle del paquete 1525 con la lista de bases de datos del servidor" src="https://github.com/user-attachments/assets/ba67bfd3-7cd0-4551-ab19-5ba23d397923" />
 
@@ -69,7 +69,7 @@ Aplicando dichos filtros en la búsqueda de paquetes encontramos que en el paque
 
 **Q6.** What's the table name containing the website users data?
 
-Teniendo en cuenta la syntaxis de SQL y demás parámetros para agilizar la búsqueda buscamos directamente los frames que contenga la siguiente info: "table_name".
+Teniendo en cuenta la sintaxis de SQL y demás parámetros para agilizar la búsqueda buscamos directamente los frames que contengan la siguiente info: "table_name".
 Haciendo un follow HTTP stream del segundo paquete que encontramos, podemos ver claramente que se lista la table_name **Customers**.
 
 <img width="1360" height="608" alt="Frames con table_name filtrados en Wireshark" src="https://github.com/user-attachments/assets/85cf449c-f932-4976-b8be-a07818f27dff" />

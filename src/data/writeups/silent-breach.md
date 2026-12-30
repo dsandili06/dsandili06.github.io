@@ -16,7 +16,7 @@ El laboratorio provee un archivo `.ad1` (imagen forense del host de Ethan) para 
 
 **Q1.** What is the MD5 hash of the potentially malicious EXE file the user downloaded?
 
-Una vez inyectado el archivo `.ad1` en FTK Imager, navegamos directamente a la carpeta `Downloads` del usuario para examinar las descargas realizadas. En su contenido encontramos un archivo que presenta una **doble extensión** (`.pdf.exe`), una red flag altamente relevante desde el punto de vista forense, ya que es una técnica clásica de ofuscación del tipo de archivo real con el objetivo de engañar al usuario haciéndolo creer que se trata de un documento PDF legítimo. Para extraer el hash MD5 del archivo, lo seleccionamos en FTK Imager y visualizamos sus propiedades en el panel inferior izquierdo, donde el hash MD5 es calculado y mostrado directamente por la herramienta.  
+Una vez inyectado el archivo `.ad1` en FTK Imager, navegamos a la carpeta `Downloads` del usuario. Encontramos un archivo que presenta una **doble extensión** (`.pdf.exe`), una técnica clásica con el objetivo de engañar al usuario. Para extraer el hash MD5, lo seleccionamos y visualizamos sus propiedades en el panel inferior izquierdo.  
 
 <img width="1005" height="1030" alt="Propiedades en FTK Imager del archivo IMF-Info.pdf.exe con su hash MD5" src="https://github.com/user-attachments/assets/edb535db-8b60-47bf-92f2-49bb9976dfc9" />
 
@@ -26,7 +26,7 @@ Una vez inyectado el archivo `.ad1` en FTK Imager, navegamos directamente a la c
 
 **Q2.** What is the URL from which the file was downloaded?
 
-La URL de descarga del archivo malicioso se encuentra en el archivo `Zone.Identifier` asociado al ejecutable. Es importante comprender la función de este archivo: **Zone.Identifier** es un metadato de seguridad que Windows crea automáticamente para rastrear el origen y la zona de seguridad de cualquier archivo descargado desde Internet. Funciona como una **"Mark of the Web" (MotW)**, permitiendo al sistema operativo aplicar advertencias de seguridad como bloquear la ejecución automática de scripts o activar SmartScreen. Los archivos provenientes de Internet reciben `ZoneId=3`, que es precisamente el valor presente en este caso, confirmando que el archivo fue descargado desde una fuente externa. El contenido del `Zone.Identifier` expone la URL completa de origen.  
+La URL de descarga del archivo malicioso se encuentra en el archivo `Zone.Identifier` asociado al ejecutable. Los archivos provenientes de Internet reciben `ZoneId=3`, que es precisamente el valor presente en este caso. El contenido del `Zone.Identifier` expone la URL completa de origen.  
 
 <img width="1048" height="544" alt="Contenido de Zone.Identifier con ZoneId=3 y la URL de origen del ejecutable" src="https://github.com/user-attachments/assets/1b8f7ad5-dbc5-48d5-8bcf-f3ad92455397" />
 
@@ -36,11 +36,11 @@ La URL de descarga del archivo malicioso se encuentra en el archivo `Zone.Identi
 
 **Q3.** What application did the user use to download this file?
 
-Para identificar el navegador utilizado en la descarga, realizamos un análisis comparativo de los historiales de los navegadores instalados en el sistema (Chrome y Edge). Es importante tener en cuenta que todos los navegadores modernos almacenan su historial de navegación en **bases de datos SQLite**, las cuales pueden ser analizadas con herramientas como **DB Browser for SQLite** o **SQLite Viewer**. Las rutas de los historiales son las siguientes:  
+Para identificar el navegador, realizamos un análisis comparativo de los historiales de los navegadores instalados (Chrome y Edge). Las rutas son las siguientes:  
 - Chrome: `C:\Users\<user>\AppData\Local\Google\Chrome\User Data\Default\History`  
 - Edge: `C:\Users\<user>\AppData\Local\Microsoft\Edge\User Data\Default\History`  
 
-Al abrir el historial de **Chrome** con DB Browser for SQLite, la única descarga registrada corresponde al instalador de **TeamViewer**, descartando este navegador como origen. En cambio, al analizar el historial de **Microsoft Edge**, podemos ver claramente múltiples descargas registradas, incluyendo de forma explícita el archivo malicioso `IMF-Info.pdf.exe`, confirmando así el navegador utilizado.  
+Al abrir el historial de **Chrome** con DB Browser for SQLite, la única descarga registrada corresponde al instalador de **TeamViewer**, descartando este navegador como origen. En cambio, al analizar el historial de **Microsoft Edge**, podemos ver múltiples descargas registradas, incluyendo el archivo malicioso `IMF-Info.pdf.exe`.  
 
 <img width="1919" height="608" alt="Historial de descargas de Chrome con el instalador de TeamViewer como única entrada" src="https://github.com/user-attachments/assets/12298d37-097c-4ad7-9a2e-052847ce1474" />
 
@@ -52,20 +52,20 @@ Al abrir el historial de **Chrome** con DB Browser for SQLite, la única descarg
 
 **Q4.** By examining Windows Mail artifacts, we found an email address mentioning three IP addresses of servers that are at risk or compromised. What are the IP addresses?
 
-El proceso de análisis para esta pregunta involucra múltiples etapas. En primer lugar, examinamos el archivo **NTUSER.DAT** del usuario `ethan`. Este es el archivo del registro de Windows específico de cada usuario: cuando el usuario inicia sesión, Windows carga este archivo y lo mapea a la rama `HKEY_CURRENT_USER` del registro, y al cerrar sesión todos los cambios se persisten nuevamente en él. Desde la perspectiva forense, es una fuente extremadamente valiosa ya que contiene el historial detallado de la actividad del usuario en la sesión.
+Examinamos el archivo **NTUSER.DAT** del usuario `ethan`.
 
-Exportamos el archivo desde la imagen y lo procesamos con **RegRipper**, dirigiendo el output hacia un archivo `Reporte.txt` para su análisis. Dentro del reporte buscamos específicamente la clave **UserAssist**, que es el mecanismo que Windows utiliza para registrar qué aplicaciones con interfaz gráfica ejecutó el usuario, cuántas veces y cuándo fue la última ejecución. Encontramos la siguiente entrada relevante:
+Exportamos el archivo desde la imagen y lo procesamos con **RegRipper**, dirigiendo el output hacia un archivo `Reporte.txt`. Buscamos la clave **UserAssist**, que Windows utiliza para registrar qué aplicaciones con interfaz gráfica ejecutó el usuario, cuántas veces y cuándo fue la última ejecución. Encontramos la siguiente entrada:
 
 `2025-02-09 22:26:14Z`
 
 `microsoft.windowscommunicationsapps_8wekyb3d8bbwe!microsoft.windowslive.mail → 16 ejecuciones`
 
-Esto confirma el uso frecuente de **Windows Mail** por parte del usuario. El siguiente paso es localizar y analizar el archivo **HxStore.hxd**, que es el archivo propietario de Windows Mail utilizado para almacenar los datos de correos electrónicos en caché localmente. Este archivo se encuentra en:  
+Esto confirma el uso frecuente de **Windows Mail**. El siguiente paso es analizar el archivo **HxStore.hxd**, utilizado para almacenar los correos en caché localmente. Este archivo se encuentra en:  
 `C:\Users\ethan\AppData\Local\Packages\microsoft.windowscommunicationsapps_8wekyb3d8bbwe\LocalState\HxStore.hxd`
 
-Una vez exportado, lo introducimos en **CyberChef** mediante la opción `Open file as input`. Aplicamos la receta `Extract IP Addresses` con la opción `Unique` habilitada para eliminar duplicados del output. El resultado expone las tres IPs mencionadas en los correos electrónicos cacheados localmente.  
+Una vez exportado, lo introducimos en **CyberChef**. Aplicamos la receta `Extract IP Addresses` con la opción `Unique` habilitada para eliminar duplicados. El resultado expone las tres IPs.  
 
-<img width="1919" height="506" alt="Receta Extract IP Addresses de CyberChef aplicada sobre HxStore.hxd" src="https://github.com/user-attachments/assets/4a56f69a-bdce-4d51-9ef7-722bd323503f" />
+<img width="1919" height="506" alt="Archivo HxStore.hxd en FTK Imager" src="https://github.com/user-attachments/assets/4a56f69a-bdce-4d51-9ef7-722bd323503f" />
 
 <img width="1919" height="656" alt="Resultado único de CyberChef con las tres direcciones IP extraídas del correo" src="https://github.com/user-attachments/assets/a8fb7a43-b78b-485c-ba74-1851a43263c0" />
 
@@ -75,9 +75,9 @@ Una vez exportado, lo introducimos en **CyberChef** mediante la opción `Open fi
 
 **Q5.** By examining the malicious executable, we found that it uses an obfuscated PowerShell script to decrypt specific files. What predefined password does the script use for encryption?
 
-Para analizar el contenido del ejecutable malicioso sin ejecutarlo, lo extraemos de la imagen del disco y lo introducimos en **CyberChef** mediante `Open file as input`. Aplicamos la receta `Strings` para extraer todas las cadenas de texto legibles del binario y buscamos en el output la palabra clave `PowerShell`, encontrando un **payload claramente ofuscado**. 
+Para analizar el ejecutable sin ejecutarlo, lo extraemos de la imagen y lo introducimos en **CyberChef**. Aplicamos la receta `Strings` y buscamos la palabra clave `PowerShell`, encontrando un **payload ofuscado**. 
 
-Introducimos dicho payload en CyberChef para identificar el método de ofuscación. Tras probar distintas combinaciones, la receta correcta resulta ser **Reverse + From Base64**, la cual decodifica exitosamente el script, revelando un **ransomware dirigido específicamente a dos archivos concretos del sistema de Ethan**. Esto indica que el atacante realizó un reconocimiento previo del endpoint antes de desplegar el malware, seleccionando manualmente los archivos de mayor valor. En la primera línea del script decodificado se puede observar la **contraseña hardcodeada** utilizada para la encriptación de los archivos objetivo.  
+Tras probar distintas combinaciones, la receta correcta resulta ser **Reverse + From Base64**, revelando un **ransomware dirigido específicamente a dos archivos del sistema de Ethan**. Esto indica que el atacante realizó un reconocimiento previo del endpoint. En la primera línea del script decodificado se puede observar la **contraseña hardcodeada**.  
 
 <img width="1538" height="923" alt="Receta Strings de CyberChef sobre el ejecutable con el payload de PowerShell ofuscado" src="https://github.com/user-attachments/assets/7085e74c-4b58-4a80-bb4b-646c107d33ac" />
 
@@ -89,17 +89,15 @@ Introducimos dicho payload en CyberChef para identificar el método de ofuscaci�
 
 **Q6.** After identifying how the script works, decrypt the files and submit the secret string.
 
-Con el funcionamiento completo del script ransomware identificado (algoritmo de cifrado, contraseña hardcodeada y archivos objetivo), procedemos a pedirle a nuestra IA de confianza un **script decrypter** basado en la lógica inversa del payload analizado.
+Con el funcionamiento del script identificado (algoritmo de cifrado, contraseña hardcodeada y archivos objetivo), procedemos a pedirle a nuestra IA de confianza un **script decrypter** basado en la lógica inversa del payload.
 
-Al ejecutar el proceso de descifrado sobre los archivos encriptados, podemos corroborar que los mismos contienen **información claramente confidencial de la IMF**, lo que confirma que el ataque fue meticulosamente dirigido contra activos de alto valor. Al examinar el contenido del archivo `IMF-Mission.pdf` descifrado, encontramos al final del documento la **flag** que confirma la resolución exitosa del laboratorio.
+Al ejecutar el descifrado sobre los archivos, podemos corroborar que contienen **información confidencial de la IMF**. Al examinar `IMF-Mission.pdf` descifrado, encontramos al final del documento la **flag**.
 
-<img width="1265" height="718" alt="Ejecución del script de descifrado sobre los archivos cifrados" src="https://github.com/user-attachments/assets/76658b9d-df08-4374-8d2a-ea8d9da0a3fb" />
+<img width="1265" height="718" alt="Código del script de descifrado" src="https://github.com/user-attachments/assets/76658b9d-df08-4374-8d2a-ea8d9da0a3fb" />
 
 <img width="1919" height="952" alt="Contenido de IMF-Mission.pdf descifrado con la flag al final del documento" src="https://github.com/user-attachments/assets/4447564c-b0f6-407a-80e8-4bbf34258150" />
 
 > **R:** `CyberDefenders{N3v3r_eX3cuTe_F!l3$_dOwnL0ded_fr0m_M@lic10u5_$erV3r}`
-
-*(Flag: visible al final del archivo IMF-Mission.pdf descifrado)*
 
 ## 🎯 MITRE ATT&CK Mapping
 

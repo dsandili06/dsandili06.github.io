@@ -8,20 +8,18 @@
 
 **Tácticas**: Initial Access | Execution | Persistence | Defense Evasion | Command and Control.
 
-Este laboratorio de dificultad **Medium** requirió investigar y aprender sobre artefactos forenses de Windows que no los conocía realmente: el **Amcache**, el **AppCompatCache** y el **historial de comandos de PowerShell**. A continuación se detalla tanto el proceso de análisis como los conceptos aprendidos durante la resolución.
+Este laboratorio de dificultad **Medium** requirió investigar y aprender sobre artefactos forenses de Windows que no conocía realmente: el **Amcache**, el **AppCompatCache** y el **historial de comandos de PowerShell**.
 
 ## 📚 Conceptos Clave Investigados
 
-Antes de poder responder las preguntas del laboratorio, fue necesario investigar y comprender tres artefactos forenses de Windows:
-
 **AppCompatCache (ShimCache)**  
-Registro de Windows ubicado en `HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\AppCompatCache`. Registra los ejecutables que han sido **creados o modificados** en el sistema, incluyendo su ruta y timestamp de última modificación. Es importante aclarar que su presencia **no garantiza ejecución** — solo indica que el archivo existió en ese path. Se parsea con `AppCompatCacheParser.exe` de Eric Zimmerman.
+Registro de Windows ubicado en `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\AppCompatCache`. Registra ejecutables, incluyendo su ruta y timestamp de última modificación. Su presencia **no garantiza ejecución**, solo indica que el archivo existió en ese path. Se parsea con `AppCompatCacheParser.exe` de Eric Zimmerman.
 
 **Amcache.hve**  
-Hive de registro ubicado en `C:\\Windows\\AppCompat\\Programs\\Amcache.hve`. A diferencia del ShimCache, el Amcache **sí registra ejecución real** de programas, almacenando además el hash **SHA1** del ejecutable, su ruta completa y el timestamp de primera ejecución. Se parsea con `AmcacheParser.exe` de Eric Zimmerman.
+Hive de registro ubicado en `C:\Windows\AppCompat\Programs\Amcache.hve`. A diferencia del ShimCache, el Amcache registra el hash **SHA1** del ejecutable, su ruta completa y el timestamp. Se parsea con `AmcacheParser.exe` de Eric Zimmerman.
 
 **PSReadLine - ConsoleHost_history.txt**  
-Archivo ubicado en `C:\\Users\\<USER>\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\ConsoleHost_history.txt`. Almacena el **historial de comandos de PowerShell** ejecutados por el usuario, similar al `.bash_history` en Linux. Es un artefacto de alto valor forense porque puede revelar comandos maliciosos ejecutados manualmente o por scripts.
+Archivo ubicado en `C:\Users\<USER>\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`. Almacena el **historial de comandos de PowerShell** ejecutados por el usuario, similar al `.bash_history` en Linux. Puede revelar comandos maliciosos ejecutados manualmente.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
@@ -29,7 +27,7 @@ Archivo ubicado en `C:\\Users\\<USER>\\AppData\\Roaming\\Microsoft\\Windows\\Pow
 
 **Q1.** What was the malicious executable file name that the user downloaded?
 
-En Autopsy, navegando a la ruta `Users/Public/Downloads`, encontramos el archivo **SysInternals.exe** marcado con una **X roja** indicando que fue eliminado del sistema de archivos (estado Unallocated). Su nombre imita deliberadamente la suite legítima de herramientas de Microsoft SysInternals, una técnica clásica de **masquerading** para evadir sospechas del usuario.
+En Autopsy, navegando a la ruta `Users/Public/Downloads`, encontramos el archivo **SysInternals.exe** marcado con una **X roja** indicando que fue eliminado del sistema de archivos (estado Unallocated). Su nombre imita la suite legítima de Microsoft SysInternals, una técnica clásica de **masquerading**.
 
 <img width="1919" height="720" alt="Autopsy mostrando SysInternals.exe eliminado en Users/Public/Downloads" src="https://github.com/user-attachments/assets/a15ee811-9280-4d12-b489-71921196507d" />
 
@@ -39,11 +37,11 @@ En Autopsy, navegando a la ruta `Users/Public/Downloads`, encontramos el archivo
 
 **Q2.** When was the last time the malicious executable file was modified? 12-hour format?
 
-Para obtener el timestamp preciso de última modificación del ejecutable, utilizamos las herramientas de **Eric Zimmerman**: primero `AppCompatCacheParser.exe` para parsear el hive `SYSTEM` del registro. 
+Para obtener el timestamp de última modificación, utilizamos las herramientas de **Eric Zimmerman**: primero `AppCompatCacheParser.exe` para parsear el hive `SYSTEM` del registro. 
 
 <img width="1919" height="191" alt="Ejecución de AppCompatCacheParser.exe sobre el hive SYSTEM" src="https://github.com/user-attachments/assets/61070feb-b6fb-4d19-823b-34713e5f89d3" />
 
-El output '.csv' fue cargado en **Timeline Explorer** para su análisis. Filtrando por `sysinternals` en el AppCompatCache, encontramos la entrada con `Last Modified Time UTC: 2022-11-15 21:18:51`.
+El output '.csv' fue cargado en **Timeline Explorer** para su análisis. Filtrando por `sysinternals` en el AppCompatCache, encontramos la entrada con `Last Modified Time UTC: 2022-11-15 21:18:51` (6:18:51 PM en UTC-3).
 
 <img width="1919" height="220" alt="Timeline Explorer con la entrada de sysinternals en el AppCompatCache" src="https://github.com/user-attachments/assets/863dad4b-d362-455f-88be-afd14c0d575e" />
 
@@ -53,11 +51,11 @@ El output '.csv' fue cargado en **Timeline Explorer** para su análisis. Filtran
 
 **Q3.** What is the SHA1 hash value of the malware?
 
-El **Amcache**, a diferencia del AppCompatCache, registra el hash SHA1 real del ejecutable al momento de su primera ejecución. 
+El **Amcache**, a diferencia del AppCompatCache, registra el hash SHA1 del ejecutable. 
 
 <img width="1900" height="288" alt="Ejecución de AmcacheParser.exe sobre Amcache.hve" src="https://github.com/user-attachments/assets/2710dc9a-9474-4378-81d5-70d69cab5b2f" />
 
-Cargando el CSV generado por `AmcacheParser.exe` en Timeline Explorer y filtrando por `sysinternals`, encontramos la entrada correspondiente a `c:\\users\\public\\downloads\\sysinternals.exe` con su hash SHA1 completo.
+Cargando el CSV generado por `AmcacheParser.exe` en Timeline Explorer y filtrando por `sysinternals`, encontramos la entrada correspondiente a `c:\users\public\downloads\sysinternals.exe` con su hash SHA1 completo.
 
 <img width="1919" height="407" alt="Timeline Explorer con la entrada de Amcache y el SHA1 de sysinternals.exe" src="https://github.com/user-attachments/assets/888d6ec3-e5d4-42d9-8a60-338c26a781d0" />
 
@@ -77,7 +75,7 @@ Buscando el hash SHA256 del ejecutable `72e6d1728a546c2f3ee32c063ed09fa6ba8c46ac
 
 **Q5.** What is the first mapped domain's Fully Qualified Domain Name (FQDN)?
 
-El análisis se realizó en dos niveles complementarios. Primero, en **VirusTotal** sección **Relations**, vemos que el malware contactó la URL `http://www.malware430.com/html/VMwareUpdate.exe`. 
+En **VirusTotal** sección **Relations**, vemos que el malware contactó la URL `http://www.malware430.com/html/VMwareUpdate.exe`. 
 
 <img width="1896" height="620" alt="Sección Relations de VirusTotal con la URL contactada por el malware" src="https://github.com/user-attachments/assets/9b252670-24ba-4c2d-aa6f-29608e4c734d" />
 
@@ -87,11 +85,11 @@ El análisis se realizó en dos niveles complementarios. Primero, en **VirusTota
 
 **Q6.** The mapped domain is linked to an IP address. What is that IP address?
 
-Desde el punto de vista forense del host, en **Autopsy** navegamos al archivo `ConsoleHost_history.txt` ubicado en `IEUser\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\`. Este historial de PowerShell contiene el comando: `Add-Content -Path $env:windir\\System32\\drivers\\etc\\hosts -Value "192.168.15.10 www.malware430.com" -Force`, revelando que el malware **modificó el archivo hosts** para mapear el dominio malicioso a una IP interna, técnica de DNS hijacking local para redirigir tráfico o evadir detección.
+En **Autopsy** navegamos al archivo `ConsoleHost_history.txt` ubicado en `IEUser\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\`. Este historial de PowerShell contiene el comando: `` Add-Content -Path $env:windir\System32\drivers\etc\hosts -Value "`n192.168.15.10`twww.malware430.com" -Force `` para mapear el dominio malicioso a una IP interna, técnica de DNS hijacking local.
 
 <img width="1919" height="813" alt="Historial de PowerShell en Autopsy con el comando Add-Content sobre el archivo hosts" src="https://github.com/user-attachments/assets/82684056-3481-4042-ac34-e722ba27cb83" />
 
-El mismo comando `Add-Content` que mapea el dominio en el archivo `hosts` especifica explícitamente la dirección IP asociada: `192.168.15.10`. Esta IP privada fue mapeada tanto a `www.malware430.com` como a `www.sysinternals.com`, lo que sugiere que el atacante buscaba interceptar conexiones legítimas a SysInternals para redirigirlas a su infraestructura.
+Esta IP privada fue mapeada tanto a `www.malware430.com` como a `www.sysinternals.com`, lo que sugiere que el atacante buscaba interceptar conexiones legítimas a SysInternals para redirigirlas a su infraestructura.
 
 > **R:** `192.168.15.10`
 
@@ -99,7 +97,7 @@ El mismo comando `Add-Content` que mapea el dominio en el archivo `hosts` especi
 
 **Q7.** What is the name of the executable dropped by the first-stage executable?
 
-En **VirusTotal**, sección **Behavior** (Process Tree), observamos la cadena de ejecución completa del malware. El ejecutable `SysInternals.exe` lanza como proceso: `"%ComSpec%" /C %windir%\\vmtoolsIO.exe -install && net start VMwareIOHelperService && sc config VMwareIOHelperService start= auto`. Esto confirma que `SysInternals.exe` descarga y coloca `vmtoolsIO.exe` en `C:\Windows\`, simulando como si fuese una herramienta legítima de VMware.
+En **VirusTotal**, sección **Behavior** (Process Tree), observamos la cadena de ejecución completa del malware. El ejecutable `SysInternals.exe` lanza como proceso: `"%ComSpec%" /C %windir%\vmtoolsIO.exe -install && net start VMwareIOHelperService && sc config VMwareIOHelperService start= auto`. Esto confirma que `SysInternals.exe` descarga y coloca `vmtoolsIO.exe` en `C:\Windows\`, simulando como si fuese una herramienta legítima de VMware.
 
 <img width="1919" height="400" alt="Process Tree de VirusTotal con la ejecución de vmtoolsIO.exe y la creación del servicio" src="https://github.com/user-attachments/assets/dc32d486-052f-4f41-9325-2f66b695beb6" />
 
@@ -109,7 +107,7 @@ En **VirusTotal**, sección **Behavior** (Process Tree), observamos la cadena de
 
 **Q8.** What is the name of the service installed by 2nd stage executable?
 
-Continuando el análisis del árbol de procesos de la captura anterior, el mismo comando ejecutado por el segundo stage instala un servicio de Windows mediante `sc config VMwareIOHelperService start= auto`, el nombre del servicio imita un componente legítimo de VMware Tools.
+Continuando el análisis de la captura anterior, el mismo comando instala un servicio de Windows, el nombre del servicio imita un componente legítimo de VMware Tools.
 
 > **R:** `VMwareIOHelperService`
 
@@ -133,7 +131,7 @@ Continuando el análisis del árbol de procesos de la captura anterior, el mismo
 **Parseo de Artefactos de Registro (Eric Zimmerman Tools)**
 
 - **AppCompatCacheParser.exe**: Parseo de ShimCache desde hive SYSTEM
-- **AmcacheParser.exe**: Parseo de Amcache.hve para SHA1 y evidencia de ejecución
+- **AmcacheParser.exe**: Parseo de Amcache.hve para SHA1
 - **Timeline Explorer**: Visualización y filtrado de CSVs generados
 
 **Análisis de Malware**

@@ -8,7 +8,7 @@
 
 El laboratorio provee una imagen forense de un dispositivo Android para análisis con ALEAPP.
 
-Cabe recalcar que nunca use ALEAPP, es la primera vez que lo utilice, no revisé documentación ni nada parecido, bastante intuitiva la interfaz de inyección de evidencia y el output en formato web me pareció tremendo.
+Cabe recalcar que nunca usé ALEAPP, es la primera vez que lo utilizo, no revisé documentación ni nada parecido, bastante intuitiva la interfaz de inyección de evidencia y el output en formato web me pareció tremendo.
 
 ## 📋 Preguntas del Laboratorio & Respuestas
 
@@ -16,7 +16,7 @@ Cabe recalcar que nunca use ALEAPP, es la primera vez que lo utilice, no revisé
 
 **Q1.** Based on the accounts of the witnesses and individuals close to the victim, it has become clear that the victim was interested in trading. This has led him to invest all of his money and acquire debt. Can you identify the SHA256 of the trading application the victim primarily used on his phone?
 
-En la sección **Installed Apps (GMS)** de ALEAPP encontramos el listado completo de aplicaciones instaladas en el dispositivo (5 entradas). Entre ellas, se identifica una aplicación con Bundle ID `com.ticno.olymptrade`, correspondiente a la plataforma de trading **OlympTrade**. En la columna SHA-256 Hash podemos leer directamente el hash del archivo APK instalado.
+En la sección **Installed Apps (GMS)** de ALEAPP encontramos el listado de aplicaciones instaladas (5 entradas). Entre ellas, se identifica una aplicación con Bundle ID `com.ticno.olymptrade`, correspondiente a la plataforma de trading **OlympTrade**. En la columna SHA-256 Hash podemos leer el hash del APK.
 
 <img width="1919" height="755" alt="Sección Installed Apps de ALEAPP con OlympTrade y su hash SHA-256" src="https://github.com/user-attachments/assets/6c9a3577-c232-4679-99e2-4d02e2c3d19e" />
 
@@ -26,9 +26,9 @@ En la sección **Installed Apps (GMS)** de ALEAPP encontramos el listado complet
 
 **Q2.** According to the testimony of the victim's best friend, he said, "While we were together, my friend got several calls he avoided. He said he owed the caller a lot of money but couldn't repay now". How much does the victim owe this person?
 
-En la sección **SMS messages** de ALEAPP encontramos un único mensaje SMS recibido el **2023-09-20 20:09:49**. Su contenido es una amenaza extorsiva explícita del acreedor hacia la víctima: *"It's time for you to pay back the money you owe me, but you're not picking up my calls. You better think twice about not paying, because it won't end well for you. Prepare the sum of 250,000 EGP, and I'll expect your call within an hour at most."* El monto de la deuda queda explicitado directamente en el cuerpo del mensaje.
+En la sección **SMS messages** de ALEAPP encontramos un único mensaje SMS recibido el **2023-09-20 20:09:49**. Su contenido es una amenaza del acreedor hacia la víctima: *"It's time for you to pay back the money you owe me, but you're not picking up my calls. You better think twice about not paying, because it won't end well for you. Prepare the sum of 250,000 EGP, and I'll expect your call within an hour at most."*
 
-<img width="1919" height="753" alt="Sección SMS messages de ALEAPP con el mensaje extorsivo recibido" src="https://github.com/user-attachments/assets/af81daed-bee2-48c1-bf41-f885349e3076" />
+<img width="1919" height="753" alt="Sección Call logs de ALEAPP con las llamadas perdidas y rechazadas de +201172137258" src="https://github.com/user-attachments/assets/af81daed-bee2-48c1-bf41-f885349e3076" />
 
 <img width="1919" height="709" alt="Detalle del cuerpo del SMS con el monto exigido" src="https://github.com/user-attachments/assets/c5037582-b9eb-406a-8c43-a07a6fba806e" />
 
@@ -38,7 +38,7 @@ En la sección **SMS messages** de ALEAPP encontramos un único mensaje SMS reci
 
 **Q3.** What is the name of the person to whom the victim owes money?
 
-Correlacionando el número remitente del SMS amenazante (`+201172137258`) con la sección **Contacts** de ALEAPP, identificamos que dicho número pertenece al contacto guardado en la agenda de la víctima como **Shady Wahab**. Esta correlación entre el SMS y la agenda del dispositivo establece la identidad del acreedor que amenaza a la víctima.
+Correlacionando el número remitente del SMS amenazante (`+201172137258`) con la sección **Contacts** de ALEAPP, identificamos que dicho número pertenece al contacto **Shady Wahab**.
 
 <img width="1919" height="565" alt="Sección Contacts de ALEAPP con el número +201172137258 asociado a Shady Wahab" src="https://github.com/user-attachments/assets/cb770373-b49d-4ef4-ae82-40b890c85869" />
 
@@ -48,7 +48,7 @@ Correlacionando el número remitente del SMS amenazante (`+201172137258`) con la
 
 **Q4.** Based on the statement from the victim's family, they said that on September 20, 2023, he departed from his residence without informing anyone of his destination. Where was the victim located at that moment?
 
-Al revisar la sección **Recent Activity** en ALEAPP, identificamos que la última aplicación con actividad registrada fue **com.google.android.apps.maps** con `Last_Time_Moved: 2023-09-20 23:50:29`. Al examinar el snapshot asociado a esa actividad reciente, podemos ver la pantalla de Google Maps del dispositivo mostrando la ubicación activa de la víctima: **The Nile Ritz-Carlton, Cairo**.
+Al revisar la sección **Recent Activity** en ALEAPP, identificamos que la última aplicación con actividad registrada fue **com.google.android.apps.maps** con `Last_Time_Moved: 2023-09-20 23:50:29`. Al examinar el snapshot asociado, podemos ver Google Maps mostrando la ubicación de la víctima: **The Nile Ritz-Carlton, Cairo**.
 
 <img width="1919" height="528" alt="Recent Activity de ALEAPP con la última actividad de Google Maps" src="https://github.com/user-attachments/assets/f142f12d-7455-4553-bf8e-c80f1c9f7840" />
 
@@ -60,7 +60,7 @@ Al revisar la sección **Recent Activity** en ALEAPP, identificamos que la últi
 
 **Q5.** The detective continued his investigation by questioning the hotel lobby. She informed him that the victim had reserved the room for 10 days and had a flight scheduled thereafter. The investigator believes that the victim may have stored his ticket information on his phone. Look for where the victim intended to travel.
 
-Navegando a la sección **Google Photos - Cache** en ALEAPP, encontramos en caché una imagen correspondiente a un boarding pass de **Egypt Airlines**. Este artefacto es especialmente valioso porque persiste en caché aunque el usuario haya eliminado la imagen original de su galería. El ticket muestra todos los detalles del viaje planeado por la víctima: vuelo 310, fecha 01/10/2023, horario 09:00 AM, Gate 08, Seat 20, Origen: Cairo → Destino: **Las Vegas**.
+Navegando a la sección **Google Photos - Cache** en ALEAPP, encontramos un boarding pass de **Egypt Airlines**. El ticket muestra los detalles del viaje: vuelo 310, fecha 01/10/2023, horario 09:00 AM, Gate 08, Seat 20, Origen: Cairo → Destino: **Las Vegas**.
 
 <img width="1924" height="594" alt="Sección Google Photos - Cache de ALEAPP con la imagen del boarding pass" src="https://github.com/user-attachments/assets/a907211b-3101-47c9-86c4-c75782014af3" />
 
@@ -72,9 +72,9 @@ Navegando a la sección **Google Photos - Cache** en ALEAPP, encontramos en cach
 
 **Q6.** After examining the victim's Discord conversations, we discovered he had arranged to meet a friend at a specific location. Can you determine where this meeting was supposed to occur?
 
-Al examinar la sección **Discord Chats** dentro de ALEAPP, encontramos una conversación entre el usuario `infern0_o` y `rob1ns0n`. En el segundo mensaje, `rob1ns0n` responde: *"What a wonderful news! We'll meet at **The Mob Museum**. I'll await your call when you arrive. Enjoy your flight bro ❤️"*. El punto de encuentro acordado queda confirmado explícitamente en el contenido del mensaje.
+Al examinar la sección **Discord Chats** dentro de ALEAPP, encontramos una conversación entre el usuario `infern0_o` y `rob1ns0n.`. En el segundo mensaje, `rob1ns0n.` responde: *"What a wonderful news! We'll meet at **The Mob Museum**. I'll await your call when you arrive. Enjoy your flight bro ❤️"*.
 
-<img width="1274" height="688" alt="Conversación de Discord entre infern0_o y rob1ns0n en ALEAPP" src="https://github.com/user-attachments/assets/801fa45a-1503-4a09-ab56-4e96010da5f7" />
+<img width="1274" height="688" alt="Conversación de Discord entre infern0_o y rob1ns0n. en ALEAPP" src="https://github.com/user-attachments/assets/801fa45a-1503-4a09-ab56-4e96010da5f7" />
 
 > **R:** `The Mob Museum`
 
