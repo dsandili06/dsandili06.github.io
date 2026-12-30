@@ -34,7 +34,7 @@ describe("ToolThreads", () => {
   it("starts with the first tool and lights the places where it was used", () => {
     expect(tool(/^Volatility 3/)).toBeChecked();
     expect(litTools()).toEqual(["Volatility 3"]);
-    expect(litPlaces()).toEqual(["Brave", "Lockdown", "RamnIt"]);
+    expect(litPlaces()).toEqual(["BlackEnergy", "Brave", "Lockdown", "RamnIt"]);
   });
 
   it("says in words what the lines show", () => {

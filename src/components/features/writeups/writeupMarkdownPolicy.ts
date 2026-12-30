@@ -40,11 +40,14 @@ export function safeMarkdownUrl(uri: string, key?: string): string | undefined {
   }
 }
 
-/** Allow trusted image hosts or resolve repository-relative paths beside the writeup. */
+/** A capture that the site serves itself, from `public/investigations/`. */
+const OWN_CAPTURE = /^\/investigations\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpg)$/;
+
+/** Allow trusted image hosts and own captures, or resolve paths beside the writeup. */
 export function resolveWriteupImageUri(uri: string, githubUrl: string): string {
   const safeUri = safeMarkdownUrl(uri, "src");
   if (!safeUri) return "";
-  if (isSafeInlineImage(safeUri)) return safeUri;
+  if (isSafeInlineImage(safeUri) || OWN_CAPTURE.test(safeUri)) return safeUri;
 
   if (/^https?:\/\//i.test(safeUri)) {
     try {

@@ -55,6 +55,17 @@ describe("writeupMarkdownPolicy", () => {
     ).toBe("https://raw.githubusercontent.com/user/repo/main/images/evidence.png");
   });
 
+  it("keeps the captures that the site serves, and no other path of the site", () => {
+    const repo = "https://github.com/user/repo/blob/main/lab.md";
+    const own = "/investigations/blackenergy/blackenergy-cmd.webp";
+    expect(resolveWriteupImageUri(own, repo)).toBe(own);
+    for (const other of ["/investigations/../og/oski.png", "/og/oski.png"]) {
+      expect(resolveWriteupImageUri(other, repo)).toMatch(
+        /^https:\/\/raw\.githubusercontent\.com\//,
+      );
+    }
+  });
+
   it.each([
     "javascript:alert(1)",
     "JavaScript:alert(1)",

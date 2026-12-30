@@ -4,7 +4,7 @@ export const STACK_GROUPS: StackGroup[] = [
   {
     title: "Forense y triage",
     tools: [
-      { name: "Volatility 3", usedIn: ["brave", "lockdown", "ramnit"] },
+      { name: "Volatility 3", usedIn: ["blackenergy", "brave", "lockdown", "ramnit"] },
       { name: "Autopsy", usedIn: ["kraken-keylogger", "sysinternals"] },
       { name: "FTK Imager", usedIn: ["insider", "silent-breach"] },
       { name: "Timeline Explorer", usedIn: ["kraken-keylogger", "sysinternals"] },

@@ -20,12 +20,14 @@ describe("writeups content", () => {
     it("has no H1", () => {
       expect(lines.filter((l) => l.startsWith("# "))).toEqual([]);
     });
-    it("raw img tags carry width, height, alt and an https src", () => {
+    it("raw img tags carry width, height, alt and an https or own src", () => {
       // `<img>` as inline code is prose about the HTML element, not a raw tag.
       const stripped = text.replace(/`[^`\n]*`/g, "");
       const tags = stripped.match(/<img\b[^>]*>/g) ?? [];
       for (const tag of tags) {
-        expect(tag).toMatch(/<img width="\d+" height="\d+" alt="[^"]+" src="https:\/\/[^"]+" \/>/);
+        expect(tag).toMatch(
+          /<img width="\d+" height="\d+" alt="[^"]+" src="(?:https:\/\/|\/investigations\/)[^"]+" \/>/,
+        );
       }
     });
     it("has no horizontal rules or front matter", () => {

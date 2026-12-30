@@ -35,6 +35,13 @@ export const WRITEUP_MARKS: Record<string, MarkedCapture> = {
     height: 874,
     marks: [[461, 258, 1239, 369]],
   },
+  // blackenergy
+  "blackenergy-cmd.webp": { width: 1392, height: 440, marks: [[3, 346, 1262, 370]] },
+  "blackenergy-rootkit.webp": { width: 1387, height: 441, marks: [[3, 333, 1272, 358]] },
+  "blackenergy-malfind.webp": { width: 1568, height: 673, marks: [[0, 361, 980, 535]] },
+  "blackenergy-handles.webp": { width: 1568, height: 373, marks: [[0, 239, 1026, 265]] },
+  "blackenergy-ldrmodules.webp": { width: 1568, height: 713, marks: [[0, 139, 669, 163]] },
+  "blackenergy-direccion-base.webp": { width: 1114, height: 196, marks: [[192, 1, 274, 25]] },
   // brave
   "753deb98-1102-45d0-a104-5773abe1b780": { width: 1229, height: 352, marks: [[0, 220, 298, 247]] },
   "24b174f2-0095-41fc-b51f-c6f574ef5cfb": {

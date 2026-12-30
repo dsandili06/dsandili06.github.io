@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { INVESTIGATIONS } from "@/data/investigations";
 
 describe("INVESTIGATIONS data integrity", () => {
-  it("should have at least 15 investigations", () => {
-    expect(INVESTIGATIONS.length).toBeGreaterThanOrEqual(15);
+  it("should have at least 16 investigations", () => {
+    expect(INVESTIGATIONS.length).toBeGreaterThanOrEqual(16);
   });
 
   it("should have unique IDs", () => {

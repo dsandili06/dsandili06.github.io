@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { WRITEUP_MARKS } from "@/data/writeupMarks";
 
@@ -11,7 +11,9 @@ const text = readdirSync(DIR)
 describe("writeupMarks", () => {
   it("only has captures that are in the writeups, with the same shape", () => {
     for (const [id, { width, height }] of Object.entries(WRITEUP_MARKS)) {
-      expect(text, id).toContain(`https://github.com/user-attachments/assets/${id}`);
+      const own = new RegExp(`src="(/investigations/[^"]*/${id})"`).exec(text)?.[1];
+      if (own) expect(existsSync(`public${own}`), id).toBe(true);
+      else expect(text, id).toContain(`https://github.com/user-attachments/assets/${id}`);
       // One capture is written as `![alt](address)`, without its size.
       const size = new RegExp(`<img width="(\\d+)" height="(\\d+)"[^>]*${id}`).exec(text);
       if (!size) continue;

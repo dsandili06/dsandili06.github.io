@@ -234,6 +234,21 @@ export const INVESTIGATIONS: Investigation[] = [
     proof: { before: "La foto de una reseña: image.jpg", right: ".php", after: "" },
     href: CD_BASE + "WebStrike.md",
   },
+  {
+    id: "LAB_016",
+    title: "BlackEnergy",
+    slug: "blackenergy",
+    platform: "CyberDefenders",
+    summary:
+      "En la memoria de una máquina con BlackEnergy v2, rootkit.exe abrió un cmd y se cerró en el mismo segundo. Un svchost.exe tenía un ejecutable inyectado y el archivo str.sys abierto.",
+    categories: ["Endpoint Forensics"],
+    proof: {
+      before: "Un svchost.exe",
+      right: " con un ejecutable inyectado",
+      after: ".",
+    },
+    href: CD_BASE + "BlackEnergy.md",
+  },
 ];
 
 /** Shown on the home page: one per kind of evidence. The first one leads. */
