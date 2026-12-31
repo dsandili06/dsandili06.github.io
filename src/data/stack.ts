@@ -28,7 +28,10 @@ export const STACK_GROUPS: StackGroup[] = [
   {
     title: "Red y SIEM",
     tools: [
-      { name: "Wireshark", usedIn: ["lockdown", "psexec-hunt", "web-investigation", "webstrike"] },
+      {
+        name: "Wireshark",
+        usedIn: ["lockdown", "psexec-hunt", "tomcat-takeover", "web-investigation", "webstrike"],
+      },
       { name: "NetworkMiner", usedIn: ["web-investigation"] },
       { name: "TShark", usedIn: ["soc-l1-path"] },
       { name: "Splunk SPL", usedIn: ["soc-l1-path"] },

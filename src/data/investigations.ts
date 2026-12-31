@@ -249,6 +249,22 @@ export const INVESTIGATIONS: Investigation[] = [
     },
     href: CD_BASE + "BlackEnergy.md",
   },
+  {
+    id: "LAB_017",
+    title: "Tomcat Takeover",
+    slug: "tomcat-takeover",
+    platform: "CyberDefenders",
+    summary:
+      "El atacante escaneó el servidor, encontró el panel de Tomcat y entró con admin:tomcat. Subió JXQOZY.war para abrir una reverse shell y dejó un cron para volver a conectarse.",
+    categories: ["Network Forensics"],
+    proof: {
+      before: "JXQOZY.war, ",
+      wrong: "una aplicación web",
+      right: "una reverse shell",
+      after: ".",
+    },
+    href: CD_BASE + "Tomcat%20Takeover.md",
+  },
 ];
 
 /** Shown on the home page: one per kind of evidence. The first one leads. */

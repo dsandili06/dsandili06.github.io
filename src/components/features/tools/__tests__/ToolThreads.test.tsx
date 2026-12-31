@@ -40,7 +40,7 @@ describe("ToolThreads", () => {
   it("says in words what the lines show", () => {
     chooseGroup("Red y SIEM");
     expect(
-      tool(/^Wireshark, en Lockdown, PsExec Hunt, Web Investigation y WebStrike$/),
+      tool(/^Wireshark, en Lockdown, PsExec Hunt, Tomcat Takeover, Web Investigation y WebStrike$/),
     ).toBeInTheDocument();
   });
 
