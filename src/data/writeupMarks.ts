@@ -571,6 +571,7 @@ export const WRITEUP_MARKS: Record<string, MarkedCapture> = {
   },
   "tomcat-takeover-pais.webp": { width: 1120, height: 766, marks: [[50, 439, 488, 490]] },
   "tomcat-takeover-gobuster.webp": { width: 1914, height: 879, marks: [[44, 753, 307, 774]] },
+  "tomcat-takeover-manager.webp": { width: 1916, height: 878, marks: [[684, 395, 934, 467]] },
   "tomcat-takeover-credenciales.webp": { width: 1913, height: 881, marks: [[60, 771, 296, 793]] },
   "tomcat-takeover-war.webp": { width: 1914, height: 878, marks: [[779, 328, 978, 350]] },
   "tomcat-takeover-cron.webp": { width: 1911, height: 876, marks: [[1284, 275, 1420, 297]] },
