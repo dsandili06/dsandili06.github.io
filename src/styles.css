@@ -1531,7 +1531,7 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
 }
 
 /*
- * Drawings that trace themselves (`CaseFigure`). `playWhenSeen` sets the
+ * Drawings that trace themselves (`CaseFigure`, `Tactics`). `playWhenSeen` sets the
  * attribute and removes it at the end, so at rest every line is whole. The lines have a
  * `pathLength` of 1, `--at` is when each piece starts and `--for` how long its line takes.
  */
@@ -1559,6 +1559,24 @@ li:is(:hover, :focus-within) > p > .redacted[data-redacted] {
   from {
     opacity: 0;
   }
+}
+
+/* A drawing before each tactic of a writeup (`Tactics`), at the size of its text. */
+.tactic-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.35em;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: var(--accent-amber);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* A round end would show as a point before its line starts. */
+[data-trace] .tactic-icon {
+  stroke-linecap: butt;
 }
 
 /* On paper a writeup is complete: every answer in sight, whole captures and no controls. */

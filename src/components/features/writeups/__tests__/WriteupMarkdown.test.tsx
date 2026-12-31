@@ -46,6 +46,25 @@ describe("WriteupMarkdown", () => {
     expect(screen.getByRole("heading", { level: 1 })).not.toHaveClass("sr-only");
   });
 
+  it("draws an icon before each tactic and keeps the text as it was written", () => {
+    const { container } = render(
+      <WriteupMarkdown
+        markdown={"**Tácticas**: Execution | Lateral Movement | Otra cosa."}
+        investigationHref={HREF}
+        onOpenImage={vi.fn()}
+      />,
+    );
+
+    const line = screen.getByText("Tácticas").closest("p");
+    expect(line).toHaveTextContent(/^Tácticas: Execution \| Lateral Movement \| Otra cosa\.$/);
+    const icons = container.querySelectorAll("p svg");
+    expect([...icons].map((icon) => icon.parentElement?.textContent)).toEqual([
+      "Execution",
+      "Lateral Movement",
+    ]);
+    for (const icon of icons) expect(icon).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("renders an accessible copy action for fenced code blocks", () => {
     render(
       <WriteupMarkdown

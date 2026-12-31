@@ -6,7 +6,8 @@
 
 **Herramientas**: Volatility 3, CertUtil, HxD.
 
-**Tácticas**: Execution | Discovery | Command and Control.  
+**Tácticas**: Execution | Discovery | Command and Control.
+
 Este laboratorio de CyberDefenders corresponde a la categoría **Endpoint Forensics** y está orientado específicamente al análisis de memoria con Volatility 3, CertUtil y HxD.
 
 ## 📋 Preguntas del Laboratorio & Respuestas

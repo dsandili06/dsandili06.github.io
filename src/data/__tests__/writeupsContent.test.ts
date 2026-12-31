@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INVESTIGATIONS } from "@/data/investigations";
+import { TACTIC_ICONS } from "@/data/tacticIcons";
 
 const DIR = path.resolve(__dirname, "../writeups");
 const files = readdirSync(DIR).filter((name) => name.endsWith(".md"));
@@ -38,6 +39,13 @@ describe("writeups content", () => {
       const answers = lines.filter((l) => l.startsWith("> **R:**")).length;
       expect(questions).toBeGreaterThan(0);
       expect(answers).toBe(questions);
+    });
+    it("has the tactics in a paragraph of their own, each one with an icon", () => {
+      const paragraph = text.split(/\r?\n\r?\n/).find((p) => p.startsWith("**Tácticas**"));
+      if (!paragraph) return;
+      const names = /^\*\*Tácticas\*\*: (.+)\.\s*$/.exec(paragraph)?.[1].split(" | ");
+      expect(names?.length).toBeGreaterThan(0);
+      for (const name of names ?? []) expect(Object.keys(TACTIC_ICONS)).toContain(name);
     });
     it("contains sections", () => {
       expect(text).toContain("## ");

@@ -12,7 +12,9 @@ import {
   isAnswer,
   questionNumber,
   rehypeQuestions,
+  tacticsOf,
 } from "@/components/features/writeups/rehypeQuestions";
+import { Tactics } from "@/components/features/writeups/Tactics";
 import { stripLeadingEmoji } from "@/components/features/writeups/writeupToc";
 import {
   resolveWriteupImageUri,
@@ -245,6 +247,8 @@ function writeupComponents(options: RenderOptions): MarkdownComponents {
           </p>
         );
       }
+      const tactics = tacticsOf(node);
+      if (tactics.length) return <Tactics names={tactics} />;
       return (
         <p className="text-[17px] md:text-[18px] leading-[1.75] text-foreground/85 mb-6" {...props}>
           {children}
