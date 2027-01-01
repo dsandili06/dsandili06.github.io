@@ -29,7 +29,7 @@ import { SECTIONS, type SectionId } from "@/data/sections";
 import { getLenis } from "@/lib/lenis";
 import { useCopy } from "@/hooks/useCopy";
 import { useDialogLifecycle } from "@/hooks/useDialogLifecycle";
-import { COMMAND_PALETTE_OPEN_EVENT, COMMAND_PALETTE_CLOSE_EVENT } from "@/hooks/useCommandPalette";
+import { COMMAND_PALETTE_OPEN_EVENT } from "@/hooks/useCommandPalette";
 import { openCertificateBySrc } from "@/components/features/modals/modalRequests";
 import { replaceHash } from "@/lib/hash";
 
@@ -85,16 +85,11 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Custom event listeners for programmatic open/close
+  // Custom event listener for programmatic open
   useEffect(() => {
     const onOpen = () => setIsOpen(true);
-    const onClose = () => setIsOpen(false);
     window.addEventListener(COMMAND_PALETTE_OPEN_EVENT, onOpen);
-    window.addEventListener(COMMAND_PALETTE_CLOSE_EVENT, onClose);
-    return () => {
-      window.removeEventListener(COMMAND_PALETTE_OPEN_EVENT, onOpen);
-      window.removeEventListener(COMMAND_PALETTE_CLOSE_EVENT, onClose);
-    };
+    return () => window.removeEventListener(COMMAND_PALETTE_OPEN_EVENT, onOpen);
   }, []);
 
   // Auto-focus input on open

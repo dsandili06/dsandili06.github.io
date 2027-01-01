@@ -61,7 +61,6 @@ export type Course = {
   title: string;
   org: string;
   cert?: string;
-  featured?: boolean;
 };
 
 export type Certification = {
@@ -73,7 +72,6 @@ export type Certification = {
   status: "OBTENIDA" | "EN PREPARACIÓN";
   badge: string;
   href?: string;
-  featured?: boolean;
   note?: string;
   logo?: string;
   /** Main color of the badge, for its animation. */

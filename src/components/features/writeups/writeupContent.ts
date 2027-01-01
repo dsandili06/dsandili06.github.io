@@ -13,10 +13,6 @@ function pathFor(slug: string) {
   return `/src/data/writeups/${slug}.md`;
 }
 
-export function hasWriteupContent(slug: string): boolean {
-  return pathFor(slug) in loaders;
-}
-
 export async function loadWriteupMarkdown(slug: string): Promise<string> {
   const loader = loaders[pathFor(slug)];
   if (!loader) throw new Error(`Writeup not found: ${slug}`);
