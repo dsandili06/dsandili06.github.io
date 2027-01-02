@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { Footer } from "@/components/layout/Footer";
 import { CONTACT } from "@/data/site";
@@ -7,7 +7,17 @@ describe("Footer", () => {
   it("shows identity, role and copyright", () => {
     render(<Footer />);
     expect(screen.getByText("Santiago Daniel Sandili")).toBeInTheDocument();
-    expect(screen.getByText(/Analista de seguridad L1, Blue Team.*© 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Analista de seguridad L1, Blue Team.*© \d{4}$/)).toBeInTheDocument();
+  });
+
+  it("shows the current year", () => {
+    vi.useFakeTimers({ now: new Date(2031, 5, 1) });
+    try {
+      render(<Footer />);
+      expect(screen.getByText(/© 2031$/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("links to profiles, email, CV and top with safe attributes", () => {

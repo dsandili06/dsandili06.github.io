@@ -4,6 +4,8 @@
 
 **Objetivo**: Analizar el comportamiento del malware, identificar IOCs y mapear TTPs MITRE ATT&CK.
 
+**Tácticas**: Defense Evasion | Credential Access | Command and Control.
+
 En el contenido del laboratorio nos entregan un hash del archivo malicioso para posteriormente realizar los análisis y pruebas pertinentes en las plataformas de CTI (VirusTotal, Hybrid Analysis, Any.Run, etc)
 
 ![Ficha de VirusTotal de la muestra con su hash MD5](https://github.com/user-attachments/assets/2e17c72f-f86e-4707-87d1-cecd6f113413)

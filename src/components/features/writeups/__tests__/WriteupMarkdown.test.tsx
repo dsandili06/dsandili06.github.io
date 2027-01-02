@@ -65,6 +65,19 @@ describe("WriteupMarkdown", () => {
     for (const icon of icons) expect(icon).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("keeps the label in singular when the lab has one tactic", () => {
+    const { container } = render(
+      <WriteupMarkdown
+        markdown={"**Táctica**: Execution."}
+        investigationHref={HREF}
+        onOpenImage={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Táctica").closest("p")).toHaveTextContent(/^Táctica: Execution\.$/);
+    expect(container.querySelectorAll("p svg")).toHaveLength(1);
+  });
+
   it("renders an accessible copy action for fenced code blocks", () => {
     render(
       <WriteupMarkdown

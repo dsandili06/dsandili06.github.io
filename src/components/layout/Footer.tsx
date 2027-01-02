@@ -24,8 +24,9 @@ export function Footer({ compact = false }: FooterProps) {
             <p className="font-display text-base font-bold tracking-tight text-foreground">
               Santiago Daniel Sandili
             </p>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-              Analista de seguridad L1, Blue Team. © 2026
+            {/* The HTML of the build keeps its own year, which can be older than the visitor's. */}
+            <p suppressHydrationWarning className="mt-1 text-sm text-[var(--muted-foreground)]">
+              {`Analista de seguridad L1, Blue Team. © ${new Date().getFullYear()}`}
             </p>
           </div>
 

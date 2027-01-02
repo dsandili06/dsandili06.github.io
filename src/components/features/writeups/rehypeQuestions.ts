@@ -31,10 +31,10 @@ export function questionNumber(node: Tree["children"][number] | undefined): numb
   return Number(/^Q(\d+)\.$/.exec(boldStart(node))?.[1] ?? 0);
 }
 
-/** The ATT&CK tactics of the lab ("**Tácticas**: Execution | Discovery."), or none. */
+/** The ATT&CK tactics of the lab ("**Tácticas**: Execution | Discovery."), one or more, or none. */
 export function tacticsOf(node: Tree["children"][number] | undefined): string[] {
-  if (!isElement(node) || node.tagName !== "p" || boldStart(node) !== "Tácticas") return [];
-  return /^Tácticas: (.+)\.$/.exec(textOf(node).trim())?.[1].split(" | ") ?? [];
+  if (!isElement(node) || node.tagName !== "p" || !/^Tácticas?$/.test(boldStart(node))) return [];
+  return /^Tácticas?: (.+)\.$/.exec(textOf(node).trim())?.[1].split(" | ") ?? [];
 }
 
 export function isAnswer(node: Tree["children"][number] | undefined): node is Element {

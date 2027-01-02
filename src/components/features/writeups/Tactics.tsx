@@ -20,7 +20,7 @@ export function Tactics({ names }: { names: string[] }) {
       className="mb-6 text-[17px] leading-[1.75] text-foreground/85 md:text-[18px]"
       style={{ "--for": "0.6s" } as CSSProperties}
     >
-      <strong>Tácticas</strong>:{" "}
+      <strong>{names.length === 1 ? "Táctica" : "Tácticas"}</strong>:{" "}
       {names.map((name, index) => (
         <Fragment key={name}>
           {index > 0 && " | "}

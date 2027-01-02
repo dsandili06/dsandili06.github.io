@@ -41,10 +41,12 @@ describe("writeups content", () => {
       expect(answers).toBe(questions);
     });
     it("has the tactics in a paragraph of their own, each one with an icon", () => {
-      const paragraph = text.split(/\r?\n\r?\n/).find((p) => p.startsWith("**Tácticas**"));
+      const paragraph = text.split(/\r?\n\r?\n/).find((p) => /^\*\*Tácticas?\*\*/.test(p));
       if (!paragraph) return;
-      const names = /^\*\*Tácticas\*\*: (.+)\.\s*$/.exec(paragraph)?.[1].split(" | ");
+      const names = /^\*\*Tácticas?\*\*: (.+)\.\s*$/.exec(paragraph)?.[1].split(" | ");
       expect(names?.length).toBeGreaterThan(0);
+      // The page writes the label again, from how many there are.
+      expect(paragraph.startsWith("**Táctica**")).toBe(names?.length === 1);
       for (const name of names ?? []) expect(Object.keys(TACTIC_ICONS)).toContain(name);
     });
     it("contains sections", () => {

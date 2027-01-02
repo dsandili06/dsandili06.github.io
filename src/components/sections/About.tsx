@@ -22,7 +22,6 @@ export function About() {
           </p>
           <p>
             Disfruto investigar, conectar evidencias y comprender una amenaza más allá de la alerta.
-            Hoy busco mi primera experiencia profesional en un SOC.
           </p>
         </div>
       </div>
