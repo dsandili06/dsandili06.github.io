@@ -1,4 +1,4 @@
-import type { ScriptProject } from "@/types";
+import type { ScriptProject, TimelineProject } from "@/types";
 
 const REPOSITORY = "https://github.com/dsandili06/BlueTeam-Scripts";
 const source = (path: string) => `${REPOSITORY}/blob/main/${path}`;
@@ -115,6 +115,29 @@ export const BLUETEAM_SCRIPTS: ScriptProject = {
       href: source("threat-intel/url_checker.py"),
     },
   ],
+};
+
+/** Its images are what the tool exports for the case of the writeup, with the dark theme. */
+export const TIMELINE_DRAWER: TimelineProject = {
+  title: "TimelineDrawer",
+  heading: "TimelineDrawer organiza una investigación paso a paso",
+  description:
+    "Sirve para una investigación o un lab. Cargo las preguntas y en cada una anoto los pasos, el comando, la captura y la respuesta. Con eso se va armando el writeup.",
+  href: "https://github.com/dsandili06/TimelineDrawer",
+  writeup: "tomcat-takeover",
+  editor: {
+    landscape: { src: "/timelinedrawer/lab-landscape", width: 2560, height: 1600 },
+    portrait: { src: "/timelinedrawer/lab-portrait", width: 1018, height: 1068 },
+    alt: "Editor de TimelineDrawer con las preguntas de Tomcat Takeover y sus respuestas. La tercera está abierta, con sus pasos, el filtro de Wireshark y la captura.",
+  },
+  timeline:
+    "Con lo que encontré también dibuja la línea de tiempo del ataque, con forma de huella. Lo rojo es el equipo en manos del atacante.",
+  seconds: 8.45,
+  images: {
+    landscape: { src: "/timelinedrawer/tomcat-takeover-landscape", width: 1200, height: 627 },
+    portrait: { src: "/timelinedrawer/tomcat-takeover-portrait", width: 1080, height: 1350 },
+  },
+  alt: "Línea de tiempo de Tomcat Takeover, el 10 de septiembre de 2023 en UTC. 18:18:54, escaneo de puertos. 18:19:34, enumera directorios. 18:19:57, encuentra el panel. 18:20:25, entra al panel. 18:22:15, sube un WAR malicioso. 18:22:24, reverse shell como root: desde acá el servidor está comprometido. 18:23:49, deja un cron. 18:25:01, el cron se conecta.",
 };
 
 /** Public repository of the writeups. */

@@ -20,7 +20,7 @@ export const SECTIONS = [
   {
     id: "proyectos",
     navLabel: "Scripts",
-    description: "BlueTeam-Scripts, con un detector para probar",
+    description: "BlueTeam-Scripts, con un detector para probar, y TimelineDrawer",
   },
   {
     id: "formacion",

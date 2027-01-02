@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Proyectos } from "@/components/sections/Proyectos";
-import { BLUETEAM_SCRIPTS } from "@/data/projects";
+import { BLUETEAM_SCRIPTS, TIMELINE_DRAWER } from "@/data/projects";
+
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+  const { createRouterMock } = await import("@/test/routerMock");
+  return createRouterMock(() => importOriginal<typeof import("@tanstack/react-router")>());
+});
 
 const { title, href, detector, scripts } = BLUETEAM_SCRIPTS;
 const matchMedia = window.matchMedia.bind(window);
@@ -31,6 +36,16 @@ describe("Proyectos", () => {
     expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
     expectSafeLink(`repositorio de ${title}`, href);
     expectSafeLink(`código de ${detector.name}`, detector.href);
+  });
+
+  it("shows TimelineDrawer with the writeup of its case", () => {
+    render(<Proyectos />);
+    expect(
+      screen.getByRole("heading", { level: 3, name: TIMELINE_DRAWER.heading }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: TIMELINE_DRAWER.editor.alt })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Leer el writeup" })).toBeInTheDocument();
+    expectSafeLink(`repositorio de ${TIMELINE_DRAWER.title}`, TIMELINE_DRAWER.href);
   });
 
   it("says that part of the rules of the script are left out", () => {

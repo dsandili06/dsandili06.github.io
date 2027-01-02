@@ -8,6 +8,27 @@ export type ScriptProject = {
   scripts: ScriptAnswer[];
 };
 
+/** A picture in `.webp`. The ones of the timeline are also in `.svg`, where they move. */
+export type TimelineImage = { src: string; width: number; height: number };
+
+export type TimelineProject = {
+  title: string;
+  heading: string;
+  description: string;
+  /** External repository URL. */
+  href: string;
+  /** Slug of the writeup of the case in the images. */
+  writeup: string;
+  /** How long the moving version takes. */
+  seconds: number;
+  /** The questions of a case in the editor. The portrait one is a part of the other. */
+  editor: { landscape: TimelineImage; portrait: TimelineImage; alt: string };
+  /** What the images of the timeline show. */
+  timeline: string;
+  images: { landscape: TimelineImage; portrait: TimelineImage };
+  alt: string;
+};
+
 /** A script as the answer to a question of an investigation. */
 export type ScriptAnswer = {
   question: string;
