@@ -284,6 +284,12 @@ export const WRITEUP_MARKS: Record<string, MarkedCapture> = {
   },
   "bf799409-6343-42ba-aac7-d1ead5975b0d": { width: 600, height: 225, marks: [[5, 86, 244, 125]] },
   "94416327-8b4e-4192-a412-1b74799bf8ec": { width: 325, height: 90, marks: [[204, 25, 286, 77]] },
+  // meta
+  "meta-camara.webp": { width: 945, height: 676, marks: [[2, 266, 400, 285]] },
+  "meta-fecha.webp": { width: 943, height: 676, marks: [[2, 474, 435, 494]] },
+  "meta-comentario.webp": { width: 944, height: 791, marks: [[2, 481, 605, 502]] },
+  "meta-coincidencias.webp": { width: 799, height: 770, marks: [[297, 538, 502, 597]] },
+  "meta-ciudad.webp": { width: 892, height: 355, marks: [[12, 10, 406, 87]] },
   // oski
   "0072dd05-08a7-4cbf-ad8a-6ff5af4637bf": {
     width: 1360,

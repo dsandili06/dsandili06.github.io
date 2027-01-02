@@ -32,7 +32,7 @@ El código es privado. **[Leer el caso de estudio →](https://dsandili06.github
 
 ### [Artifakt Labs](https://github.com/dsandili06/Artifakt-Labs)
 
-**17 writeups** de laboratorios de CyberDefenders: forense de disco, memoria y red, análisis de malware y threat intel.
+**18 writeups** de laboratorios de CyberDefenders y Blue Team Labs Online: forense de disco, memoria y red, análisis de malware y threat intel.
 
 Para empezar: [FakeGPT](https://dsandili06.github.io/writeups/fakegpt/), [Brave](https://dsandili06.github.io/writeups/brave/) e [Insider](https://dsandili06.github.io/writeups/insider/).
 

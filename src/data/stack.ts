@@ -12,6 +12,7 @@ export const STACK_GROUPS: StackGroup[] = [
       { name: "Zimmerman Tools", usedIn: ["kraken-keylogger", "sysinternals"] },
       { name: "ALEAPP", usedIn: ["thecrime"] },
       { name: "HxD", usedIn: ["brave"] },
+      { name: "ExifTool", usedIn: ["meta"] },
       { name: "Velociraptor", usedIn: ["soc-l1-path"] },
     ],
   },

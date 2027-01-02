@@ -1,6 +1,8 @@
 import type { Investigation } from "@/types";
 
 const CD_BASE = "https://github.com/dsandili06/Artifakt-Labs/blob/main/Writeups/CyberDefenders/";
+const BTLO_BASE =
+  "https://github.com/dsandili06/Artifakt-Labs/blob/main/Writeups/BlueTeamLabsOnline/";
 
 export const INVESTIGATIONS: Investigation[] = [
   {
@@ -264,6 +266,22 @@ export const INVESTIGATIONS: Investigation[] = [
       after: ".",
     },
     href: CD_BASE + "Tomcat%20Takeover.md",
+  },
+  {
+    id: "LAB_018",
+    title: "Meta",
+    slug: "meta",
+    platform: "Blue Team Labs Online",
+    summary:
+      "Un prófugo publicó dos fotos y dijo que nunca lo iban a atrapar. Los metadatos dieron la cámara y la fecha. La ciudad, Katmandú, salió de buscar la imagen en Google.",
+    categories: ["Forensics"],
+    proof: {
+      before: "La ciudad salió de ",
+      wrong: "los metadatos",
+      right: "buscar la foto en Google",
+      after: ".",
+    },
+    href: BTLO_BASE + "Meta.md",
   },
 ];
 

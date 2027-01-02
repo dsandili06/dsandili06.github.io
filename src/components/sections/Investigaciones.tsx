@@ -28,7 +28,7 @@ export function Investigaciones() {
     <Section
       id="investigaciones"
       title="Investigaciones"
-      intro={`${INVESTIGATIONS.length} laboratorios de CyberDefenders resueltos y escritos paso a paso: qué evidencia miré, qué encontré y con qué herramientas.`}
+      intro={`${INVESTIGATIONS.length} laboratorios de CyberDefenders y Blue Team Labs Online resueltos y escritos paso a paso: qué evidencia miré, qué encontré y con qué herramientas.`}
     >
       <div ref={casesRef}>
         <WriteupLead investigation={LEAD} headingLevel="h3" />

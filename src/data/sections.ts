@@ -15,7 +15,7 @@ export const SECTIONS = [
   {
     id: "investigaciones",
     navLabel: "Investigaciones",
-    description: `${INVESTIGATIONS.length} writeups de CyberDefenders con análisis forense`,
+    description: `${INVESTIGATIONS.length} writeups de CyberDefenders y Blue Team Labs Online con análisis forense`,
   },
   {
     id: "proyectos",
